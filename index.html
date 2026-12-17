@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Warga RT 04 / RW 04</title>
+  <style>
+    :root {
+      --primary: #047857;
+      --primary-dark: #065f46;
+      --primary-light: #ecfdf5;
+      --accent: #1d4ed8;
+      --warning-bg: #fffbeb;
+      --warning-border: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .app {
+      max-width: 500px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #f8fafc;
+      padding-bottom: 60px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.06);
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px 18px 24px;
+      border-radius: 0 0 24px 24px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .badge-live {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.18);
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+    }
+    header h1 { font-size: 20px; font-weight: 800; }
+    header p { font-size: 12px; opacity: 0.92; margin-top: 2px; }
+    .btn-login {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-login.active {
+      background: #fef08a;
+      color: #854d0e;
+      border-color: #fde047;
+    }
+
+    /* Admin Panel */
+    .admin-panel {
+      display: none;
+      background: #1e293b;
+      color: #fff;
+      margin: 14px 14px 0;
+      padding: 14px;
+      border-radius: 16px;
+    }
+    .admin-panel.show { display: block; }
+    .admin-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .admin-head span { font-size: 12px; font-weight: 700; color: #fde047; display: block; }
+    .admin-head small { font-size: 10px; color: #cbd5e1; display: block; }
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .admin-tab-btn {
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .admin-tab-btn.active { background: var(--primary); color: #fff; }
+    .admin-form { display: none; background: #0f172a; padding: 12px; border-radius: 12px; }
+    .admin-form.show { display: block; }
+    .admin-form label { display: block; font-size: 11px; color: #cbd5e1; margin: 8px 0 4px; }
+    .admin-form input, .admin-form select, .admin-form textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fff;
+      font-size: 12px;
+    }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .auto-summary-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .auto-summary-box small { display: block; font-size: 10px; color: #94a3b8; }
+    .auto-summary-box strong { font-size: 14px; color: #34d399; }
+    .sub-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .sub-toggle button {
+      padding: 7px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sub-toggle button.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    .btn-save {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px;
+      border: none;
+      border-radius: 10px;
+      background: #10b981;
+      color: #064e3b;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .list-admin-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      margin-top: 6px;
+    }
+    .btn-del {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-mini {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .role-pill {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 4px;
+      text-transform: uppercase;
+    }
+    .role-admin { background: #fde047; color: #713f12; }
+    .role-pengurus { background: #bae6fd; color: #0c4a6e; }
+
+    /* Sticky Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248,250,252,0.95);
+      backdrop-filter: blur(6px);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    nav a {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    nav a:first-child { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Sections & Cards */
+    main { padding: 14px; display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .alert-card {
+      background: var(--warning-bg);
+      border-left: 4px solid var(--warning-border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .tag-warn { background: #f59e0b; color: #fff; }
+    .tag-teal { background: #ccfbf1; color: #115e59; }
+    .tag-rose { background: #ffe4e6; color: #be123c; }
+    .tag-indigo { background: #e0e7ff; color: #3730a3; }
+    .tag-sky { background: #e0f2fe; color: #0369a1; }
+
+    h2 { font-size: 16px; font-weight: 800; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .btn-sm {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Kas & Stat Grids */
+    .kas-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    .kas-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .kas-item .lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .kas-item .val { font-size: 15px; font-weight: 800; margin: 3px 0; }
+    .kas-item .note { font-size: 10px; color: var(--primary); background: var(--primary-light); padding: 2px 6px; border-radius: 5px; display: inline-block; }
+
+    .stat-group-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+    .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-box .num { font-size: 18px; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .stat-box .lbl { font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .stat-box .meta { font-size: 10px; color: var(--primary); margin-top: 3px; font-weight: 600; }
+    .stat-box.accent-sky { background: #f0f9ff; border-color: #bae6fd; }
+    .stat-box.accent-sky .num { color: #0369a1; }
+    .stat-box.accent-amber { background: #fffbeb; border-color: #fde68a; }
+    .stat-box.accent-amber .num { color: #b45309; }
+
+    .domisili-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .domisili-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: #e2e8f0; margin: 8px 0; }
+    .domisili-seg-tetap { background: var(--primary); height: 100%; }
+    .domisili-seg-kontrak { background: #f59e0b; height: 100%; }
+
+    .pemakaman-box {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #fff;
+      border-radius: 16px;
+      padding: 15px;
+    }
+    .pemakaman-box .val { font-size: 20px; font-weight: 800; margin: 4px 0; }
+
+    /* Search & Status */
+    .search-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      font-size: 11px;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .result-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+    }
+    .prog-bar { width: 100%; height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+    .prog-fill { height: 100%; background: var(--primary); }
+    .badge-ok { background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+    .badge-no { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+
+    /* Modal */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.65);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.show { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 20px;
+      padding: 18px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-box input {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div style="min-width:0;">
+        <span class="badge-live">● Portal Resmi Warga</span>
+        <h1 id="hdrRt">RT 04 / RW 04</h1>
+        <p id="hdrWilayah">Link. Cikerut, Kelurahan Karang Asem, Kecamatan Cibeber</p>
+        <p style="font-size:11px;opacity:0.8;">Update: <span id="hdrDate">17 Des 2026</span></p>
+      </div>
+      <button id="btnAuth" class="btn-login" onclick="handleAuthButton()">🔒 Pengurus</button>
+    </div>
+  </header>
+
+  <!-- PANEL KONTROL PENGURUS -->
+  <section id="adminPanel" class="admin-panel">
+    <div class="admin-head">
+      <div>
+        <span>🛠️ MODE EDIT PENGURUS AKTIF</span>
+        <small id="loggedUserLabel">Login sebagai: admin</small>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <button id="btnResetDemo" onclick="resetDemoData()" class="btn-sm" style="background:#334155;color:#fff;border:none;">Reset</button>
+        <button onclick="logoutAdmin()" class="btn-sm" style="background:#ef4444;color:#fff;border:none;">Keluar</button>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab-btn active" onclick="switchAdminTab('tabInfo', this)">1. Info & Posyandu</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('tabKas', this)">2. Mutasi Kas</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('tabIuran', this)">3. Bayar Iuran</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('tabTambahUnit', this)">4. + Rumah / KK</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('tabBansos', this)">5. Kelola Bansos</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('tabPenduduk', this)">6. Penduduk</button>
+      <button id="btnTabUsers" class="admin-tab-btn" onclick="switchAdminTab('tabUsers', this)">7. User Pengurus</button>
+      <button id="btnTabIdentitas" class="admin-tab-btn" onclick="switchAdminTab('tabIdentitas', this)">8. Identitas RT</button>
+    </div>
+
+    <!-- Tab 1: Info & Posyandu -->
+    <div id="tabInfo" class="admin-form show">
+      <label>Judul Pengumuman Penting</label>
+      <input type="text" id="inUrgentTitle" />
+      <label>Isi Pengumuman</label>
+      <textarea id="inUrgentBody" rows="2"></textarea>
+      <label>Jadwal Posyandu Terdekat (Tanggal & Jam)</label>
+      <input type="text" id="inPosyanduDate" />
+      <label>Lokasi & Catatan Posyandu</label>
+      <input type="text" id="inPosyanduLoc" />
+      <button class="btn-save" onclick="saveInfoPosyandu()">Simpan Perubahan Info & Posyandu</button>
+    </div>
+
+    <!-- Tab 2: Mutasi 5 Pos Kas -->
+    <div id="tabKas" class="admin-form">
+      <label>Pilih Pos Keuangan</label>
+      <select id="inKasPos">
+        <option value="kebersihan">Kas Kebersihan (25rb/rmh)</option>
+        <option value="keamanan">Kas Keamanan (30rb/rmh)</option>
+        <option value="operasional">Kas Operasional RT</option>
+        <option value="aset">Dana Aset Kursi (10rb→200rb)</option>
+        <option value="pemakaman">Dana Pemakaman (2jt/KK)</option>
+      </select>
+      <label>Jenis Transaksi</label>
+      <select id="inKasJenis">
+        <option value="masuk">Pemasukan (+)</option>
+        <option value="keluar">Pengeluaran (-)</option>
+      </select>
+      <label>Nominal (Rp)</label>
+      <input type="number" id="inKasNominal" placeholder="Contoh: 250000" />
+      <label>Keterangan & Nomor Nota</label>
+      <input type="text" id="inKasKet" placeholder="Contoh: Iuran kebersihan 10 rumah" />
+      <button class="btn-save" onclick="saveKasMutasi()">Catat Transaksi & Update Saldo</button>
+    </div>
+
+    <!-- Tab 3: Input Iuran & Cicilan -->
+    <div id="tabIuran" class="admin-form">
+      <label>Pilih Nomor Rumah</label>
+      <select id="inWargaRumah" onchange="populateWargaAdmin()"></select>
+      <label>Status Kebersihan & Keamanan Bulan Ini</label>
+      <select id="inWargaRutin">
+        <option value="Lunas">Keduanya Lunas (Kebersihan + Keamanan)</option>
+        <option value="Belum">Belum Lunas</option>
+        <option value="Bebas Iuran">Bebas Iuran / Subsidi RT</option>
+        <option value="Rumah Kosong">Rumah Kosong</option>
+      </select>
+      <label>Tambah Cicilan Dana Aset Kursi Per Rumah (Rp)</label>
+      <input type="number" id="inAddKursi" value="0" placeholder="Misal: 10000" />
+      <label>Pilih KK untuk Setoran Dana Pemakaman</label>
+      <select id="inSelectKK"></select>
+      <label>Tambah Cicilan Dana Pemakaman (Rp)</label>
+      <input type="number" id="inAddPemakaman" value="0" placeholder="Misal: 200000" />
+      <button class="btn-save" onclick="saveWargaIuran()">Simpan Status Pembayaran</button>
+    </div>
+
+    <!-- Tab 4: Tambah Nomor Rumah Baru atau KK Baru -->
+    <div id="tabTambahUnit" class="admin-form">
+      <div class="sub-toggle">
+        <button id="btnSubRumah" class="active" onclick="switchSubUnit('formRumahBaru')">+ Rumah Baru</button>
+        <button id="btnSubKK" onclick="switchSubUnit('formKKBaru')">+ KK di Rumah Ada</button>
+      </div>
+      <div id="formRumahBaru">
+        <label>Nomor Blok / Rumah Baru</label>
+        <input type="text" id="newRumahKode" placeholder="Contoh: D-01" />
+        <label>Inisial Kepala Keluarga (KK-1)</label>
+        <input type="text" id="newRumahInisial" placeholder="Contoh: Bpk. D.K." />
+        <label>Kategori Kepesertaan</label>
+        <select id="newRumahKategori">
+          <option value="reguler">Reguler (Target Kursi 200rb & Pemakaman 2jt)</option>
+          <option value="subsidi">Bebas Iuran / Subsidi RT</option>
+          <option value="kosong">Rumah Kosong</option>
+        </select>
+        <label>Saldo Awal Aset Kursi (Data Lama, Rp)</label>
+        <input type="number" id="newRumahKursiAwal" value="0" />
+        <label>Saldo Awal Pemakaman KK-1 (Data Lama, Rp)</label>
+        <input type="number" id="newRumahPemakamanAwal" value="0" />
+        <button class="btn-save" onclick="addNewHouse()">Simpan Nomor Rumah Baru</button>
+      </div>
+      <div id="formKKBaru" style="display:none;">
+        <label>Pilih Nomor Rumah yang Sudah Terdaftar</label>
+        <select id="existRumahSelect"></select>
+        <label>Inisial / Nama Kepala Keluarga Baru</label>
+        <input type="text" id="newKKNama" placeholder="Contoh: Bpk. F.A. (Keluarga Anak)" />
+        <label>Saldo Awal Dana Pemakaman (Rp, isi 0 jika mulai baru)</label>
+        <input type="number" id="newKKAwal" value="0" />
+        <button class="btn-save" onclick="addKKToHouse()">Tambahkan KK ke Rumah Ini</button>
+      </div>
+    </div>
+
+    <!-- Tab 5: Kelola Bansos -->
+    <div id="tabBansos" class="admin-form">
+      <label>Nama Program & Keterangan Kuota</label>
+      <input type="text" id="inBansosProg" />
+      <label>Jadwal & Lokasi Pengambilan</label>
+      <input type="text" id="inBansosJadwal" />
+      <button class="btn-save" onclick="saveBansosInfo()" style="margin-bottom:12px;">Simpan Info Program Bansos</button>
+      <div style="border-top:1px solid #334155;padding-top:10px;">
+        <strong style="font-size:11px;color:#fde047;">+ TAMBAH PENERIMA BANSOS TAHAP INI</strong>
+        <label>Nomor Rumah</label>
+        <input type="text" id="newBansosRumah" placeholder="Contoh: B-04" />
+        <label>Nama Lengkap sesuai KTP</label>
+        <input type="text" id="newBansosNama" placeholder="Contoh: Ahmad Sulaiman" />
+        <label>Jenis Bantuan</label>
+        <input type="text" id="newBansosJenis" value="Bantuan Pangan Beras 30 Kg" />
+        <button class="btn-save" onclick="addBansosRecipient()">Tambahkan ke Daftar Penerima</button>
+      </div>
+      <div style="border-top:1px solid #334155;padding-top:10px;margin-top:12px;">
+        <strong style="font-size:11px;color:#94a3b8;">DAFTAR PENERIMA (<span id="adminBansosCount">0</span> KPM):</strong>
+        <div id="adminBansosList" style="max-height:160px;overflow-y:auto;margin-top:4px;"></div>
+      </div>
+    </div>
+
+    <!-- Tab 6: Statistik Penduduk -->
+    <div id="tabPenduduk" class="admin-form">
+      <p style="font-size:10px;color:#94a3b8;margin-bottom:6px;">
+        Dihitung otomatis dari data rumah &amp; KK (ubah di Tab 3 / Tab 4):
+      </p>
+      <div class="auto-summary-box">
+        <div><small>Rmh Terisi</small><strong id="autoRumahAktif">0</strong></div>
+        <div><small>Rmh Kosong</small><strong id="autoRumahKosong">0</strong></div>
+        <div><small>Jumlah KK</small><strong id="autoTotalKK">0</strong></div>
+      </div>
+      <label>Periode Pembaruan Data Sensus</label>
+      <input type="text" id="inDemoPeriode" placeholder="Contoh: Desember 2026" />
+      <label>Total Jiwa (Keseluruhan Penduduk)</label>
+      <input type="number" id="inDemoJiwa" min="0" oninput="updateLPHint()" />
+      <div class="form-row-2">
+        <div>
+          <label>Laki-laki (Jiwa)</label>
+          <input type="number" id="inDemoLaki" min="0" oninput="updateLPHint()" />
+        </div>
+        <div>
+          <label>Perempuan (Jiwa)</label>
+          <input type="number" id="inDemoPerempuan" min="0" oninput="updateLPHint()" />
+        </div>
+      </div>
+      <p id="inDemoLPHint" style="font-size:10px;color:#94a3b8;margin-top:4px;"></p>
+      <div class="form-row-2">
+        <div>
+          <label>Balita (0–5 Thn)</label>
+          <input type="number" id="inDemoBalita" min="0" />
+        </div>
+        <div>
+          <label>Lansia (60+ Thn)</label>
+          <input type="number" id="inDemoLansia" min="0" />
+        </div>
+      </div>
+      <label>Jumlah KK Kontrak / Kos</label>
+      <input type="number" id="inDemoKontrak" min="0" />
+      <button class="btn-save" onclick="savePendudukData()">Simpan Statistik Penduduk</button>
+    </div>
+
+    <!-- Tab 7: Kelola User Pengurus -->
+    <div id="tabUsers" class="admin-form">
+      <strong style="font-size:11px;color:#fde047;">+ TAMBAH USER PENGURUS BARU</strong>
+      <label>Nama / Jabatan</label>
+      <input type="text" id="newUserNama" placeholder="Contoh: Ibu Siti (Bendahara)" />
+      <div class="form-row-2">
+        <div>
+          <label>Username (tanpa spasi)</label>
+          <input type="text" id="newUserUsername" placeholder="Contoh: bendahara" />
+        </div>
+        <div>
+          <label>Password</label>
+          <input type="password" id="newUserPass" placeholder="Min. 4 karakter" />
+        </div>
+      </div>
+      <label>Hak Akses</label>
+      <select id="newUserRole">
+        <option value="pengurus">Pengurus (Edit Data RT, Kas, Iuran, Bansos &amp; Penduduk)</option>
+        <option value="admin">Admin Utama (Akses Penuh + Kelola User &amp; Identitas RT)</option>
+      </select>
+      <button class="btn-save" onclick="addAdminUser()">Tambahkan User Pengurus</button>
+
+      <div style="border-top:1px solid #334155;padding-top:10px;margin-top:12px;">
+        <strong style="font-size:11px;color:#94a3b8;">DAFTAR AKUN PENGURUS (<span id="adminUserCount">0</span>):</strong>
+        <div id="adminUsersList" style="max-height:190px;overflow-y:auto;margin-top:4px;"></div>
+      </div>
+      <p style="font-size:10px;color:#94a3b8;margin-top:8px;">
+        *Catatan: Pada versi GitHub Pages tanpa server, akun baru hanya tersimpan di browser perangkat ini sampai dihubungkan ke Google Sheets / Apps Script.
+      </p>
+    </div>
+
+    <!-- Tab 8: Edit Identitas RT & Kontak -->
+    <div id="tabIdentitas" class="admin-form">
+      <label>Nama RT / RW</label>
+      <input type="text" id="inIdRtRw" placeholder="Contoh: RT 04 / RW 04" />
+      <label>Alamat Lingkungan / Kelurahan / Kecamatan</label>
+      <textarea id="inIdWilayah" rows="2" placeholder="Contoh: Link. Cikerut, Kelurahan Karang Asem, Kecamatan Cibeber"></textarea>
+      <label>Nama Posyandu</label>
+      <input type="text" id="inIdPosyandu" placeholder="Contoh: Posyandu Melati (Balita & Lansia)" />
+      <div class="form-row-2">
+        <div>
+          <label>No. WA Ketua RT</label>
+          <input type="text" id="inIdWaKetua" placeholder="0812xxxxxxxx" />
+        </div>
+        <div>
+          <label>No. WA Bendahara</label>
+          <input type="text" id="inIdWaBendahara" placeholder="0812xxxxxxxx" />
+        </div>
+      </div>
+      <button class="btn-save" onclick="saveIdentitasRT()">Simpan Identitas RT &amp; Kontak</button>
+    </div>
+  </section>
+
+  <!-- STICKY NAV -->
+  <nav>
+    <a href="#sec-info">Info &amp; Posyandu</a>
+    <a href="#sec-kas">5 Saldo Kas</a>
+    <a href="#sec-iuran">Cek Iuran &amp; KK</a>
+    <a href="#sec-bansos">Info Bansos</a>
+    <a href="#sec-penduduk">Penduduk</a>
+    <a href="#sec-kontak">Kontak</a>
+  </nav>
+
+  <main>
+    <!-- 1. PENGUMUMAN & POSYANDU -->
+    <section id="sec-info" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="alert-card">
+        <div class="row-between">
+          <span class="tag tag-warn">Info Penting</span>
+          <button class="btn-sm" onclick="copyText('urgent')">📋 Salin ke WA</button>
+        </div>
+        <h3 id="viewUrgentTitle" style="font-size:14px;font-weight:800;margin-top:8px;"></h3>
+        <p id="viewUrgentBody" style="font-size:12px;margin-top:4px;"></p>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <span class="tag tag-teal">🏥 Agenda Posyandu Terdekat</span>
+          <span class="tag tag-rose">Terjadwal</span>
+        </div>
+        <h3 id="viewPosyanduNama" style="font-size:15px;font-weight:800;margin-top:8px;"></h3>
+        <p id="viewPosyanduDate" style="font-size:12px;font-weight:700;color:var(--primary);margin-top:4px;"></p>
+        <p id="viewPosyanduLoc" class="sub" style="margin-top:2px;"></p>
+        <div style="margin-top:10px;display:flex;gap:8px;">
+          <button class="btn-primary" style="flex:1;" onclick="copyText('posyandu')">Bagikan Pengingat WA</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 5 POS SALDO KAS -->
+    <section id="sec-kas">
+      <div class="row-between">
+        <div>
+          <h2>Transparansi 5 Pos Kas RT</h2>
+          <p class="sub">Pemisahan dana rutin, aset &amp; dana duka</p>
+        </div>
+        <button class="btn-sm" onclick="openModal('modalMutasi')">Lihat Mutasi</button>
+      </div>
+
+      <div class="kas-grid" id="viewKasGrid"></div>
+
+      <div class="pemakaman-box">
+        <div class="row-between">
+          <span class="tag" style="background:rgba(16,185,129,0.25);color:#6ee7b7;">Pos Khusus • Per KK</span>
+          <button class="btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border:none;" onclick="openModal('modalAturan')">Aturan Dana Duka</button>
+        </div>
+        <p style="font-size:12px;margin-top:8px;opacity:0.85;">Saldo Dana Pemakaman</p>
+        <div id="viewSaldoPemakaman" class="val"></div>
+        <p style="font-size:11px;opacity:0.8;">Target Rp 2.000.000 / KK (dapat dicicil). Tersimpan terpisah untuk santunan &amp; pemulasaraan.</p>
+      </div>
+    </section>
+
+    <!-- 3. CEK STATUS IURAN RUMAH & KK -->
+    <section id="sec-iuran" class="card">
+      <h2>Cek Status Iuran Rumah &amp; KK</h2>
+      <p class="sub">Ketik nomor rumah untuk cek iuran bulanan, cicilan kursi &amp; dana pemakaman.</p>
+      <input type="text" id="searchHouseInput" class="search-input" placeholder="Ketik No. Rumah (contoh: A-01, B-04, C-02, D-05)..." oninput="renderHouseSearch(this.value)" />
+      <div class="chips" id="houseQuickChips"></div>
+      <div id="houseResult" class="result-box">
+        <span class="sub">Masukkan nomor blok/rumah di atas untuk melihat rincian.</span>
+      </div>
+    </section>
+
+    <!-- 4. INFO BANSOS -->
+    <section id="sec-bansos" class="card">
+      <div class="row-between">
+        <span class="tag tag-indigo">Program Pemerintah</span>
+        <span id="viewBansosKuota" class="tag tag-indigo">Terdata: 2 KPM</span>
+      </div>
+      <h2 style="margin-top:6px;">Info Bantuan Sosial &amp; Kuota RT</h2>
+      <p id="viewBansosProg" style="font-size:12px;font-weight:700;margin-top:4px;"></p>
+      <p id="viewBansosJadwal" class="sub" style="margin-top:2px;"></p>
+
+      <input type="text" id="searchBansosInput" class="search-input" placeholder="Cek status penerima (No. Rumah atau Nama KTP)..." oninput="renderBansosSearch(this.value)" />
+      <div class="chips">
+        <button class="chip" onclick="quickBansos('C-02')">Uji: C-02</button>
+        <button class="chip" onclick="quickBansos('Mariah')">Uji: Mariah</button>
+        <button class="chip" onclick="quickBansos('A-01')">Uji: A-01</button>
+      </div>
+      <div id="bansosResult" style="margin-top:8px;"></div>
+      <p class="sub" style="font-size:11px;margin-top:10px;">
+        Penetapan mengacu pada data DTSEN Kemensos. Cek mandiri resmi: <strong>cekbansos.kemensos.go.id</strong>
+      </p>
+    </section>
+
+    <!-- 5. STATISTIK PENDUDUK -->
+    <section id="sec-penduduk" class="card">
+      <div class="row-between">
+        <div>
+          <span class="tag tag-sky">Demografi Agregat</span>
+          <h2 style="margin-top:6px;">Statistik Penduduk RT</h2>
+        </div>
+        <span id="viewDemoPeriode" class="tag" style="background:#f1f5f9;color:#475569;">Desember 2026</span>
+      </div>
+
+      <p class="stat-group-title">Hunian &amp; Keluarga (Otomatis + Rekap)</p>
+      <div class="stat-grid-3">
+        <div class="stat-box">
+          <div class="num" id="viewRumahTerisi">0</div>
+          <div class="lbl">Rumah Terisi</div>
+          <div class="meta" id="viewRumahKosong">0 kosong</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="viewTotalKK">0</div>
+          <div class="lbl">Jumlah KK</div>
+          <div class="meta">Otomatis</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="viewTotalJiwa">0</div>
+          <div class="lbl">Total Jiwa</div>
+          <div class="meta" id="viewLPSub">0 L • 0 P</div>
+        </div>
+      </div>
+
+      <p class="stat-group-title">Kelompok Prioritas Posyandu &amp; Kesehatan</p>
+      <div class="stat-grid-2">
+        <div class="stat-box accent-sky">
+          <div class="num" id="viewBalita">0</div>
+          <div class="lbl">Balita (0–5 Tahun)</div>
+        </div>
+        <div class="stat-box accent-amber">
+          <div class="num" id="viewLansia">0</div>
+          <div class="lbl">Lansia (60+ Tahun)</div>
+        </div>
+      </div>
+
+      <p class="stat-group-title">Status Domisili (Kepala Keluarga)</p>
+      <div class="domisili-card">
+        <div class="row-between" style="font-size:12px;">
+          <span><strong style="color:var(--primary);">●</strong> Warga Tetap: <strong id="viewDomisiliTetap">0 KK</strong></span>
+          <span><strong style="color:#f59e0b;">●</strong> Kontrak/Kos: <strong id="viewDomisiliKontrak">0 KK</strong></span>
+        </div>
+        <div class="domisili-bar">
+          <div id="viewDomisiliBarTetap" class="domisili-seg-tetap" style="width:80%;"></div>
+          <div id="viewDomisiliBarKontrak" class="domisili-seg-kontrak" style="width:20%;"></div>
+        </div>
+        <p id="viewDomisiliNote" class="sub" style="font-size:11px;">
+          Statistik agregat tanpa menampilkan nama/NIK individu demi menjaga privasi warga.
+        </p>
+      </div>
+    </section>
+
+    <!-- 6. KONTAK DARURAT -->
+    <section id="sec-kontak" class="card">
+      <h2>Kontak Pengurus &amp; Darurat</h2>
+      <div class="kas-grid">
+        <a id="linkWaKetua" href="https://wa.me/6281200000001" target="_blank" class="kas-item" style="text-decoration:none;color:inherit;">
+          <div class="lbl" id="lblKontakRt">Ketua RT 04</div>
+          <div class="val" style="font-size:13px;color:var(--primary);">Chat WhatsApp →</div>
+        </a>
+        <a id="linkWaBendahara" href="https://wa.me/6281200000002" target="_blank" class="kas-item" style="text-decoration:none;color:inherit;">
+          <div class="lbl">Bendahara RT</div>
+          <div class="val" style="font-size:13px;color:var(--primary);">Konfirmasi Iuran →</div>
+        </a>
+        <a href="tel:119" class="kas-item" style="text-decoration:none;color:inherit;">
+          <div class="lbl">Ambulans / PSC</div>
+          <div class="val" style="font-size:13px;color:var(--danger);">Panggil 119 →</div>
+        </a>
+        <a href="tel:110" class="kas-item" style="text-decoration:none;color:inherit;">
+          <div class="lbl">Polsek / Keamanan</div>
+          <div class="val" style="font-size:13px;color:var(--accent);">Panggil 110 →</div>
+        </a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL LOGIN PENGURUS -->
+<div id="modalLogin" class="modal-bg">
+  <div class="modal-box">
+    <div class="row-between" style="margin-bottom:10px;">
+      <h3>🔒 Login Pengurus RT</h3>
+      <button class="btn-sm" onclick="closeModal('modalLogin')">✕</button>
+    </div>
+    <p class="sub" style="margin-bottom:10px;">Warga tidak perlu login. Fitur ini khusus pengurus untuk memperbarui data portal.</p>
+    <label style="font-size:12px;font-weight:700;">Username</label>
+    <input type="text" id="loginUser" placeholder="Masukkan username" autocomplete="username" />
+    <label style="font-size:12px;font-weight:700;">Password</label>
+    <input type="password" id="loginPass" placeholder="Masukkan password" autocomplete="current-password" />
+       <button class="btn-primary" style="width:100%;" onclick="submitLogin()">Masuk ke Mode Edit</button>
+  </div>
+</div>
+
+<!-- MODAL MUTASI KAS -->
+<div id="modalMutasi" class="modal-bg">
+  <div class="modal-box">
+    <div class="row-between" style="margin-bottom:10px;">
+      <h3>Riwayat Mutasi Kas RT</h3>
+      <button class="btn-sm" onclick="closeModal('modalMutasi')">✕</button>
+    </div>
+    <div id="mutasiList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<!-- MODAL ATURAN PEMAKAMAN -->
+<div id="modalAturan" class="modal-bg">
+  <div class="modal-box">
+    <div class="row-between" style="margin-bottom:10px;">
+      <h3>Aturan Dana Pemakaman RT</h3>
+      <button class="btn-sm" onclick="closeModal('modalAturan')">✕</button>
+    </div>
+    <ul style="font-size:12px;padding-left:18px;display:flex;flex-direction:column;gap:8px;">
+      <li><strong>Nominal Pokok:</strong> Rp 2.000.000 per Kartu Keluarga (KK), dapat dicicil hingga lunas.</li>
+      <li><strong>Multi-KK:</strong> Jika 1 rumah dihuni lebih dari 1 KK, masing-masing KK dicatat terpisah.</li>
+      <li><strong>Hak Santunan:</strong> Warga yang masih berstatus <em>Mencicil</em> tetap mendapat fasilitas &amp; santunan penuh; sisa cicilan diatur sesuai musyawarah.</li>
+    </ul>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const STORAGE_KEY = "portal_rt04_v14";
+  const SESSION_KEY = "rt04_admin_session";
+
+  const DEFAULT_DATA = {
+    lastUpdate: "17 Des 2026",
+    identitas: {
+      rtRw: "RT 04 / RW 04",
+      wilayah: "Link. Cikerut, Kelurahan Karang Asem, Kecamatan Cibeber",
+      posyanduNama: "Posyandu Melati (Balita & Lansia)",
+      waKetua: "6281200000001",
+      waBendahara: "6281200000002"
+    },
+    users: [
+      { id: 1, username: "admin", nama: "Ketua RT / Admin Utama", role: "admin", pass: "rt04oke" }
+    ],
+    urgentTitle: "Pemadaman Listrik Bergilir PLN Area Lingkungan",
+    urgentBody: "Sabtu, 19 Des 2026 pukul 09.00 – 14.00 WIB sehubungan pemeliharaan gardu. Mohon warga menampung air sebelum pukul 08.30 WIB.",
+    posyanduDate: "Rabu, 23 Desember 2026 • 08.00 – 11.00 WIB",
+    posyanduLoc: "Balai Warga RT 04 Link. Cikerut • Penimbangan balita, Vitamin A & cek tensi lansia (Bawa Buku KIA).",
+    kas: {
+      kebersihan: { nama: "Kas Kebersihan", saldo: 1450000, ket: "Iuran Rp 25rb/rmh" },
+      keamanan: { nama: "Kas Keamanan", saldo: 2180000, ket: "Iuran Rp 30rb/rmh" },
+      operasional: { nama: "Operasional RT", saldo: 925000, ket: "ATK, lampu & umum" },
+      aset: { nama: "Dana Aset Kursi", saldo: 1150000, ket: "Cicilan 10rb→200rb" }
+    },
+    saldoPemakaman: 38400000,
+    mutasi: [
+      { tgl: "15 Des 2026", pos: "Kebersihan", jenis: "keluar", nominal: 1100000, ket: "Upah petugas sampah Des 2026" },
+      { tgl: "14 Des 2026", pos: "Keamanan", jenis: "keluar", nominal: 2400000, ket: "Gaji 2 satpam lingkungan" },
+      { tgl: "10 Des 2026", pos: "Dana Aset", jenis: "masuk", nominal: 350000, ket: "Cicilan kursi 35 rumah" }
+    ],
+    bansosProg: "Bantuan Pangan Beras 30 Kg (Alokasi Tahap IV) • Kuota RT: 18 KPM",
+    bansosJadwal: "Sabtu, 20 Des 2026 (08.30 – 11.30 WIB) di Aula Kelurahan Karang Asem. Bawa KTP & KK asli.",
+    bansosRecipients: [
+      { id: 101, rumah: "C-02", nama: "Siti Rohmah", program: "Bantuan Pangan Beras 30 Kg" },
+      { id: 102, rumah: "C-07", nama: "Nenek Mariah", program: "Bantuan Pangan Beras 30 Kg & BPNT" }
+    ],
+    demografi: {
+      periode: "Desember 2026",
+      totalJiwa: 18,
+      lakiLaki: 9,
+      perempuan: 9,
+      balita: 2,
+      lansia: 3,
+      kkKontrak: 1
+    },
+    warga: [
+      {
+        rumah: "A-01", inisial: "Bpk. A.W.", rutin: "Lunas",
+        kursi: 200000, kursiTarget: 200000,
+        kks: [{ kode: "KK-1", nama: "Bpk. A.W.", masuk: 2000000, target: 2000000 }]
+      },
+      {
+        rumah: "B-04", inisial: "Bpk. H.S. (2 KK)", rutin: "Lunas",
+        kursi: 130000, kursiTarget: 200000,
+        kks: [
+          { kode: "KK-1", nama: "Bpk. H.S.", masuk: 2000000, target: 2000000 },
+          { kode: "KK-2", nama: "Bpk. R.P.", masuk: 1200000, target: 2000000 }
+        ]
+      },
+      {
+        rumah: "C-02", inisial: "Ibu S.R.", rutin: "Belum",
+        kursi: 80000, kursiTarget: 200000,
+        kks: [{ kode: "KK-1", nama: "Ibu S.R.", masuk: 600000, target: 2000000 }]
+      },
+      {
+        rumah: "C-07", inisial: "Ibu N.M.", rutin: "Bebas Iuran",
+        kursi: 0, kursiTarget: 0,
+        kks: [{ kode: "KK-1", nama: "Ibu N.M.", masuk: 0, target: 0 }]
+      },
+      {
+        rumah: "D-05", inisial: "Rumah Kosong", rutin: "Rumah Kosong",
+        kursi: 50000, kursiTarget: 200000,
+        kks: []
+      }
+    ]
+  };
+
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+  function loadAppData() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (!saved) return clone(DEFAULT_DATA);
+      return {
+        ...clone(DEFAULT_DATA),
+        ...saved,
+        identitas: { ...DEFAULT_DATA.identitas, ...(saved.identitas || {}) },
+        users: Array.isArray(saved.users) && saved.users.length > 0 ? saved.users : clone(DEFAULT_DATA.users),
+        demografi: { ...DEFAULT_DATA.demografi, ...(saved.demografi || {}) }
+      };
+    } catch (e) {
+      return clone(DEFAULT_DATA);
+    }
+  }
+
+  let appData = loadAppData();
+  let currentUser = (() => {
+    try {
+      const sess = JSON.parse(sessionStorage.getItem(SESSION_KEY));
+      if (!sess) return null;
+      return appData.users.find(u => u.id === sess.id) || null;
+    } catch (e) { return null; }
+  })();
+
+  const rp = (n) => "Rp " + Number(n).toLocaleString("id-ID");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const rtShort = () => (appData.identitas.rtRw.split("/")[0] || appData.identitas.rtRw).trim();
+  const normalizeWa = (num) => {
+    let clean = String(num || "").replace(/\D/g, "");
+    if (clean.startsWith("0")) clean = "62" + clean.slice(1);
+    return clean || "6281200000001";
+  };
+
+  function getDemografiAuto() {
+    const rumahAktif = appData.warga.filter(w => w.rutin !== "Rumah Kosong").length;
+    const rumahKosong = appData.warga.filter(w => w.rutin === "Rumah Kosong").length;
+    const totalKK = appData.warga.reduce((sum, w) => sum + w.kks.length, 0);
+    return { rumahAktif, rumahKosong, totalKK };
+  }
+
+  function saveStorage() {
+    const now = new Date();
+    appData.lastUpdate = now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    renderAll();
+    if (currentUser) fillAdminForms();
+  }
+
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    setTimeout(() => t.style.display = "none", 2600);
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add("show"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+  // AUTH
+  function handleAuthButton() {
+    if (currentUser) {
+      document.getElementById("adminPanel").scrollIntoView({ behavior: "smooth" });
+    } else {
+      openModal("modalLogin");
+    }
+  }
+
+  function submitLogin() {
+    const u = document.getElementById("loginUser").value.trim().toLowerCase();
+    const p = document.getElementById("loginPass").value;
+    const found = appData.users.find(x => x.username.toLowerCase() === u && x.pass === p);
+    if (!found) {
+      alert("Username atau Password salah!");
+      return;
+    }
+    currentUser = found;
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: found.id, username: found.username, role: found.role }));
+    document.getElementById("loginPass").value = "";
+    closeModal("modalLogin");
+    syncAdminState();
+    toast(`Selamat datang, ${found.nama}!`);
+  }
+
+  function logoutAdmin() {
+    currentUser = null;
+    sessionStorage.removeItem(SESSION_KEY);
+    syncAdminState();
+    toast("Keluar dari Mode Pengurus.");
+  }
+
+  function syncAdminState() {
+    const panel = document.getElementById("adminPanel");
+    const btn = document.getElementById("btnAuth");
+    const tabUsersBtn = document.getElementById("btnTabUsers");
+    const tabIdBtn = document.getElementById("btnTabIdentitas");
+    const btnReset = document.getElementById("btnResetDemo");
+
+    if (currentUser) {
+      panel.classList.add("show");
+      btn.textContent = "🛠️ Mode Edit";
+      btn.classList.add("active");
+      const isMainAdmin = currentUser.role === "admin";
+      document.getElementById("loggedUserLabel").textContent = `Login sebagai: ${currentUser.nama} (${isMainAdmin ? "Admin Utama" : "Pengurus"})`;
+      tabUsersBtn.style.display = isMainAdmin ? "block" : "none";
+      tabIdBtn.style.display = isMainAdmin ? "block" : "none";
+      btnReset.style.display = isMainAdmin ? "inline-block" : "none";
+      if (!isMainAdmin && (document.getElementById("tabUsers").classList.contains("show") || document.getElementById("tabIdentitas").classList.contains("show"))) {
+        switchAdminTab("tabInfo", document.querySelector(".admin-tab-btn"));
+      }
+      fillAdminForms();
+    } else {
+      panel.classList.remove("show");
+      btn.textContent = "🔒 Pengurus";
+      btn.classList.remove("active");
+    }
+  }
+
+  function switchAdminTab(tabId, btn) {
+    document.querySelectorAll(".admin-form").forEach(f => f.classList.remove("show"));
+    document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(tabId).classList.add("show");
+    btn.classList.add("active");
+  }
+
+  function switchSubUnit(subId) {
+    document.getElementById("formRumahBaru").style.display = subId === "formRumahBaru" ? "block" : "none";
+    document.getElementById("formKKBaru").style.display = subId === "formKKBaru" ? "block" : "none";
+    document.getElementById("btnSubRumah").classList.toggle("active", subId === "formRumahBaru");
+    document.getElementById("btnSubKK").classList.toggle("active", subId === "formKKBaru");
+  }
+
+  function updateLPHint() {
+    const total = Number(document.getElementById("inDemoJiwa").value) || 0;
+    const l = Number(document.getElementById("inDemoLaki").value) || 0;
+    const p = Number(document.getElementById("inDemoPerempuan").value) || 0;
+    const hint = document.getElementById("inDemoLPHint");
+    const sum = l + p;
+    if (sum === total) {
+      hint.style.color = "#34d399";
+      hint.textContent = `✓ Cocok: ${l} L + ${p} P = ${sum} Jiwa`;
+    } else {
+      hint.style.color = "#fbbf24";
+      hint.textContent = `⚠ L + P = ${sum} jiwa (berbeda dari Total Jiwa: ${total})`;
+    }
+  }
+
+  function fillAdminForms() {
+    document.getElementById("inUrgentTitle").value = appData.urgentTitle;
+    document.getElementById("inUrgentBody").value = appData.urgentBody;
+    document.getElementById("inPosyanduDate").value = appData.posyanduDate;
+    document.getElementById("inPosyanduLoc").value = appData.posyanduLoc;
+    document.getElementById("inBansosProg").value = appData.bansosProg;
+    document.getElementById("inBansosJadwal").value = appData.bansosJadwal;
+
+    const optionsHtml = appData.warga.map(w => `<option value="${esc(w.rumah)}">${esc(w.rumah)} - ${esc(w.inisial)}</option>`).join("");
+    const prevWarga = document.getElementById("inWargaRumah").value;
+    document.getElementById("inWargaRumah").innerHTML = optionsHtml;
+    document.getElementById("existRumahSelect").innerHTML = optionsHtml;
+    if (prevWarga && appData.warga.some(w => w.rumah === prevWarga)) {
+      document.getElementById("inWargaRumah").value = prevWarga;
+    }
+    populateWargaAdmin();
+    renderAdminBansosList();
+
+    const auto = getDemografiAuto();
+    document.getElementById("autoRumahAktif").textContent = auto.rumahAktif;
+    document.getElementById("autoRumahKosong").textContent = auto.rumahKosong;
+    document.getElementById("autoTotalKK").textContent = auto.totalKK;
+
+    const d = appData.demografi;
+    document.getElementById("inDemoPeriode").value = d.periode;
+    document.getElementById("inDemoJiwa").value = d.totalJiwa;
+    document.getElementById("inDemoLaki").value = d.lakiLaki;
+    document.getElementById("inDemoPerempuan").value = d.perempuan;
+    document.getElementById("inDemoBalita").value = d.balita;
+    document.getElementById("inDemoLansia").value = d.lansia;
+    document.getElementById("inDemoKontrak").value = d.kkKontrak;
+    updateLPHint();
+
+    // Identitas RT
+    const id = appData.identitas;
+    document.getElementById("inIdRtRw").value = id.rtRw;
+    document.getElementById("inIdWilayah").value = id.wilayah;
+    document.getElementById("inIdPosyandu").value = id.posyanduNama;
+    document.getElementById("inIdWaKetua").value = id.waKetua;
+    document.getElementById("inIdWaBendahara").value = id.waBendahara;
+
+    renderAdminUsersList();
+  }
+
+  function populateWargaAdmin() {
+    const r = document.getElementById("inWargaRumah").value;
+    const w = appData.warga.find(x => x.rumah === r);
+    const kkSel = document.getElementById("inSelectKK");
+    if (!w) return;
+    document.getElementById("inWargaRutin").value = w.rutin;
+    if (w.kks.length === 0) {
+      kkSel.innerHTML = `<option value="-">Tidak ada KK aktif</option>`;
+    } else {
+      kkSel.innerHTML = w.kks.map((kk, idx) => `<option value="${idx}">${esc(kk.kode)} - ${esc(kk.nama)} (${rp(kk.masuk)})</option>`).join("");
+    }
+  }
+
+  // ADMIN ACTIONS
+  function saveInfoPosyandu() {
+    appData.urgentTitle = document.getElementById("inUrgentTitle").value;
+    appData.urgentBody = document.getElementById("inUrgentBody").value;
+    appData.posyanduDate = document.getElementById("inPosyanduDate").value;
+    appData.posyanduLoc = document.getElementById("inPosyanduLoc").value;
+    saveStorage();
+    toast("Info & Jadwal Posyandu diperbarui!");
+  }
+
+  function saveKasMutasi() {
+    const posKey = document.getElementById("inKasPos").value;
+    const jenis = document.getElementById("inKasJenis").value;
+    const nominal = Number(document.getElementById("inKasNominal").value);
+    const ket = document.getElementById("inKasKet").value.trim() || "Transaksi Kas RT";
+    if (!nominal || nominal <= 0) return alert("Masukkan nominal yang valid.");
+
+    const delta = jenis === "masuk" ? nominal : -nominal;
+    let posLabel = "Pemakaman";
+    if (posKey === "pemakaman") {
+      appData.saldoPemakaman = Math.max(0, appData.saldoPemakaman + delta);
+    } else {
+      appData.kas[posKey].saldo = Math.max(0, appData.kas[posKey].saldo + delta);
+      posLabel = appData.kas[posKey].nama;
+    }
+
+    appData.mutasi.unshift({ tgl: appData.lastUpdate, pos: posLabel, jenis, nominal, ket });
+    document.getElementById("inKasNominal").value = "";
+    document.getElementById("inKasKet").value = "";
+    saveStorage();
+    toast("Saldo & mutasi kas berhasil dicatat!");
+  }
+
+  function saveWargaIuran() {
+    const rumah = document.getElementById("inWargaRumah").value;
+    const rutin = document.getElementById("inWargaRutin").value;
+    const addKursi = Number(document.getElementById("inAddKursi").value) || 0;
+    const kkIdx = Number(document.getElementById("inSelectKK").value);
+    const addPemakaman = Number(document.getElementById("inAddPemakaman").value) || 0;
+
+    const w = appData.warga.find(x => x.rumah === rumah);
+    if (!w) return;
+
+    w.rutin = rutin;
+    if (addKursi > 0 && w.kursiTarget > 0) {
+      w.kursi = Math.min(w.kursiTarget, w.kursi + addKursi);
+      appData.kas.aset.saldo += addKursi;
+    }
+    if (addPemakaman > 0 && w.kks[kkIdx] && w.kks[kkIdx].target > 0) {
+      w.kks[kkIdx].masuk = Math.min(w.kks[kkIdx].target, w.kks[kkIdx].masuk + addPemakaman);
+      appData.saldoPemakaman += addPemakaman;
+    }
+
+    document.getElementById("inAddKursi").value = 0;
+    document.getElementById("inAddPemakaman").value = 0;
+    saveStorage();
+    quickHouse(rumah);
+    toast(`Pembayaran rumah ${rumah} disimpan!`);
+  }
+
+  function addNewHouse() {
+    const kode = document.getElementById("newRumahKode").value.trim().toUpperCase();
+    const inisial = document.getElementById("newRumahInisial").value.trim();
+    const kat = document.getElementById("newRumahKategori").value;
+    const kursiAwal = Number(document.getElementById("newRumahKursiAwal").value) || 0;
+    const pemakamanAwal = Number(document.getElementById("newRumahPemakamanAwal").value) || 0;
+
+    if (!kode || !inisial) return alert("Nomor rumah dan inisial wajib diisi.");
+    if (appData.warga.some(w => w.rumah.toUpperCase() === kode)) {
+      return alert(`Nomor rumah ${kode} sudah ada! Gunakan menu "+ KK di Rumah Ada".`);
+    }
+
+    let rutin = "Belum", kursiTarget = 200000, targetKK = 2000000;
+    if (kat === "subsidi") { rutin = "Bebas Iuran"; kursiTarget = 0; targetKK = 0; }
+    if (kat === "kosong") { rutin = "Rumah Kosong"; kursiTarget = 200000; targetKK = 0; }
+
+    appData.warga.push({
+      rumah: kode,
+      inisial,
+      rutin,
+      kursi: Math.min(kursiTarget, kursiAwal),
+      kursiTarget,
+      kks: kat === "kosong" ? [] : [{ kode: "KK-1", nama: inisial, masuk: Math.min(targetKK, pemakamanAwal), target: targetKK }]
+    });
+
+    document.getElementById("newRumahKode").value = "";
+    document.getElementById("newRumahInisial").value = "";
+    document.getElementById("newRumahKursiAwal").value = 0;
+    document.getElementById("newRumahPemakamanAwal").value = 0;
+    saveStorage();
+    quickHouse(kode);
+    toast(`Rumah ${kode} ditambahkan!`);
+  }
+
+  function addKKToHouse() {
+    const kodeRumah = document.getElementById("existRumahSelect").value;
+    const namaKK = document.getElementById("newKKNama").value.trim();
+    const saldoAwal = Number(document.getElementById("newKKAwal").value) || 0;
+
+    if (!namaKK) return alert("Nama / inisial KK baru wajib diisi.");
+    const w = appData.warga.find(x => x.rumah === kodeRumah);
+    if (!w) return;
+
+    const nextNum = w.kks.length + 1;
+    w.kks.push({
+      kode: `KK-${nextNum}`,
+      nama: namaKK,
+      masuk: Math.min(2000000, saldoAwal),
+      target: 2000000
+    });
+
+    const baseName = w.inisial.replace(/\s*\(\d+\s*KK\)/i, "");
+    w.inisial = `${baseName} (${w.kks.length} KK)`;
+    if (w.rutin === "Rumah Kosong") w.rutin = "Belum";
+
+    document.getElementById("newKKNama").value = "";
+    document.getElementById("newKKAwal").value = 0;
+    saveStorage();
+    quickHouse(kodeRumah);
+    toast(`KK-${nextNum} ditambahkan!`);
+  }
+
+  function saveBansosInfo() {
+    appData.bansosProg = document.getElementById("inBansosProg").value;
+    appData.bansosJadwal = document.getElementById("inBansosJadwal").value;
+    saveStorage();
+    toast("Info program Bansos diperbarui!");
+  }
+
+  function addBansosRecipient() {
+    const rumah = document.getElementById("newBansosRumah").value.trim().toUpperCase();
+    const nama = document.getElementById("newBansosNama").value.trim();
+    const program = document.getElementById("newBansosJenis").value.trim() || "Bantuan Pemerintah";
+    if (!rumah || !nama) return alert("Nomor rumah dan nama penerima wajib diisi.");
+
+    appData.bansosRecipients.push({ id: Date.now(), rumah, nama, program });
+    document.getElementById("newBansosRumah").value = "";
+    document.getElementById("newBansosNama").value = "";
+    saveStorage();
+    toast(`${nama} ditambahkan ke daftar Bansos!`);
+  }
+
+  function deleteBansosRecipient(id) {
+    appData.bansosRecipients = appData.bansosRecipients.filter(b => b.id !== id);
+    saveStorage();
+    toast("Penerima dihapus dari daftar tahap ini.");
+  }
+
+  function savePendudukData() {
+    appData.demografi = {
+      periode: document.getElementById("inDemoPeriode").value.trim() || appData.lastUpdate,
+      totalJiwa: Math.max(0, Number(document.getElementById("inDemoJiwa").value) || 0),
+      lakiLaki: Math.max(0, Number(document.getElementById("inDemoLaki").value) || 0),
+      perempuan: Math.max(0, Number(document.getElementById("inDemoPerempuan").value) || 0),
+      balita: Math.max(0, Number(document.getElementById("inDemoBalita").value) || 0),
+      lansia: Math.max(0, Number(document.getElementById("inDemoLansia").value) || 0),
+      kkKontrak: Math.max(0, Number(document.getElementById("inDemoKontrak").value) || 0)
+    };
+    saveStorage();
+    toast("Statistik penduduk berhasil diperbarui!");
+  }
+
+  // TAB 7: USER PENGURUS
+  function addAdminUser() {
+    if (!currentUser || currentUser.role !== "admin") return alert("Hanya Admin Utama yang dapat menambah user.");
+    const nama = document.getElementById("newUserNama").value.trim();
+    const username = document.getElementById("newUserUsername").value.trim().toLowerCase();
+    const pass = document.getElementById("newUserPass").value;
+    const role = document.getElementById("newUserRole").value;
+
+    if (!nama || !username || !pass) return alert("Nama, username, dan password wajib diisi.");
+    if (/\s/.test(username) || username.length < 3) return alert("Username minimal 3 karakter tanpa spasi.");
+    if (pass.length < 4) return alert("Password minimal 4 karakter.");
+    if (appData.users.some(u => u.username.toLowerCase() === username)) {
+      return alert(`Username "${username}" sudah dipakai.`);
+    }
+
+    appData.users.push({ id: Date.now(), username, nama, role, pass });
+    document.getElementById("newUserNama").value = "";
+    document.getElementById("newUserUsername").value = "";
+    document.getElementById("newUserPass").value = "";
+    saveStorage();
+    toast(`Akun pengurus "${username}" berhasil ditambahkan!`);
+  }
+
+  function resetUserPass(id) {
+    if (!currentUser || currentUser.role !== "admin") return;
+    const target = appData.users.find(u => u.id === id);
+    if (!target) return;
+    const newPass = prompt(`Masukkan password baru untuk "${target.username}" (min. 4 karakter):`);
+    if (newPass === null) return;
+    if (newPass.trim().length < 4) return alert("Password minimal 4 karakter.");
+    target.pass = newPass.trim();
+    saveStorage();
+    toast(`Password "${target.username}" diperbarui!`);
+  }
+
+  function deleteAdminUser(id) {
+    if (!currentUser || currentUser.role !== "admin") return;
+    const target = appData.users.find(u => u.id === id);
+    if (!target) return;
+    if (target.id === currentUser.id) return alert("Anda tidak dapat menghapus akun yang sedang dipakai login.");
+    const adminCount = appData.users.filter(u => u.role === "admin").length;
+    if (target.role === "admin" && adminCount <= 1) return alert("Minimal harus tersisa 1 akun Admin Utama.");
+    if (!confirm(`Hapus akun pengurus "${target.username}" (${target.nama})?`)) return;
+
+    appData.users = appData.users.filter(u => u.id !== id);
+    saveStorage();
+    toast(`Akun "${target.username}" dihapus.`);
+  }
+
+  function renderAdminUsersList() {
+    const el = document.getElementById("adminUsersList");
+    document.getElementById("adminUserCount").textContent = appData.users.length;
+    el.innerHTML = appData.users.map(u => {
+      const isSelf = currentUser && u.id === currentUser.id;
+      const roleLabel = u.role === "admin"
+        ? `<span class="role-pill role-admin">Admin Utama</span>`
+        : `<span class="role-pill role-pengurus">Pengurus</span>`;
+      return `
+        <div class="list-admin-item">
+          <div style="min-width:0;">
+            <strong>${esc(u.nama)}</strong>${roleLabel}<br/>
+            <span style="color:#94a3b8;font-size:10px;">Username: ${esc(u.username)}${isSelf ? " • (Sedang login)" : ""}</span>
+          </div>
+          <div style="display:flex;gap:4px;shrink:0;">
+            <button class="btn-mini" onclick="resetUserPass(${u.id})">Sandi</button>
+            ${!isSelf ? `<button class="btn-del" onclick="deleteAdminUser(${u.id})">Hapus</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // TAB 8: IDENTITAS RT & KONTAK
+  function saveIdentitasRT() {
+    if (!currentUser || currentUser.role !== "admin") return alert("Hanya Admin Utama yang dapat mengubah identitas RT.");
+    const rtRw = document.getElementById("inIdRtRw").value.trim();
+    const wilayah = document.getElementById("inIdWilayah").value.trim();
+    const posyanduNama = document.getElementById("inIdPosyandu").value.trim();
+    const waKetua = document.getElementById("inIdWaKetua").value.trim();
+    const waBendahara = document.getElementById("inIdWaBendahara").value.trim();
+
+    if (!rtRw || !wilayah) return alert("Nama RT/RW dan Alamat Wilayah wajib diisi.");
+    appData.identitas = {
+      rtRw,
+      wilayah,
+      posyanduNama: posyanduNama || "Posyandu Melati (Balita & Lansia)",
+      waKetua: normalizeWa(waKetua),
+      waBendahara: normalizeWa(waBendahara)
+    };
+    saveStorage();
+    toast("Identitas RT & kontak berhasil diperbarui!");
+  }
+
+  function renderAdminBansosList() {
+    const listEl = document.getElementById("adminBansosList");
+    document.getElementById("adminBansosCount").textContent = appData.bansosRecipients.length;
+    if (appData.bansosRecipients.length === 0) {
+      listEl.innerHTML = `<p style="font-size:11px;color:#94a3b8;margin-top:4px;">Belum ada penerima terdaftar.</p>`;
+      return;
+    }
+    listEl.innerHTML = appData.bansosRecipients.map(b => `
+      <div class="list-admin-item">
+        <div>
+          <strong>${esc(b.rumah)} • ${esc(b.nama)}</strong><br/>
+          <span style="color:#94a3b8;font-size:10px;">${esc(b.program)}</span>
+        </div>
+        <button class="btn-del" onclick="deleteBansosRecipient(${b.id})">Hapus</button>
+      </div>
+    `).join("");
+  }
+
+  function resetDemoData() {
+    if (!currentUser || currentUser.role !== "admin") return;
+    if (confirm("Kembalikan semua data (termasuk akun pengurus & identitas RT) ke bawaan awal?")) {
+      localStorage.removeItem(STORAGE_KEY);
+      appData = clone(DEFAULT_DATA);
+      currentUser = appData.users[0];
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: currentUser.id, username: currentUser.username, role: currentUser.role }));
+      renderAll();
+      syncAdminState();
+      toast("Data demo direset ke RT 04 / RW 04!");
+    }
+  }
+
+  // RENDER PUBLIC UI
+  function renderPenduduk() {
+    const auto = getDemografiAuto();
+    const d = appData.demografi;
+    document.getElementById("viewDemoPeriode").textContent = d.periode;
+    document.getElementById("viewRumahTerisi").textContent = auto.rumahAktif;
+    document.getElementById("viewRumahKosong").textContent = `${auto.rumahKosong} kosong`;
+    document.getElementById("viewTotalKK").textContent = auto.totalKK;
+    document.getElementById("viewTotalJiwa").textContent = d.totalJiwa;
+    document.getElementById("viewLPSub").textContent = `${d.lakiLaki} L • ${d.perempuan} P`;
+    document.getElementById("viewBalita").textContent = d.balita;
+    document.getElementById("viewLansia").textContent = d.lansia;
+
+    const kontrak = Math.max(0, Number(d.kkKontrak) || 0);
+    const tetap = Math.max(0, auto.totalKK - kontrak);
+    const denom = Math.max(1, tetap + kontrak);
+    const pctTetap = Math.round((tetap / denom) * 100);
+    document.getElementById("viewDomisiliTetap").textContent = `${tetap} KK`;
+    document.getElementById("viewDomisiliKontrak").textContent = `${kontrak} KK`;
+    document.getElementById("viewDomisiliBarTetap").style.width = `${pctTetap}%`;
+    document.getElementById("viewDomisiliBarKontrak").style.width = `${100 - pctTetap}%`;
+
+    document.getElementById("viewDomisiliNote").textContent = kontrak > auto.totalKK
+      ? "Catatan: Angka KK Kontrak melebihi total KK terdaftar; silakan cek Tab 4 atau Tab 6."
+      : `Data per ${d.periode} • Statistik agregat tanpa menampilkan nama/NIK individu demi menjaga privasi warga.`;
+  }
+
+  function renderAll() {
+    const id = appData.identitas;
+    document.title = `Portal Warga ${id.rtRw}`;
+    document.getElementById("hdrRt").textContent = id.rtRw;
+    document.getElementById("hdrWilayah").textContent = id.wilayah;
+    document.getElementById("hdrDate").textContent = appData.lastUpdate;
+
+    document.getElementById("viewUrgentTitle").textContent = appData.urgentTitle;
+    document.getElementById("viewUrgentBody").textContent = appData.urgentBody;
+    document.getElementById("viewPosyanduNama").textContent = id.posyanduNama;
+    document.getElementById("viewPosyanduDate").textContent = "🗓️ " + appData.posyanduDate;
+    document.getElementById("viewPosyanduLoc").textContent = "📍 " + appData.posyanduLoc;
+
+    document.getElementById("lblKontakRt").textContent = `Ketua ${rtShort()}`;
+    document.getElementById("linkWaKetua").href = `https://wa.me/${normalizeWa(id.waKetua)}`;
+    document.getElementById("linkWaBendahara").href = `https://wa.me/${normalizeWa(id.waBendahara)}`;
+
+    document.getElementById("viewKasGrid").innerHTML = Object.values(appData.kas).map(k => `
+      <div class="kas-item">
+        <div class="lbl">${esc(k.nama)}</div>
+        <div class="val">${rp(k.saldo)}</div>
+        <div class="note">${esc(k.ket)}</div>
+      </div>
+    `).join("");
+
+    document.getElementById("viewSaldoPemakaman").textContent = rp(appData.saldoPemakaman);
+    document.getElementById("viewBansosKuota").textContent = `Terdata: ${appData.bansosRecipients.length} KPM`;
+    document.getElementById("viewBansosProg").textContent = appData.bansosProg;
+    document.getElementById("viewBansosJadwal").textContent = appData.bansosJadwal;
+
+    document.getElementById("houseQuickChips").innerHTML = appData.warga.slice(0, 6).map(w => `
+      <button class="chip" onclick="quickHouse('${esc(w.rumah)}')">${esc(w.rumah)}</button>
+    `).join("");
+
+    document.getElementById("mutasiList").innerHTML = appData.mutasi.map(m => `
+      <div style="padding:10px;border:1px solid var(--border);border-radius:12px;font-size:12px;">
+        <div class="row-between">
+          <strong>${esc(m.pos)}</strong>
+          <span style="font-weight:800;color:${m.jenis === 'masuk' ? '#059669' : '#dc2626'};">
+            ${m.jenis === 'masuk' ? '+' : '-'}${rp(m.nominal)}
+          </span>
+        </div>
+        <div class="sub">${esc(m.tgl)} • ${esc(m.ket)}</div>
+      </div>
+    `).join("");
+
+    renderPenduduk();
+  }
+
+  function quickHouse(code) {
+    document.getElementById("searchHouseInput").value = code;
+    renderHouseSearch(code);
+  }
+
+  function renderHouseSearch(val) {
+    const box = document.getElementById("houseResult");
+    const q = val.trim().toUpperCase();
+    if (!q) {
+      box.innerHTML = `<span class="sub">Masukkan nomor blok/rumah di atas untuk melihat rincian.</span>`;
+      return;
+    }
+    const w = appData.warga.find(x => x.rumah.toUpperCase() === q);
+    if (!w) {
+      box.innerHTML = `<span style="color:var(--danger);font-weight:700;">Nomor rumah "${esc(q)}" tidak ditemukan.</span>`;
+      return;
+    }
+
+    const badge = w.rutin === "Lunas" ? `<span class="badge-ok">✓ Lunas</span>` : `<span class="badge-no">${esc(w.rutin)}</span>`;
+    const kursiPct = w.kursiTarget > 0 ? Math.round((w.kursi / w.kursiTarget) * 100) : 100;
+
+    const kkHtml = w.kks.length === 0
+      ? `<div class="sub" style="margin-top:4px;">Tidak ada kepesertaan KK aktif.</div>`
+      : w.kks.map(kk => {
+          const pct = kk.target > 0 ? Math.round((kk.masuk / kk.target) * 100) : 100;
+          const sisa = Math.max(0, kk.target - kk.masuk);
+          return `
+            <div style="background:#fff;border:1px solid var(--border);padding:10px;border-radius:10px;margin-top:6px;">
+              <div class="row-between">
+                <strong>${esc(kk.kode)}: ${esc(kk.nama)}</strong>
+                <span>${kk.target === 0 ? 'Bebas Iuran' : (sisa === 0 ? '✓ Lunas 2 Jt' : 'Sisa ' + rp(sisa))}</span>
+              </div>
+              ${kk.target > 0 ? `
+                <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+                <div class="sub">Terkumpul: ${rp(kk.masuk)} / ${rp(kk.target)}</div>
+              ` : ''}
+            </div>
+          `;
+        }).join("");
+
+    box.innerHTML = `
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong>Blok ${esc(w.rumah)} (${esc(w.inisial)})</strong>
+        ${badge}
+      </div>
+      <div style="margin-bottom:10px;">
+        <div class="sub"><strong>Iuran Bulanan (Kebersihan 25rb + Keamanan 30rb):</strong> ${esc(w.rutin)}</div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <div class="row-between">
+          <strong>Dana Aset Kursi (Per Rumah)</strong>
+          <span>${w.kursiTarget > 0 ? rp(w.kursi) + ' / ' + rp(w.kursiTarget) : 'Subsidi'}</span>
+        </div>
+        ${w.kursiTarget > 0 ? `<div class="prog-bar"><div class="prog-fill" style="width:${kursiPct}%"></div></div>` : ''}
+      </div>
+      <div>
+        <strong>Dana Pemakaman (Rp 2 Juta / KK)</strong>
+        ${kkHtml}
+      </div>
+    `;
+  }
+
+  function quickBansos(val) {
+    document.getElementById("searchBansosInput").value = val;
+    renderBansosSearch(val);
+  }
+
+  function renderBansosSearch(val) {
+    const box = document.getElementById("bansosResult");
+    const q = val.trim().toLowerCase();
+    if (q.length < 2) { box.innerHTML = ""; return; }
+
+    const matches = appData.bansosRecipients.filter(b =>
+      b.rumah.toLowerCase() === q || b.nama.toLowerCase().includes(q)
+    );
+
+    if (matches.length > 0) {
+      box.innerHTML = matches.map(m => `
+        <div style="background:#ecfdf5;border:1px solid #6ee7b7;padding:10px;border-radius:10px;font-size:12px;margin-bottom:6px;">
+          <strong style="color:#065f46;">✓ TERDAFTAR PENERIMA TAHAP INI</strong><br/>
+          Nama: <strong>${esc(m.nama)}</strong> (Blok ${esc(m.rumah)})<br/>
+          Program: ${esc(m.program)}
+        </div>
+      `).join("");
+    } else {
+      box.innerHTML = `
+        <div style="background:#f1f5f9;border:1px solid var(--border);padding:10px;border-radius:10px;font-size:12px;">
+          Belum terdaftar dalam daftar penyaluran tahap ini.
+        </div>`;
+    }
+  }
+
+  function copyText(type) {
+    const id = appData.identitas;
+    const text = type === "urgent"
+      ? `*INFO PENTING ${id.rtRw}*\n${id.wilayah}\n\n*${appData.urgentTitle}*\n${appData.urgentBody}`
+      : `*PENGINGAT ${id.posyanduNama.toUpperCase()} - ${id.rtRw}*\n🗓️ ${appData.posyanduDate}\n📍 ${appData.posyanduLoc}`;
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    toast("Teks pengumuman disalin, siap tempel di WA!");
+  }
+
+  renderAll();
+  syncAdminState();
+</script>
+</body>
+</html>
