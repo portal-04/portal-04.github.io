@@ -1264,52 +1264,64 @@
   }
 
   function fillAdminForms() {
-    document.getElementById("inUrgentTitle").value = appData.urgentTitle;
-    document.getElementById("inUrgentBody").value = appData.urgentBody;
-    document.getElementById("inPosyanduDate").value = appData.posyanduDate;
-    document.getElementById("inPosyanduLoc").value = appData.posyanduLoc;
-    document.getElementById("inKerjaBaktiDate").value = appData.kerjaBaktiDate || "";
-    document.getElementById("inKerjaBaktiLoc").value = appData.kerjaBaktiLoc || "";
-    document.getElementById("inBansosProg").value = appData.bansosProg;
-    document.getElementById("inBansosJadwal").value = appData.bansosJadwal;
+    try {
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
-    const optionsHtml = appData.warga.map(w => `<option value="${esc(w.rumah)}">${esc(w.rumah)} - ${esc(w.inisial)}</option>`).join("");
-    const prevWarga = document.getElementById("inWargaRumah").value;
-    document.getElementById("inWargaRumah").innerHTML = optionsHtml;
-    document.getElementById("existRumahSelect").innerHTML = optionsHtml;
-    const deleteSel = document.getElementById("deleteRumahSelect");
-    if (deleteSel) deleteSel.innerHTML = optionsHtml;
-    if (prevWarga && appData.warga.some(w => w.rumah === prevWarga)) {
-      document.getElementById("inWargaRumah").value = prevWarga;
+      setVal("inUrgentTitle", appData.urgentTitle);
+      setVal("inUrgentBody", appData.urgentBody);
+      setVal("inPosyanduDate", appData.posyanduDate);
+      setVal("inPosyanduLoc", appData.posyanduLoc);
+      setVal("inKerjaBaktiDate", appData.kerjaBaktiDate || "");
+      setVal("inKerjaBaktiLoc", appData.kerjaBaktiLoc || "");
+      setVal("inBansosProg", appData.bansosProg);
+      setVal("inBansosJadwal", appData.bansosJadwal);
+
+      const optionsHtml = appData.warga.map(w => `<option value="${esc(w.rumah)}">${esc(w.rumah)} - ${esc(w.inisial)}</option>`).join("");
+      const wRumahEl = document.getElementById("inWargaRumah");
+      const prevWarga = wRumahEl ? wRumahEl.value : "";
+      if (wRumahEl) wRumahEl.innerHTML = optionsHtml;
+      
+      const existSel = document.getElementById("existRumahSelect");
+      if (existSel) existSel.innerHTML = optionsHtml;
+
+      const deleteSel = document.getElementById("deleteRumahSelect");
+      if (deleteSel) deleteSel.innerHTML = optionsHtml;
+
+      if (wRumahEl && prevWarga && appData.warga.some(w => w.rumah === prevWarga)) {
+        wRumahEl.value = prevWarga;
+      }
+      populateWargaAdmin();
+      renderAdminBansosList();
+
+      const auto = getDemografiAuto();
+      setText("autoRumahAktif", auto.rumahAktif);
+      setText("autoRumahKosong", auto.rumahKosong);
+      setText("autoTotalKK", auto.totalKK);
+
+      const d = appData.demografi;
+      setVal("inDemoPeriode", d.periode);
+      setVal("inDemoJiwa", d.totalJiwa);
+      setVal("inDemoLaki", d.lakiLaki);
+      setVal("inDemoPerempuan", d.perempuan);
+      setVal("inDemoBalita", d.balita);
+      setVal("inDemoLansia", d.lansia);
+      setVal("inDemoKontrak", d.kkKontrak);
+      updateLPHint();
+
+      // Identitas RT
+      const id = appData.identitas;
+      setVal("inIdRtRw", id.rtRw);
+      setVal("inIdWilayah", id.wilayah);
+      setVal("inIdPosyandu", id.posyanduNama);
+      setVal("inIdWaKetua", id.waKetua);
+      setVal("inIdWaBendahara", id.waBendahara);
+
+      renderAdminUsersList();
+      renderAdminKontakList();
+    } catch (err) {
+      console.error("Error in fillAdminForms:", err);
     }
-    populateWargaAdmin();
-    renderAdminBansosList();
-
-    const auto = getDemografiAuto();
-    document.getElementById("autoRumahAktif").textContent = auto.rumahAktif;
-    document.getElementById("autoRumahKosong").textContent = auto.rumahKosong;
-    document.getElementById("autoTotalKK").textContent = auto.totalKK;
-
-    const d = appData.demografi;
-    document.getElementById("inDemoPeriode").value = d.periode;
-    document.getElementById("inDemoJiwa").value = d.totalJiwa;
-    document.getElementById("inDemoLaki").value = d.lakiLaki;
-    document.getElementById("inDemoPerempuan").value = d.perempuan;
-    document.getElementById("inDemoBalita").value = d.balita;
-    document.getElementById("inDemoLansia").value = d.lansia;
-    document.getElementById("inDemoKontrak").value = d.kkKontrak;
-    updateLPHint();
-
-    // Identitas RT
-    const id = appData.identitas;
-    document.getElementById("inIdRtRw").value = id.rtRw;
-    document.getElementById("inIdWilayah").value = id.wilayah;
-    document.getElementById("inIdPosyandu").value = id.posyanduNama;
-    document.getElementById("inIdWaKetua").value = id.waKetua;
-    document.getElementById("inIdWaBendahara").value = id.waBendahara;
-
-    renderAdminUsersList();
-    renderAdminKontakList();
   }
 
   function addKontakDarurat() {
