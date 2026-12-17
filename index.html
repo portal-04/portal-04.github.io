@@ -916,7 +916,15 @@
       <h3>Riwayat Mutasi Kas RT</h3>
       <button class="btn-sm" onclick="closeModal('modalMutasi')">✕</button>
     </div>
-    <div id="mutasiList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <select id="mutasiFilterPos" onchange="renderMutasi()" style="margin-bottom:10px;padding:8px;border:1px solid var(--border);border-radius:8px;background:#fff;width:100%;font-size:12px;">
+      <option value="">Semua Pos Kas</option>
+      <option value="kebersihan">Kas Kebersihan</option>
+      <option value="keamanan">Kas Keamanan</option>
+      <option value="operasional">Kas Operasional</option>
+      <option value="aset">Dana Aset Kursi</option>
+      <option value="pemakaman">Dana Pemakaman</option>
+    </select>
+    <div id="mutasiList" style="display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto;"></div>
   </div>
 </div>
 
@@ -1086,6 +1094,39 @@
 
   function openModal(id) { document.getElementById(id).classList.add("show"); }
   function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+  function renderMutasi() {
+    const filter = document.getElementById("mutasiFilterPos") ? document.getElementById("mutasiFilterPos").value : "";
+    const filtered = filter ? appData.mutasi.filter(m => {
+      const posLower = m.pos.toLowerCase();
+      if (filter === "kebersihan") return posLower.includes("kebersihan");
+      if (filter === "keamanan") return posLower.includes("keamanan");
+      if (filter === "operasional") return posLower.includes("operasional");
+      if (filter === "aset") return posLower.includes("kursi") || posLower.includes("aset");
+      if (filter === "pemakaman") return posLower.includes("pemakaman");
+      return true;
+    }) : appData.mutasi;
+
+    const el = document.getElementById("mutasiList");
+    if (!el) return;
+
+    if (filtered.length === 0) {
+      el.innerHTML = `<div class="sub" style="text-align:center;padding:12px;">Belum ada riwayat mutasi untuk kategori ini.</div>`;
+      return;
+    }
+
+    el.innerHTML = filtered.map(m => `
+      <div style="padding:10px;border:1px solid var(--border);border-radius:12px;font-size:12px;">
+        <div class="row-between">
+          <strong>${esc(m.pos)}</strong>
+          <span style="font-weight:800;color:${m.jenis === 'masuk' ? '#059669' : '#dc2626'};">
+            ${m.jenis === 'masuk' ? '+' : '-'}${rp(m.nominal)}
+          </span>
+        </div>
+        <div class="sub">${esc(m.tgl)} • ${esc(m.ket)}</div>
+      </div>
+    `).join("");
+  }
 
   // AUTH
   function handleAuthButton() {
