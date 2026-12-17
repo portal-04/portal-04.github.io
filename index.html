@@ -235,7 +235,7 @@
       border-radius: 99px;
       white-space: nowrap;
     }
-    nav a:first-child { background: var(--primary); color: #fff; border-color: var(--primary); }
+    nav a.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     /* Sections & Cards */
     main { padding: 14px; display: flex; flex-direction: column; gap: 18px; }
@@ -1642,6 +1642,30 @@
 
   renderAll();
   syncAdminState();
+
+  // Highlight active nav item on scroll and auto-center
+  const sections = document.querySelectorAll("main section[id]");
+  const navLinks = document.querySelectorAll("nav a");
+
+  window.addEventListener("scroll", () => {
+    let current = "";
+    const scrollPos = window.scrollY + 140;
+    sections.forEach(sec => {
+      const secTop = sec.offsetTop;
+      const secHeight = sec.offsetHeight;
+      if (scrollPos >= secTop && scrollPos < secTop + secHeight) {
+        current = sec.getAttribute("id");
+      }
+    });
+
+    navLinks.forEach(link => {
+      link.classList.remove("active");
+      if (link.getAttribute("href") === "#" + current) {
+        link.classList.add("active");
+        link.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    });
+  }, { passive: true });
 </script>
 </body>
 </html>
