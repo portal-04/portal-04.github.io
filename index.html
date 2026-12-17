@@ -1415,10 +1415,12 @@
     if (addKursi > 0 && w.kursiTarget > 0) {
       w.kursi = Math.min(w.kursiTarget, w.kursi + addKursi);
       appData.kas.aset.saldo += addKursi;
+      appData.mutasi.unshift({ tgl: appData.lastUpdate, pos: "Dana Aset", jenis: "masuk", nominal: addKursi, ket: `Cicilan kursi Rumah ${rumah}` });
     }
     if (addPemakaman > 0 && w.kks[kkIdx] && w.kks[kkIdx].target > 0) {
       w.kks[kkIdx].masuk = Math.min(w.kks[kkIdx].target, w.kks[kkIdx].masuk + addPemakaman);
       appData.saldoPemakaman += addPemakaman;
+      appData.mutasi.unshift({ tgl: appData.lastUpdate, pos: "Dana Pemakaman", jenis: "masuk", nominal: addPemakaman, ket: `Setoran pemakaman ${w.kks[kkIdx].kode} (${w.kks[kkIdx].nama}) Rumah ${rumah}` });
     }
 
     document.getElementById("inAddKursi").value = 0;
