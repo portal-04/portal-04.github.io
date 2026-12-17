@@ -771,6 +771,16 @@
       </div>
     </section>
 
+    <!-- 3B. DAFTAR BELUM LUNAS IURAN BULANAN -->
+    <section id="sec-iuran-belum" class="card">
+      <div class="row-between">
+        <h2>Daftar Warga Belum Lunas Iuran Bulanan</h2>
+        <span id="countBelumLunas" class="tag tag-rose">0 warga</span>
+      </div>
+      <p class="sub">Daftar otomatis rumah/KK yang status iuran bulanan (Kebersihan + Keamanan) belum lunas. Data diambil dari status per rumah & KK.</p>
+      <div id="listBelumLunas" class="result-box" style="max-height:300px;overflow-y:auto;"></div>
+    </section>
+
     <!-- 4. INFO BANSOS -->
     <section id="sec-bansos" class="card">
       <div class="row-between">
@@ -1623,6 +1633,34 @@
     `).join("");
 
     renderPenduduk();
+    renderBelumLunasList();
+  }
+
+  function renderBelumLunasList() {
+    const el = document.getElementById("listBelumLunas");
+    const countEl = document.getElementById("countBelumLunas");
+    if (!el) return;
+
+    // Filter warga yang status rutinnya bukan "Lunas" (misal "Belum" atau lainnya)
+    const belum = appData.warga.filter(w => w.rutin !== "Lunas");
+    countEl.textContent = `${belum.length} warga`;
+
+    if (belum.length === 0) {
+      el.innerHTML = `<div style="color:#059669;font-weight:700;font-size:12px;padding:8px;">🎉 Luar biasa! Seluruh warga sudah melunasi iuran bulanan periode ini.</div>`;
+      return;
+    }
+
+    el.innerHTML = belum.map(w => `
+      <div style="background:#fff;border:1px solid var(--border);padding:10px;border-radius:10px;margin-bottom:6px;font-size:12px;">
+        <div class="row-between">
+          <div>
+            <strong>Blok ${esc(w.rumah)}</strong> — <span style="color:#475569;">${esc(w.inisial)}</span>
+          </div>
+          <span class="badge-no">${esc(w.rutin)}</span>
+        </div>
+        <div class="sub" style="margin-top:4px;">Kebersihan (25rb) &amp; Keamanan (30rb) • Belum Lunas</div>
+      </div>
+    `).join("");
   }
 
   function quickHouse(code) {
