@@ -501,22 +501,35 @@
 
     <!-- Tab 3: Input Iuran & Cicilan -->
     <div id="tabIuran" class="admin-form">
-      <label>Pilih Nomor Rumah</label>
-      <select id="inWargaRumah" onchange="populateWargaAdmin()"></select>
-      <label>Status Kebersihan & Keamanan Bulan Ini</label>
-      <select id="inWargaRutin">
-        <option value="Lunas">Keduanya Lunas (Kebersihan + Keamanan)</option>
-        <option value="Belum">Belum Lunas</option>
-        <option value="Bebas Iuran">Bebas Iuran / Subsidi RT</option>
-        <option value="Rumah Kosong">Rumah Kosong</option>
-      </select>
-      <label>Tambah Cicilan Dana Aset Kursi Per Rumah (Rp)</label>
-      <input type="number" id="inAddKursi" value="0" placeholder="Misal: 10000" />
-      <label>Pilih KK untuk Setoran Dana Pemakaman</label>
-      <select id="inSelectKK"></select>
-      <label>Tambah Cicilan Dana Pemakaman (Rp)</label>
-      <input type="number" id="inAddPemakaman" value="0" placeholder="Misal: 200000" />
-      <button class="btn-save" onclick="saveWargaIuran()">Simpan Status Pembayaran</button>
+      <div class="sub-toggle" style="margin-bottom:12px;">
+        <button id="btnSubBayar" class="active" onclick="switchIuranTab('bayar')">💰 Bayar per Rumah</button>
+        <button id="btnSubMassal" onclick="switchIuranTab('massal')">📋 Input Massal (Cepat)</button>
+      </div>
+
+      <div id="formBayarPerRumah">
+        <label>Pilih Nomor Rumah</label>
+        <select id="inWargaRumah" onchange="populateWargaAdmin()"></select>
+        <label>Status Kebersihan &amp; Keamanan Bulan Ini</label>
+        <select id="inWargaRutin">
+          <option value="Lunas">Keduanya Lunas (Kebersihan + Keamanan)</option>
+          <option value="Belum">Belum Lunas</option>
+          <option value="Bebas Iuran">Bebas Iuran / Subsidi RT</option>
+          <option value="Rumah Kosong">Rumah Kosong</option>
+        </select>
+        <label>Tambah Cicilan Dana Aset Kursi Per Rumah (Rp)</label>
+        <input type="number" id="inAddKursi" value="0" placeholder="Misal: 10000" />
+        <label>Pilih KK untuk Setoran Dana Pemakaman</label>
+        <select id="inSelectKK"></select>
+        <label>Tambah Cicilan Dana Pemakaman (Rp)</label>
+        <input type="number" id="inAddPemakaman" value="0" placeholder="Misal: 200000" />
+        <button class="btn-save" onclick="saveWargaIuran()">Simpan Status Pembayaran</button>
+      </div>
+
+      <div id="formBayarMassal" style="display:none;">
+        <p class="sub" style="margin-bottom:8px;">Centang rumah yang sudah bayar iuran bulanan ini, lalu klik Simpan Sekaligus.</p>
+        <div style="max-height:400px;overflow-y:auto;" id="massalList"></div>
+        <button class="btn-save" onclick="saveMassalIuran()" style="margin-top:12px;">Simpan Semua Iuran Bulanan</button>
+      </div>
     </div>
 
     <!-- Tab 4: Tambah / Hapus Rumah & KK -->
@@ -769,23 +782,28 @@
 
     <!-- 3. CEK STATUS IURAN RUMAH & KK -->
     <section id="sec-iuran" class="card">
-      <h2>Cek Data Warga &amp; Status Iuran</h2>
-      <p class="sub">Ketik nomor rumah (misal: A-01) atau nama warga/KK untuk mencari rincian data penghuni dan iuran.</p>
-      <input type="text" id="searchHouseInput" class="search-input" placeholder="Cari No. Rumah atau Nama Warga (contoh: A-01, Rohmah, H.S.)..." oninput="renderHouseSearch(this.value)" />
-      <div class="chips" id="houseQuickChips"></div>
-      <div id="houseResult" class="result-box">
-        <span class="sub">Masukkan nomor rumah atau nama warga di atas untuk melihat rincian lengkap.</span>
-      </div>
-    </section>
-
-    <!-- 3B. DAFTAR BELUM LUNAS IURAN BULANAN -->
-    <section id="sec-iuran-belum" class="card">
       <div class="row-between">
-        <h2>Daftar Warga Belum Lunas Iuran Bulanan</h2>
-        <span id="countBelumLunas" class="tag tag-rose">0 warga</span>
+        <h2>Cek Data Warga &amp; Status Iuran</h2>
+        <span class="tag tag-teal">Database RT</span>
       </div>
-      <p class="sub">Daftar otomatis rumah/KK yang status iuran bulanan (Kebersihan + Keamanan) belum lunas. Data diambil dari status per rumah & KK.</p>
-      <div id="listBelumLunas" class="result-box" style="max-height:300px;overflow-y:auto;"></div>
+      <p class="sub">Ketik nomor rumah atau nama warga/KK untuk mencari rincian data penghuni dan iuran.</p>
+
+      <div class="sub-toggle" style="margin-bottom:12px;">
+        <button id="btnSubCekData" class="active" onclick="switchCekTab('cekData')">🔍 Cari Data Warga</button>
+        <button id="btnSubCekBelum" onclick="switchCekTab('cekBelumLunas')">⚠️ Belum Lunas (<span id="countBelumTab">0</span>)</button>
+      </div>
+
+      <div id="viewCekDataContainer">
+        <input type="text" id="searchHouseInput" class="search-input" placeholder="Cari No. Rumah atau Nama Warga (contoh: A-01, Rohmah)..." oninput="renderHouseSearch(this.value)" />
+        <div class="chips" id="houseQuickChips"></div>
+        <div id="houseResult" class="result-box">
+          <span class="sub">Masukkan nomor rumah atau nama warga di atas untuk melihat rincian lengkap.</span>
+        </div>
+      </div>
+
+      <div id="viewCekBelumContainer" style="display:none;">
+        <div id="listBelumLunas" class="result-box" style="max-height:350px;overflow-y:auto;"></div>
+      </div>
     </section>
 
     <!-- 4. INFO BANSOS -->
@@ -1144,13 +1162,45 @@
     btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   }
 
-  function switchSubUnit(subId) {
-    document.getElementById("formRumahBaru").style.display = subId === "formRumahBaru" ? "block" : "none";
-    document.getElementById("formKKBaru").style.display = subId === "formKKBaru" ? "block" : "none";
-    document.getElementById("formHapusRumah").style.display = subId === "formHapusRumah" ? "block" : "none";
-    document.getElementById("btnSubRumah").classList.toggle("active", subId === "formRumahBaru");
-    document.getElementById("btnSubKK").classList.toggle("active", subId === "formKKBaru");
-    document.getElementById("btnSubHapus").classList.toggle("active", subId === "formHapusRumah");
+  function switchIuranTab(tab) {
+    document.getElementById("formBayarPerRumah").style.display = tab === "bayar" ? "block" : "none";
+    document.getElementById("formBayarMassal").style.display = tab === "massal" ? "block" : "none";
+    document.getElementById("btnSubBayar").classList.toggle("active", tab === "bayar");
+    document.getElementById("btnSubMassal").classList.toggle("active", tab === "massal");
+    if (tab === "massal") renderMassalList();
+  }
+
+  function renderMassalList() {
+    const el = document.getElementById("massalList");
+    if (!el) return;
+    // Filter rumah yang bukan subsidi/kosong
+    const rumahReguler = appData.warga.filter(w => w.rutin !== "Bebas Iuran" && w.rutin !== "Rumah Kosong");
+    el.innerHTML = rumahReguler.map(w => `
+      <label style="display:flex;align-items:center;gap:8px;padding:8px;background:#fff;border:1px solid var(--border);border-radius:8px;margin-bottom:4px;font-size:12px;">
+        <input type="checkbox" value="${esc(w.rumah)}" data-target="${w.rutin === 'Lunas' ? 'Belum' : 'Lunas'}" ${w.rutin === 'Lunas' ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--primary);">
+        <strong>Blok ${esc(w.rumah)}</strong> — <span style="color:#475569;">${esc(w.inisial)}</span>
+        <span class="badge-${w.rutin === 'Lunas' ? 'yes' : 'no'}" style="margin-left:auto;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:${w.rutin === 'Lunas' ? 'rgba(5,150,105,0.1)' : 'rgba(220,38,38,0.1)'};color:${w.rutin === 'Lunas' ? '#059669' : '#dc2626'};">${w.rutin === 'Lunas' ? 'Lunas' : 'Belum'}</span>
+      </label>
+    `).join("");
+  }
+
+  function saveMassalIuran() {
+    const checkboxes = document.querySelectorAll("#massalList input[type=checkbox]");
+    let count = 0;
+    checkboxes.forEach(cb => {
+      const rumah = cb.value;
+      const newStatus = cb.checked ? "Lunas" : "Belum";
+      const w = appData.warga.find(x => x.rumah === rumah);
+      if (w && w.rutin !== newStatus) {
+        w.rutin = newStatus;
+        count++;
+      }
+    });
+    saveStorage();
+    fillAdminForms();
+    renderAll();
+    toast(`Status iuran ${count} rumah diperbarui secara massal!`);
+    switchIuranTab('bayar');
   }
 
   function updateLPHint() {
