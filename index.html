@@ -660,6 +660,26 @@
         </div>
       </div>
       <button class="btn-save" onclick="saveIdentitasRT()">Simpan Identitas RT &amp; Kontak</button>
+
+      <div style="border-top:1px solid #334155;padding-top:12px;margin-top:14px;">
+        <strong style="font-size:11px;color:#fde047;">+ TAMBAH / KELOLA KONTAK DARURAT</strong>
+        <div class="form-row-2" style="margin-top:6px;">
+          <div>
+            <label>Nama Kontak</label>
+            <input type="text" id="newKontakNama" placeholder="Contoh: Pemadam / Pos Ronda" />
+          </div>
+          <div>
+            <label>Nomor / Telp / WA</label>
+            <input type="text" id="newKontakNomor" placeholder="Contoh: 113 atau 0812..." />
+          </div>
+        </div>
+        <button class="btn-save" style="background:var(--accent);margin-top:8px;" onclick="addKontakDarurat()">Tambah Kontak Darurat</button>
+        
+        <div style="margin-top:10px;">
+          <strong style="font-size:11px;color:#94a3b8;">DAFTAR KONTAK DARURAT AKTIF:</strong>
+          <div id="adminKontakList" style="max-height:160px;overflow-y:auto;margin-top:4px;"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -724,12 +744,12 @@
 
     <!-- 3. CEK STATUS IURAN RUMAH & KK -->
     <section id="sec-iuran" class="card">
-      <h2>Cek Status Iuran Rumah &amp; KK</h2>
-      <p class="sub">Ketik nomor rumah untuk cek iuran bulanan, cicilan kursi &amp; dana pemakaman.</p>
-      <input type="text" id="searchHouseInput" class="search-input" placeholder="Ketik No. Rumah (contoh: A-01, B-04, C-02, D-05)..." oninput="renderHouseSearch(this.value)" />
+      <h2>Cek Data Warga &amp; Status Iuran</h2>
+      <p class="sub">Ketik nomor rumah (misal: A-01) atau nama warga/KK untuk mencari rincian data penghuni dan iuran.</p>
+      <input type="text" id="searchHouseInput" class="search-input" placeholder="Cari No. Rumah atau Nama Warga (contoh: A-01, Rohmah, H.S.)..." oninput="renderHouseSearch(this.value)" />
       <div class="chips" id="houseQuickChips"></div>
       <div id="houseResult" class="result-box">
-        <span class="sub">Masukkan nomor blok/rumah di atas untuk melihat rincian.</span>
+        <span class="sub">Masukkan nomor rumah atau nama warga di atas untuk melihat rincian lengkap.</span>
       </div>
     </section>
 
@@ -815,24 +835,7 @@
     <!-- 6. KONTAK DARURAT -->
     <section id="sec-kontak" class="card">
       <h2>Kontak Pengurus &amp; Darurat</h2>
-      <div class="kas-grid">
-        <a id="linkWaKetua" href="https://wa.me/6281200000001" target="_blank" class="kas-item" style="text-decoration:none;color:inherit;">
-          <div class="lbl" id="lblKontakRt">Ketua RT 04</div>
-          <div class="val" style="font-size:13px;color:var(--primary);">Chat WhatsApp →</div>
-        </a>
-        <a id="linkWaBendahara" href="https://wa.me/6281200000002" target="_blank" class="kas-item" style="text-decoration:none;color:inherit;">
-          <div class="lbl">Bendahara RT</div>
-          <div class="val" style="font-size:13px;color:var(--primary);">Konfirmasi Iuran →</div>
-        </a>
-        <a href="tel:119" class="kas-item" style="text-decoration:none;color:inherit;">
-          <div class="lbl">Ambulans / PSC</div>
-          <div class="val" style="font-size:13px;color:var(--danger);">Panggil 119 →</div>
-        </a>
-        <a href="tel:110" class="kas-item" style="text-decoration:none;color:inherit;">
-          <div class="lbl">Polsek / Keamanan</div>
-          <div class="val" style="font-size:13px;color:var(--accent);">Panggil 110 →</div>
-        </a>
-      </div>
+      <div id="viewKontakGrid" class="kas-grid"></div>
     </section>
   </main>
 </div>
@@ -897,6 +900,13 @@
     users: [
       { id: 1, username: "admin", nama: "Ketua RT / Admin Utama", role: "admin", pass: "rt04oke" },
       { id: 2, username: "Alan", nama: "Bos Alan", role: "admin", pass: "koplax05" }
+    ],
+    kontakDarurat: [
+      { id: 1, nama: "Ambulans / PSC", nomor: "119", tipe: "telepon", warna: "danger" },
+      { id: 2, nama: "Polsek / Keamanan", nomor: "110", tipe: "telepon", warna: "accent" },
+      { id: 3, nama: "Pemadam Kebakaran", nomor: "113", tipe: "telepon", warna: "warn" },
+      { id: 4, nama: "PLN Darurat", nomor: "123", tipe: "telepon", warna: "primary" },
+      { id: 5, nama: "PAM / PDAM", nomor: "021-xxx", tipe: "telepon", warna: "sky" }
     ],
     urgentTitle: "Pemadaman Listrik Bergilir PLN Area Lingkungan",
     urgentBody: "Sabtu, 19 Des 2026 pukul 09.00 – 14.00 WIB sehubungan pemeliharaan gardu. Mohon warga menampung air sebelum pukul 08.30 WIB.",
@@ -1153,6 +1163,49 @@
     document.getElementById("inIdWaBendahara").value = id.waBendahara;
 
     renderAdminUsersList();
+    renderAdminKontakList();
+  }
+
+  function addKontakDarurat() {
+    if (!currentUser || currentUser.role !== "admin") return alert("Hanya Admin Utama.");
+    const nama = document.getElementById("newKontakNama").value.trim();
+    const nomor = document.getElementById("newKontakNomor").value.trim();
+    if (!nama || !nomor) return alert("Nama dan nomor kontak wajib diisi.");
+    if (!appData.kontakDarurat) appData.kontakDarurat = [];
+    appData.kontakDarurat.push({ id: Date.now(), nama, nomor, tipe: "telepon", warna: "accent" });
+    document.getElementById("newKontakNama").value = "";
+    document.getElementById("newKontakNomor").value = "";
+    saveStorage();
+    renderAdminKontakList();
+    toast("Kontak darurat ditambahkan!");
+  }
+
+  function deleteKontakDarurat(id) {
+    if (!currentUser || currentUser.role !== "admin") return;
+    if (!confirm("Hapus kontak darurat ini?")) return;
+    appData.kontakDarurat = appData.kontakDarurat.filter(k => k.id !== id);
+    saveStorage();
+    renderAdminKontakList();
+    toast("Kontak darurat dihapus.");
+  }
+
+  function renderAdminKontakList() {
+    const el = document.getElementById("adminKontakList");
+    if (!el) return;
+    const kontaks = appData.kontakDarurat || [];
+    if (kontaks.length === 0) {
+      el.innerHTML = `<p style="font-size:11px;color:#94a3b8;">Belum ada kontak darurat.</p>`;
+      return;
+    }
+    el.innerHTML = kontaks.map(k => `
+      <div class="list-admin-item">
+        <div>
+          <strong>${esc(k.nama)}</strong><br/>
+          <span style="color:#94a3b8;font-size:10px;">No: ${esc(k.nomor)}</span>
+        </div>
+        <button class="btn-del" onclick="deleteKontakDarurat(${k.id})">Hapus</button>
+      </div>
+    `).join("");
   }
 
   function populateWargaAdmin() {
@@ -1494,9 +1547,25 @@
     document.getElementById("viewPosyanduDate").textContent = "🗓️ " + appData.posyanduDate;
     document.getElementById("viewPosyanduLoc").textContent = "📍 " + appData.posyanduLoc;
 
-    document.getElementById("lblKontakRt").textContent = `Ketua ${rtShort()}`;
-    document.getElementById("linkWaKetua").href = `https://wa.me/${normalizeWa(id.waKetua)}`;
-    document.getElementById("linkWaBendahara").href = `https://wa.me/${normalizeWa(id.waBendahara)}`;
+    const kontaks = appData.kontakDarurat || [
+      { id: 1, nama: "Ambulans / PSC", nomor: "119", warna: "danger" },
+      { id: 2, nama: "Polsek / Keamanan", nomor: "110", warna: "accent" }
+    ];
+    document.getElementById("viewKontakGrid").innerHTML = `
+      <a href="https://wa.me/${normalizeWa(id.waKetua)}" target="_blank" class="kas-item" style="text-decoration:none;color:inherit;">
+        <div class="lbl">Ketua ${rtShort()}</div>
+        <div class="val" style="font-size:13px;color:var(--primary);">Chat WhatsApp →</div>
+      </a>
+      <a href="https://wa.me/${normalizeWa(id.waBendahara)}" target="_blank" class="kas-item" style="text-decoration:none;color:inherit;">
+        <div class="lbl">Bendahara RT</div>
+        <div class="val" style="font-size:13px;color:var(--primary);">Konfirmasi Iuran →</div>
+      </a>
+    ` + kontaks.map(k => `
+      <a href="tel:${esc(k.nomor)}" class="kas-item" style="text-decoration:none;color:inherit;">
+        <div class="lbl">${esc(k.nama)}</div>
+        <div class="val" style="font-size:13px;color:var(--${k.warna || 'accent'});">Panggil ${esc(k.nomor)} →</div>
+      </a>
+    `).join("");
 
     document.getElementById("viewKasGrid").innerHTML = Object.values(appData.kas).map(k => `
       <div class="kas-item">
@@ -1539,12 +1608,17 @@
     const box = document.getElementById("houseResult");
     const q = val.trim().toUpperCase();
     if (!q) {
-      box.innerHTML = `<span class="sub">Masukkan nomor blok/rumah di atas untuk melihat rincian.</span>`;
+      box.innerHTML = `<span class="sub">Masukkan nomor blok/rumah atau nama warga di atas untuk melihat rincian.</span>`;
       return;
     }
-    const w = appData.warga.find(x => x.rumah.toUpperCase() === q);
+    // Search by rumah OR by nama/angota KK
+    const w = appData.warga.find(x =>
+      x.rumah.toUpperCase() === q ||
+      x.inisial.toUpperCase().includes(q) ||
+      x.kks.some(kk => kk.nama.toUpperCase().includes(q))
+    );
     if (!w) {
-      box.innerHTML = `<span style="color:var(--danger);font-weight:700;">Nomor rumah "${esc(q)}" tidak ditemukan.</span>`;
+      box.innerHTML = `<span style="color:var(--danger);font-weight:700;">Data untuk "${esc(q)}" tidak ditemukan (coba No. Rumah atau Nama Warga).</span>`;
       return;
     }
 
