@@ -1238,6 +1238,7 @@
       if (w && w.rutin !== newStatus) {
         w.rutin = newStatus;
         count++;
+        appData.mutasi.unshift({ tgl: appData.lastUpdate, pos: "Kas Kebersihan & Keamanan", jenis: newStatus === "Lunas" ? "masuk" : "keluar", nominal: 0, ket: `Update massal: Rumah ${rumah} → ${newStatus}` });
       }
     });
     saveStorage();
