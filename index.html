@@ -1917,7 +1917,7 @@
 
   window.addEventListener("scroll", () => {
     let current = "";
-    const scrollPos = window.scrollY + 140;
+    const scrollPos = window.scrollY + window.innerHeight / 2;
     sections.forEach(sec => {
       const secTop = sec.offsetTop;
       const secHeight = sec.offsetHeight;
@@ -1925,6 +1925,11 @@
         current = sec.getAttribute("id");
       }
     });
+
+    // Fallback if scrolled to bottom
+    if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 50) {
+      current = "sec-kontak";
+    }
 
     navLinks.forEach(link => {
       link.classList.remove("active");
@@ -1934,6 +1939,15 @@
       }
     });
   }, { passive: true });
+
+  // Also highlight on click
+  navLinks.forEach(link => {
+    link.addEventListener("click", function() {
+      navLinks.forEach(l => l.classList.remove("active"));
+      this.classList.add("active");
+      this.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    });
+  });
 </script>
 </body>
 </html>
