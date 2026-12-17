@@ -1198,9 +1198,12 @@
   function switchAdminTab(tabId, btn) {
     document.querySelectorAll(".admin-form").forEach(f => f.classList.remove("show"));
     document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById(tabId).classList.add("show");
-    btn.classList.add("active");
-    btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    const targetTab = document.getElementById(tabId);
+    if (targetTab) targetTab.classList.add("show");
+    if (btn) {
+      btn.classList.add("active");
+      btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
   }
 
   function switchIuranTab(tab) {
