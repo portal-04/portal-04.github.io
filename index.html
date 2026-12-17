@@ -705,7 +705,7 @@
       <div class="alert-card">
         <div class="row-between">
           <span class="tag tag-warn">Info Penting</span>
-          <button class="btn-sm" onclick="copyText('urgent')">📋 Salin ke WA</button>
+          <button id="btnShareUrgent" class="btn-sm" onclick="copyText('urgent')">Bagikan Pengingat WA</button>
         </div>
         <h3 id="viewUrgentTitle" style="font-size:14px;font-weight:800;margin-top:8px;"></h3>
         <p id="viewUrgentBody" style="font-size:12px;margin-top:4px;"></p>
@@ -720,7 +720,7 @@
         <p id="viewPosyanduDate" style="font-size:12px;font-weight:700;color:var(--primary);margin-top:4px;"></p>
         <p id="viewPosyanduLoc" class="sub" style="margin-top:2px;"></p>
         <div style="margin-top:10px;display:flex;gap:8px;">
-          <button class="btn-primary" style="flex:1;" onclick="copyText('posyandu')">Bagikan Pengingat WA</button>
+          <button id="btnSharePosyandu" class="btn-primary" style="flex:1;" onclick="copyText('posyandu')">Bagikan Pengingat WA</button>
         </div>
       </div>
 
@@ -732,7 +732,7 @@
         <h3 id="viewKerjaBaktiDate" style="font-size:15px;font-weight:800;margin-top:8px;"></h3>
         <p id="viewKerjaBaktiLoc" class="sub" style="margin-top:2px;"></p>
         <div style="margin-top:10px;display:flex;gap:8px;">
-          <button class="btn-primary" style="flex:1;" onclick="copyText('kerjabakti')">Bagikan Pengingat WA</button>
+          <button id="btnShareKerjaBakti" class="btn-primary" style="flex:1;" onclick="copyText('kerjabakti')">Bagikan Pengingat WA</button>
         </div>
       </div>
     </section>
@@ -1110,6 +1110,10 @@
       tabUsersBtn.style.display = isMainAdmin ? "block" : "none";
       tabIdBtn.style.display = isMainAdmin ? "block" : "none";
       btnReset.style.display = isMainAdmin ? "inline-block" : "none";
+      // Show share buttons for admin/pengurus only
+      document.getElementById("btnShareUrgent").style.display = "inline-block";
+      document.getElementById("btnSharePosyandu").style.display = "inline-block";
+      document.getElementById("btnShareKerjaBakti").style.display = "inline-block";
       if (!isMainAdmin && (document.getElementById("tabUsers").classList.contains("show") || document.getElementById("tabIdentitas").classList.contains("show"))) {
         switchAdminTab("tabInfo", document.querySelector(".admin-tab-btn"));
       }
@@ -1118,6 +1122,10 @@
       panel.classList.remove("show");
       btn.textContent = "🔒 Pengurus";
       btn.classList.remove("active");
+      // Hide share buttons for public
+      document.getElementById("btnShareUrgent").style.display = "none";
+      document.getElementById("btnSharePosyandu").style.display = "none";
+      document.getElementById("btnShareKerjaBakti").style.display = "none";
     }
   }
 
