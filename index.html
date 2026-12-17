@@ -94,23 +94,30 @@
     .admin-head span { font-size: 12px; font-weight: 700; color: #fde047; display: block; }
     .admin-head small { font-size: 10px; color: #cbd5e1; display: block; }
     .admin-tabs {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      display: flex;
       gap: 6px;
       margin-bottom: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
     }
     .admin-tab-btn {
       background: #334155;
       color: #e2e8f0;
       border: none;
-      padding: 8px 6px;
+      padding: 8px 12px;
       border-radius: 9px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+      scroll-snap-align: center;
+      transition: background 0.2s, color 0.2s, transform 0.1s;
     }
-    .admin-tab-btn.active { background: var(--primary); color: #fff; }
+    .admin-tab-btn.active { background: var(--primary); color: #fff; transform: scale(1.03); box-shadow: 0 0 0 2px var(--primary); }
     .admin-form { display: none; background: #0f172a; padding: 12px; border-radius: 12px; }
     .admin-form.show { display: block; }
     .admin-form label { display: block; font-size: 11px; color: #cbd5e1; margin: 8px 0 4px; }
@@ -1080,6 +1087,7 @@
     document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
     document.getElementById(tabId).classList.add("show");
     btn.classList.add("active");
+    btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   }
 
   function switchSubUnit(subId) {
