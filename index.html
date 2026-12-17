@@ -519,11 +519,12 @@
       <button class="btn-save" onclick="saveWargaIuran()">Simpan Status Pembayaran</button>
     </div>
 
-    <!-- Tab 4: Tambah Nomor Rumah Baru atau KK Baru -->
+    <!-- Tab 4: Tambah / Hapus Rumah & KK -->
     <div id="tabTambahUnit" class="admin-form">
       <div class="sub-toggle">
         <button id="btnSubRumah" class="active" onclick="switchSubUnit('formRumahBaru')">+ Rumah Baru</button>
-        <button id="btnSubKK" onclick="switchSubUnit('formKKBaru')">+ KK di Rumah Ada</button>
+        <button id="btnSubKK" onclick="switchSubUnit('formKKBaru')">+ KK di Rumah</button>
+        <button id="btnSubHapus" onclick="switchSubUnit('formHapusRumah')">🗑️ Hapus Rumah</button>
       </div>
       <div id="formRumahBaru">
         <label>Nomor Blok / Rumah Baru</label>
@@ -532,7 +533,7 @@
         <input type="text" id="newRumahInisial" placeholder="Contoh: Bpk. D.K." />
         <label>Kategori Kepesertaan</label>
         <select id="newRumahKategori">
-          <option value="reguler">Reguler (Target Kursi 200rb & Pemakaman 2jt)</option>
+          <option value="reguler">Reguler (Target Kursi 200rb &amp; Pemakaman 2jt)</option>
           <option value="subsidi">Bebas Iuran / Subsidi RT</option>
           <option value="kosong">Rumah Kosong</option>
         </select>
@@ -550,6 +551,12 @@
         <label>Saldo Awal Dana Pemakaman (Rp, isi 0 jika mulai baru)</label>
         <input type="number" id="newKKAwal" value="0" />
         <button class="btn-save" onclick="addKKToHouse()">Tambahkan KK ke Rumah Ini</button>
+      </div>
+      <div id="formHapusRumah" style="display:none;">
+        <label>Pilih Nomor Rumah yang Ingin Dihapus dari Data Warga</label>
+        <select id="deleteRumahSelect"></select>
+        <p class="sub" style="color:var(--danger);margin-top:6px;">Peringatan: Menghapus nomor rumah akan menghapus seluruh data kepesertaan iuran dan KK pada rumah tersebut dari sistem.</p>
+        <button class="btn-save" style="background:var(--danger);margin-top:8px;" onclick="deleteHouse()">Hapus Rumah Ini</button>
       </div>
     </div>
 
@@ -1140,8 +1147,10 @@
   function switchSubUnit(subId) {
     document.getElementById("formRumahBaru").style.display = subId === "formRumahBaru" ? "block" : "none";
     document.getElementById("formKKBaru").style.display = subId === "formKKBaru" ? "block" : "none";
+    document.getElementById("formHapusRumah").style.display = subId === "formHapusRumah" ? "block" : "none";
     document.getElementById("btnSubRumah").classList.toggle("active", subId === "formRumahBaru");
     document.getElementById("btnSubKK").classList.toggle("active", subId === "formKKBaru");
+    document.getElementById("btnSubHapus").classList.toggle("active", subId === "formHapusRumah");
   }
 
   function updateLPHint() {
@@ -1173,6 +1182,8 @@
     const prevWarga = document.getElementById("inWargaRumah").value;
     document.getElementById("inWargaRumah").innerHTML = optionsHtml;
     document.getElementById("existRumahSelect").innerHTML = optionsHtml;
+    const deleteSel = document.getElementById("deleteRumahSelect");
+    if (deleteSel) deleteSel.innerHTML = optionsHtml;
     if (prevWarga && appData.warga.some(w => w.rumah === prevWarga)) {
       document.getElementById("inWargaRumah").value = prevWarga;
     }
@@ -1383,6 +1394,18 @@
     saveStorage();
     quickHouse(kodeRumah);
     toast(`KK-${nextNum} ditambahkan!`);
+  }
+
+  function deleteHouse() {
+    const kodeRumah = document.getElementById("deleteRumahSelect").value;
+    if (!kodeRumah) return alert("Pilih nomor rumah yang ingin dihapus.");
+    if (!confirm(`Yakin ingin menghapus rumah ${kodeRumah} dari data warga? Tindakan ini tidak dapat dibatalkan.`)) return;
+
+    appData.warga = appData.warga.filter(w => w.rumah !== kodeRumah);
+    saveStorage();
+    fillAdminForms();
+    renderAll();
+    toast(`Rumah ${kodeRumah} berhasil dihapus dari data warga!`);
   }
 
   function saveBansosInfo() {
