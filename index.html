@@ -468,7 +468,13 @@
       <input type="text" id="inPosyanduDate" />
       <label>Lokasi & Catatan Posyandu</label>
       <input type="text" id="inPosyanduLoc" />
-      <button class="btn-save" onclick="saveInfoPosyandu()">Simpan Perubahan Info & Posyandu</button>
+      <div style="border-top:1px solid #334155;padding-top:10px;margin-top:10px;">
+        <label>Jadwal Kerja Bakti (Tanggal & Jam)</label>
+        <input type="text" id="inKerjaBaktiDate" placeholder="Contoh: Minggu, 27 Des 2026 • 07.00 WIB" />
+        <label>Lokasi & Agenda Kerja Bakti</label>
+        <input type="text" id="inKerjaBaktiLoc" placeholder="Contoh: Titik Kumpul Pos Ronda • Bersihkan saluran air" />
+      </div>
+      <button class="btn-save" style="margin-top:12px;" onclick="saveInfoPosyandu()">Simpan Perubahan Info, Posyandu &amp; Kerja Bakti</button>
     </div>
 
     <!-- Tab 2: Mutasi 5 Pos Kas -->
@@ -717,6 +723,18 @@
           <button class="btn-primary" style="flex:1;" onclick="copyText('posyandu')">Bagikan Pengingat WA</button>
         </div>
       </div>
+
+      <div class="card" style="border-left:4px solid var(--accent);">
+        <div class="row-between">
+          <span class="tag" style="background:rgba(245,158,11,0.2);color:#fde047;">🧹 Jadwal Kerja Bakti</span>
+          <span class="tag tag-sky">Terjadwal</span>
+        </div>
+        <h3 id="viewKerjaBaktiDate" style="font-size:15px;font-weight:800;margin-top:8px;"></h3>
+        <p id="viewKerjaBaktiLoc" class="sub" style="margin-top:2px;"></p>
+        <div style="margin-top:10px;display:flex;gap:8px;">
+          <button class="btn-primary" style="flex:1;" onclick="copyText('kerjabakti')">Bagikan Pengingat WA</button>
+        </div>
+      </div>
     </section>
 
     <!-- 2. 5 POS SALDO KAS -->
@@ -912,6 +930,8 @@
     urgentBody: "Sabtu, 19 Des 2026 pukul 09.00 – 14.00 WIB sehubungan pemeliharaan gardu. Mohon warga menampung air sebelum pukul 08.30 WIB.",
     posyanduDate: "Rabu, 23 Desember 2026 • 08.00 – 11.00 WIB",
     posyanduLoc: "Balai Warga RT 04 Link. Cikerut • Penimbangan balita, Vitamin A & cek tensi lansia (Bawa Buku KIA).",
+    kerjaBaktiDate: "Minggu, 27 Desember 2026 • 07.00 – 10.00 WIB",
+    kerjaBaktiLoc: "Titik Kumpul: Pos Ronda Utama • Agenda: Pembersihan saluran air & pemotongan rumput liar.",
     kas: {
       kebersihan: { nama: "Kas Kebersihan", saldo: 1450000, ket: "Iuran Rp 25rb/rmh" },
       keamanan: { nama: "Kas Keamanan", saldo: 2180000, ket: "Iuran Rp 30rb/rmh" },
@@ -1126,6 +1146,8 @@
     document.getElementById("inUrgentBody").value = appData.urgentBody;
     document.getElementById("inPosyanduDate").value = appData.posyanduDate;
     document.getElementById("inPosyanduLoc").value = appData.posyanduLoc;
+    document.getElementById("inKerjaBaktiDate").value = appData.kerjaBaktiDate || "";
+    document.getElementById("inKerjaBaktiLoc").value = appData.kerjaBaktiLoc || "";
     document.getElementById("inBansosProg").value = appData.bansosProg;
     document.getElementById("inBansosJadwal").value = appData.bansosJadwal;
 
@@ -1227,8 +1249,10 @@
     appData.urgentBody = document.getElementById("inUrgentBody").value;
     appData.posyanduDate = document.getElementById("inPosyanduDate").value;
     appData.posyanduLoc = document.getElementById("inPosyanduLoc").value;
+    appData.kerjaBaktiDate = document.getElementById("inKerjaBaktiDate").value;
+    appData.kerjaBaktiLoc = document.getElementById("inKerjaBaktiLoc").value;
     saveStorage();
-    toast("Info & Jadwal Posyandu diperbarui!");
+    toast("Info, Jadwal Posyandu & Kerja Bakti diperbarui!");
   }
 
   function saveKasMutasi() {
@@ -1546,6 +1570,8 @@
     document.getElementById("viewPosyanduNama").textContent = id.posyanduNama;
     document.getElementById("viewPosyanduDate").textContent = "🗓️ " + appData.posyanduDate;
     document.getElementById("viewPosyanduLoc").textContent = "📍 " + appData.posyanduLoc;
+    document.getElementById("viewKerjaBaktiDate").textContent = "🗓️ " + (appData.kerjaBaktiDate || "Minggu, 27 Desember 2026 • 07.00 – 10.00 WIB");
+    document.getElementById("viewKerjaBaktiLoc").textContent = "📍 " + (appData.kerjaBaktiLoc || "Titik Kumpul: Pos Ronda Utama • Agenda: Pembersihan saluran air & pemotongan rumput liar.");
 
     const kontaks = appData.kontakDarurat || [
       { id: 1, nama: "Ambulans / PSC", nomor: "119", warna: "danger" },
@@ -1698,9 +1724,14 @@
 
   function copyText(type) {
     const id = appData.identitas;
-    const text = type === "urgent"
-      ? `*INFO PENTING ${id.rtRw}*\n${id.wilayah}\n\n*${appData.urgentTitle}*\n${appData.urgentBody}`
-      : `*PENGINGAT ${id.posyanduNama.toUpperCase()} - ${id.rtRw}*\n🗓️ ${appData.posyanduDate}\n📍 ${appData.posyanduLoc}`;
+    let text = "";
+    if (type === "urgent") {
+      text = `*INFO PENTING ${id.rtRw}*\n${id.wilayah}\n\n*${appData.urgentTitle}*\n${appData.urgentBody}`;
+    } else if (type === "posyandu") {
+      text = `*PENGINGAT ${id.posyanduNama.toUpperCase()} - ${id.rtRw}*\n🗓️ ${appData.posyanduDate}\n📍 ${appData.posyanduLoc}`;
+    } else if (type === "kerjabakti") {
+      text = `*PENGINGAT KERJA BAKTI WARGA - ${id.rtRw}*\n${id.wilayah}\n\n🗓️ ${appData.kerjaBaktiDate || 'Minggu, 27 Desember 2026 • 07.00 – 10.00 WIB'}\n📍 ${appData.kerjaBaktiLoc || 'Titik Kumpul: Pos Ronda Utama • Agenda: Pembersihan saluran air & pemotongan rumput liar.'}\n\nMari bersama-sama menjaga kebersihan dan kesehatan lingkungan RT kita tercinta! 🧹✨`;
+    }
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text);
     } else {
