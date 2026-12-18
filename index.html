@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portal Warga RT 04 / RW 04</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
       --primary: #047857;
@@ -807,6 +810,28 @@
       <label>Keterangan &amp; Nomor Nota</label>
       <input type="text" id="inKasKet" placeholder="Contoh: Beli lampu jalan gang B" />
       <button class="btn-save" onclick="saveKasMutasi()">Catat Transaksi &amp; Update Saldo</button>
+	  <div class="admin-sec-divider">
+        <span class="admin-sec-label">🏦 Kelola Pos Kas (Tambah / Edit / Hapus)</span>
+        <input type="hidden" id="kasManageKey" value="" />
+        <label>Nama Pos Kas</label>
+        <input type="text" id="kasManageNama" placeholder="Contoh: Dana Sosial RT" />
+        <div class="form-row-2">
+          <div>
+            <label>Saldo (Rp)</label>
+            <input type="number" id="kasManageSaldo" value="0" min="0" />
+          </div>
+          <div>
+            <label>Keterangan Singkat</label>
+            <input type="text" id="kasManageKet" placeholder="Contoh: Santunan warga" />
+          </div>
+        </div>
+        <button type="button" id="btnSavePosKas" class="btn-save" onclick="savePosKasManage()">+ Tambah Pos Kas Baru</button>
+        <button type="button" id="btnCancelPosKas" class="btn-shortcut" style="display:none;" onclick="resetPosKasForm()">Batal Edit</button>
+        <div id="adminPosKasList" style="margin-top:8px;"></div>
+        <p style="font-size:10px;color:#94a3b8;margin-top:6px;">
+          *Pos Kebersihan, Keamanan, Aset Kursi &amp; Pemakaman bisa diedit nama/saldo/keterangannya, tetapi dilindungi dari hapus agar iuran otomatis tidak error. Pos Operasional &amp; pos baru bebas ditambah, diedit, atau dihapus.
+        </p>
+      </div>
       <button type="button" class="btn-shortcut" onclick="openDataIOTab('ioPaneMutasi')">📤 Ekspor / Impor Riwayat Mutasi Transaksi →</button>
     </div>
 
@@ -1109,10 +1134,53 @@
         </div>
       </div>
       <button class="btn-save" onclick="saveIdentitasRT()">Simpan Identitas RT &amp; Kontak</button>
+	  <div class="admin-sec-divider">
+        <span class="admin-sec-label">☎️ Kelola Kontak Darurat (Tambah / Edit / Hapus)</span>
+        <input type="hidden" id="kontakEditId" value="" />
+        <label>Nama Kontak / Jabatan</label>
+        <input type="text" id="kontakNama" placeholder="Contoh: Damkar Cilegon / Ketua RT" />
+        <div class="form-row-2">
+          <div>
+            <label>Jenis Kontak</label>
+            <select id="kontakTipe">
+              <option value="wa">WhatsApp</option>
+              <option value="tel">Telepon Biasa</option>
+            </select>
+          </div>
+          <div>
+            <label>Nomor HP / Darurat</label>
+            <input type="text" id="kontakNomor" placeholder="Contoh: 0812xxx atau 113" />
+          </div>
+        </div>
+        <label>Teks Tombol (Opsional)</label>
+        <input type="text" id="kontakAksi" placeholder="Contoh: Chat WhatsApp → atau Panggil 113 →" />
+        <button type="button" id="btnSaveKontak" class="btn-save" onclick="saveKontakDarurat()">+ Tambah Kontak Darurat</button>
+        <button type="button" id="btnCancelKontak" class="btn-shortcut" style="display:none;" onclick="resetKontakForm()">Batal Edit</button>
+        <div id="adminKontakList" style="margin-top:8px;"></div>
+      </div>
     </div>
 
     <!-- Tab 9: Ekspor & Impor Data -->
     <div id="tabDataIO" class="admin-form">
+	<div class="io-card" style="margin-top:0;margin-bottom:10px;border-color:#10b981;">
+        <div class="io-card-title">📊 1 File Excel Lengkap (.xlsx) &amp; Laporan PDF</div>
+        <div class="io-card-desc">
+          Gunakan <strong>1 file Excel</strong> berisi 5 lembar (<em>Ringkasan_Kas, Data_Warga, Statistik_Penduduk, Mutasi_Kas, Saldo_Pos_Kas</em>) agar rapi saat dibuka, diedit, atau direkap di Excel/WPS tanpa salah pemisah kolom. Gunakan <strong>PDF</strong> untuk laporan siap baca warga.
+        </div>
+        <div class="io-btn-row">
+          <button type="button" class="btn-io-exp" style="background:#059669;" onclick="exportExcelPortal()">⬇️ Ekspor Excel (.xlsx)</button>
+          <button type="button" class="btn-io-exp" style="background:#dc2626;" onclick="exportPdfRekap()">📄 Unduh Rekap PDF</button>
+        </div>
+        <label>Mode Impor Excel (.xlsx)</label>
+        <select id="excelImportMode">
+          <option value="merge">Gabung / Perbarui (data lama yg tidak ada di file tetap aman)</option>
+          <option value="replace">Ganti Semua (ganti warga, mutasi &amp; pos kas sesuai file Excel)</option>
+        </select>
+        <label>Pilih File Excel (.xlsx)</label>
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls" />
+        <button type="button" class="btn-io-imp" onclick="importExcelPortal()">⬆️ Impor 1 File Excel (.xlsx)</button>
+        <div id="ioExcelStatus" class="io-status"></div>
+      </div>
       <div class="sub-toggle cols-3">
         <button id="btnSubIOWarga" class="active" onclick="switchSubIO('ioPaneWarga')">Warga &amp; Penduduk</button>
         <button id="btnSubIOMutasi" onclick="switchSubIO('ioPaneMutasi')">Mutasi Kas</button>
@@ -1432,23 +1500,11 @@
     <!-- 6. KONTAK DARURAT -->
     <section id="sec-kontak" class="card">
       <h2>Kontak Pengurus &amp; Darurat</h2>
-      <div class="kas-grid">
-        <a id="linkWaKetua" href="https://wa.me/6281200000001" target="_blank" class="kas-item" style="text-decoration:none;color:inherit;">
-          <div class="lbl" id="lblKontakRt">Ketua RT 04</div>
-          <div class="val" style="font-size:13px;color:var(--primary);">Chat WhatsApp →</div>
-        </a>
-        <a id="linkWaBendahara" href="https://wa.me/6281200000002" target="_blank" class="kas-item" style="text-decoration:none;color:inherit;">
-          <div class="lbl">Bendahara RT</div>
-          <div class="val" style="font-size:13px;color:var(--primary);">Konfirmasi Iuran →</div>
-        </a>
-        <a href="tel:119" class="kas-item" style="text-decoration:none;color:inherit;">
-          <div class="lbl">Ambulans / PSC</div>
-          <div class="val" style="font-size:13px;color:var(--danger);">Panggil 119 →</div>
-        </a>
-        <a href="tel:110" class="kas-item" style="text-decoration:none;color:inherit;">
-          <div class="lbl">Polsek / Keamanan</div>
-          <div class="val" style="font-size:13px;color:var(--accent);">Panggil 110 →</div>
-        </a>
+      <div class="kas-grid" id="viewKontakGrid"></div>
+      <div style="display:none;">
+        <span id="lblKontakRt"></span>
+        <a id="linkWaKetua"></a>
+        <a id="linkWaBendahara"></a>
       </div>
     </section>
   </main>
@@ -1721,14 +1777,9 @@
       ...clone(DEFAULT_DATA),
       ...saved,
       identitas: { ...DEFAULT_DATA.identitas, ...(saved.identitas || {}) },
-      demografi: { ...DEFAULT_DATA.demografi, ...(saved.demografi || {}) },
-      kas: {
-        kebersihan: { ...DEFAULT_DATA.kas.kebersihan, ...((saved.kas || {}).kebersihan || {}) },
-        keamanan: { ...DEFAULT_DATA.kas.keamanan, ...((saved.kas || {}).keamanan || {}) },
-        operasional: { ...DEFAULT_DATA.kas.operasional, ...((saved.kas || {}).operasional || {}) },
-        aset: { ...DEFAULT_DATA.kas.aset, ...((saved.kas || {}).aset || {}) }
-      },
-      users: (Array.isArray(saved.users) && saved.users.length > 0) ? saved.users : clone(DEFAULT_DATA.users),
+    demografi: { ...DEFAULT_DATA.demografi, ...(saved.demografi || {}) },
+    kas: (saved.kas && typeof saved.kas === "object" && Object.keys(saved.kas).length > 0) ? saved.kas : clone(DEFAULT_DATA.kas),
+    users: (Array.isArray(saved.users) && saved.users.length > 0) ? saved.users : clone(DEFAULT_DATA.users),
       mutasi: Array.isArray(saved.mutasi) ? saved.mutasi.map((m, idx) => ({
         ...m,
         id: m.id || (Date.now() + idx),
@@ -3285,12 +3336,7 @@
         ...parsed,
         identitas: { ...DEFAULT_DATA.identitas, ...(parsed.identitas || {}) },
         demografi: { ...DEFAULT_DATA.demografi, ...(parsed.demografi || {}) },
-        kas: {
-          kebersihan: { ...DEFAULT_DATA.kas.kebersihan, ...((parsed.kas || {}).kebersihan || {}) },
-          keamanan: { ...DEFAULT_DATA.kas.keamanan, ...((parsed.kas || {}).keamanan || {}) },
-          operasional: { ...DEFAULT_DATA.kas.operasional, ...((parsed.kas || {}).operasional || {}) },
-          aset: { ...DEFAULT_DATA.kas.aset, ...((parsed.kas || {}).aset || {}) }
-        },
+kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).length > 0) ? parsed.kas : clone(DEFAULT_DATA.kas),
         users: (includeUsers && Array.isArray(parsed.users) && parsed.users.length > 0) ? parsed.users : prevUsers,
         mutasi: Array.isArray(parsed.mutasi) ? parsed.mutasi.map((m, idx) => ({
           ...m,
@@ -3754,6 +3800,802 @@
   if (!storageAvailable) {
     toast("Catatan: localStorage browser diblokir, data & sesi login mungkin tidak tersimpan.");
   }
+// ===== FITUR TAMBAHAN: KELOLA POS KAS, EDIT/HAPUS MUTASI, KONTAK DARURAT, EXCEL .XLSX & PDF =====
+  const CORE_POS_KEYS = ["kebersihan", "keamanan", "aset", "pemakaman"];
+
+  function slugifyPosKey(nama) {
+    let base = String(nama || "").toLowerCase().trim()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    if (!base) base = "pos_" + Date.now();
+    return base;
+  }
+
+  function ensureCorePos() {
+    if (!appData.kas || typeof appData.kas !== "object") appData.kas = clone(DEFAULT_DATA.kas);
+    ["kebersihan", "keamanan", "aset"].forEach(k => {
+      if (!appData.kas[k]) appData.kas[k] = clone(DEFAULT_DATA.kas[k]);
+    });
+  }
+
+  function syncPosLabels() {
+    ensureCorePos();
+    Object.keys(POS_LABELS).forEach(k => {
+      if (k !== "pemakaman" && !appData.kas[k]) delete POS_LABELS[k];
+    });
+    Object.entries(appData.kas).forEach(([k, v]) => {
+      POS_LABELS[k] = (v && v.nama) ? v.nama : k;
+    });
+    POS_LABELS.pemakaman = appData.pemakamanNama || "Dana Pemakaman";
+  }
+
+  function ensureDefaultKontak() {
+    if (!Array.isArray(appData.kontakDarurat)) {
+      const id = appData.identitas || {};
+      appData.kontakDarurat = [
+        { id: 1, nama: `Ketua ${rtShort()}`, tipe: "wa", nomor: normalizeWa(id.waKetua || "6281200000001"), aksi: "Chat WhatsApp →" },
+        { id: 2, nama: "Bendahara RT", tipe: "wa", nomor: normalizeWa(id.waBendahara || "6281200000002"), aksi: "Konfirmasi Iuran →" },
+        { id: 3, nama: "Ambulans / PSC", tipe: "tel", nomor: "119", aksi: "Panggil 119 →" },
+        { id: 4, nama: "Polsek / Keamanan", tipe: "tel", nomor: "110", aksi: "Panggil 110 →" }
+      ];
+    }
+  }
+
+  // --- Kelola Pos Kas ---
+  function syncPosKasDropdown() {
+    syncPosLabels();
+    const sel = document.getElementById("inKasPos");
+    if (!sel) return;
+    const prev = sel.value;
+    const opts = Object.entries(appData.kas).map(([k, v]) =>
+      `<option value="${esc(k)}">${esc(v.nama)}</option>`
+    );
+    opts.push(`<option value="pemakaman">${esc(appData.pemakamanNama || "Dana Pemakaman")} (2jt/KK)</option>`);
+    sel.innerHTML = opts.join("");
+    if (prev && (prev === "pemakaman" || appData.kas[prev])) sel.value = prev;
+  }
+
+  function renderAdminPosKasList() {
+    const el = document.getElementById("adminPosKasList");
+    if (!el) return;
+    syncPosLabels();
+    const items = [
+      ...Object.entries(appData.kas).map(([k, v]) => ({
+        key: k,
+        nama: v.nama,
+        saldo: Number(v.saldo) || 0,
+        ket: v.ket || "",
+        isCore: CORE_POS_KEYS.includes(k)
+      })),
+      {
+        key: "pemakaman",
+        nama: appData.pemakamanNama || "Dana Pemakaman",
+        saldo: Number(appData.saldoPemakaman) || 0,
+        ket: appData.pemakamanKet || "Target Rp 2jt/KK",
+        isCore: true
+      }
+    ];
+    el.innerHTML = items.map(it => `
+      <div class="list-admin-item">
+        <div style="min-width:0;">
+          <strong>${esc(it.nama)}</strong> ${it.isCore ? `<span class="role-pill role-pengurus">Inti</span>` : ""}<br/>
+          <span style="color:#34d399;font-size:10px;font-weight:700;">${rp(it.saldo)}</span>
+          <span style="color:#94a3b8;font-size:10px;"> • ${esc(it.ket)}</span>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button type="button" class="btn-mini" data-key="${esc(it.key)}" onclick="editPosKas(this.dataset.key)">Edit</button>
+          ${!it.isCore ? `<button type="button" class="btn-del" data-key="${esc(it.key)}" onclick="deletePosKas(this.dataset.key)">Hapus</button>` : ""}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function resetPosKasForm() {
+    document.getElementById("kasManageKey").value = "";
+    document.getElementById("kasManageNama").value = "";
+    document.getElementById("kasManageSaldo").value = 0;
+    document.getElementById("kasManageKet").value = "";
+    document.getElementById("btnSavePosKas").textContent = "+ Tambah Pos Kas Baru";
+    document.getElementById("btnCancelPosKas").style.display = "none";
+  }
+
+  function editPosKas(key) {
+    if (key === "pemakaman") {
+      document.getElementById("kasManageKey").value = "pemakaman";
+      document.getElementById("kasManageNama").value = appData.pemakamanNama || "Dana Pemakaman";
+      document.getElementById("kasManageSaldo").value = Number(appData.saldoPemakaman) || 0;
+      document.getElementById("kasManageKet").value = appData.pemakamanKet || "Target Rp 2jt/KK";
+    } else if (appData.kas[key]) {
+      const p = appData.kas[key];
+      document.getElementById("kasManageKey").value = key;
+      document.getElementById("kasManageNama").value = p.nama;
+      document.getElementById("kasManageSaldo").value = Number(p.saldo) || 0;
+      document.getElementById("kasManageKet").value = p.ket || "";
+    } else {
+      return;
+    }
+    document.getElementById("btnSavePosKas").textContent = "Simpan Perubahan Pos Kas";
+    document.getElementById("btnCancelPosKas").style.display = "block";
+    document.getElementById("kasManageNama").focus();
+  }
+
+  function savePosKasManage() {
+    const editKey = document.getElementById("kasManageKey").value.trim();
+    const nama = document.getElementById("kasManageNama").value.trim();
+    const saldo = Math.max(0, Number(document.getElementById("kasManageSaldo").value) || 0);
+    const ket = document.getElementById("kasManageKet").value.trim() || "Kas RT";
+    if (!nama) return alert("Nama Pos Kas wajib diisi.");
+
+    if (!editKey) {
+      let key = slugifyPosKey(nama);
+      if (key === "pemakaman" || appData.kas[key]) key += "_" + Date.now().toString().slice(-4);
+      appData.kas[key] = { nama, saldo, ket };
+      syncPosLabels();
+      resetPosKasForm();
+      saveStorage();
+      toast(`Pos kas "${nama}" ditambahkan!`);
+    } else if (editKey === "pemakaman") {
+      appData.pemakamanNama = nama;
+      appData.saldoPemakaman = saldo;
+      appData.pemakamanKet = ket;
+      syncPosLabels();
+      resetPosKasForm();
+      saveStorage();
+      toast(`Pos "${nama}" diperbarui!`);
+    } else if (appData.kas[editKey]) {
+      appData.kas[editKey] = { nama, saldo, ket };
+      syncPosLabels();
+      resetPosKasForm();
+      saveStorage();
+      toast(`Pos kas "${nama}" diperbarui!`);
+    }
+  }
+
+  function deletePosKas(key) {
+    if (CORE_POS_KEYS.includes(key)) {
+      return alert("Pos inti dipakai sistem iuran otomatis. Anda bisa mengeditnya, tetapi tidak bisa menghapusnya.");
+    }
+    const p = appData.kas[key];
+    if (!p) return;
+    if (!confirm(`Hapus pos kas "${p.nama}" (${rp(p.saldo)})?\n\nRiwayat mutasi lama tetap tersimpan.`)) return;
+    delete appData.kas[key];
+    delete POS_LABELS[key];
+    if (document.getElementById("kasManageKey").value === key) resetPosKasForm();
+    if (currentMutasiFilter === key) currentMutasiFilter = "all";
+    saveStorage();
+    toast(`Pos kas "${p.nama}" dihapus.`);
+  }
+
+  // --- Edit & Hapus Riwayat Mutasi Kas ---
+  renderMutasiModal = function() {
+    syncPosLabels();
+    const filters = [
+      { key: "all", label: "Semua" },
+      ...Object.entries(appData.kas).map(([k, v]) => ({ key: k, label: v.nama })),
+      { key: "pemakaman", label: appData.pemakamanNama || "Pemakaman" }
+    ];
+    const titleObj = filters.find(f => f.key === currentMutasiFilter);
+    document.getElementById("mutasiTitle").textContent = currentMutasiFilter === "all"
+      ? "Riwayat Mutasi Kas RT"
+      : `Mutasi ${titleObj ? titleObj.label : ""}`;
+
+    document.getElementById("mutasiFilterChips").innerHTML = filters.map(f => `
+      <button class="chip ${currentMutasiFilter === f.key ? "active" : ""}" data-key="${esc(f.key)}" onclick="setMutasiFilter(this.dataset.key)">${esc(f.label)}</button>
+    `).join("");
+
+    const list = appData.mutasi.filter(m => currentMutasiFilter === "all" || inferPosKey(m) === currentMutasiFilter);
+    const totalMasuk = list.filter(m => m.jenis === "masuk").reduce((s, m) => s + Number(m.nominal || 0), 0);
+    const totalKeluar = list.filter(m => m.jenis === "keluar").reduce((s, m) => s + Number(m.nominal || 0), 0);
+
+    document.getElementById("mutasiSummary").innerHTML = `
+      <div class="row-between">
+        <span>Total Masuk: <strong style="color:#059669;">+${rp(totalMasuk)}</strong></span>
+        <span>Total Keluar: <strong style="color:#dc2626;">-${rp(totalKeluar)}</strong></span>
+      </div>
+    `;
+
+    document.getElementById("mutasiList").innerHTML = list.length === 0
+      ? `<p class="sub" style="text-align:center;padding:14px 0;">Belum ada riwayat mutasi pada pos ini.</p>`
+      : list.map(m => `
+        <div style="padding:10px;border:1px solid var(--border);border-radius:12px;font-size:12px;">
+          <div class="row-between">
+            <strong>${esc(POS_LABELS[inferPosKey(m)] || m.pos)}</strong>
+            <span style="font-weight:800;color:${m.jenis === 'masuk' ? '#059669' : '#dc2626'};">
+              ${m.jenis === 'masuk' ? '+' : '-'}${rp(m.nominal)}
+            </span>
+          </div>
+          <div class="row-between" style="margin-top:3px;">
+            <div class="sub">${esc(m.tgl)} • ${esc(m.ket)}</div>
+            ${currentUser ? `
+              <div style="display:flex;gap:4px;flex-shrink:0;">
+                <button type="button" class="btn-mini" data-id="${esc(m.id)}" onclick="editMutasiItem(this.dataset.id)">Edit</button>
+                <button type="button" class="btn-del" data-id="${esc(m.id)}" onclick="deleteMutasiItem(this.dataset.id)">Hapus</button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `).join("");
+  };
+
+  function adjustSaldoByMutasi(posKey, delta) {
+    if (!delta) return;
+    if (posKey === "pemakaman") {
+      appData.saldoPemakaman = Math.max(0, (Number(appData.saldoPemakaman) || 0) + delta);
+    } else if (appData.kas[posKey]) {
+      appData.kas[posKey].saldo = Math.max(0, (Number(appData.kas[posKey].saldo) || 0) + delta);
+    }
+  }
+
+  function editMutasiItem(rawId) {
+    if (!currentUser) return;
+    const m = appData.mutasi.find(x => String(x.id) === String(rawId));
+    if (!m) return;
+    const newKet = prompt("Keterangan transaksi:", m.ket);
+    if (newKet === null) return;
+    const newNomRaw = prompt("Nominal (angka saja):", String(m.nominal));
+    if (newNomRaw === null) return;
+    const newNom = parseRpNumber(newNomRaw);
+    if (newNom <= 0) return alert("Nominal harus lebih dari 0.");
+    const newJenisRaw = prompt("Jenis (masuk / keluar):", m.jenis);
+    if (newJenisRaw === null) return;
+    const newJenis = normalizeJenis(newJenisRaw);
+    if (!newJenis) return alert("Isi jenis dengan 'masuk' atau 'keluar'.");
+    const newTgl = prompt("Tanggal transaksi:", m.tgl);
+    if (newTgl === null) return;
+
+    const pk = inferPosKey(m);
+    const oldDelta = m.jenis === "masuk" ? m.nominal : -m.nominal;
+    const newDelta = newJenis === "masuk" ? newNom : -newNom;
+    adjustSaldoByMutasi(pk, newDelta - oldDelta);
+
+    m.ket = newKet.trim() || m.ket;
+    m.nominal = newNom;
+    m.jenis = newJenis;
+    m.tgl = newTgl.trim() || m.tgl;
+    saveStorage();
+    toast("Transaksi mutasi & saldo diperbarui!");
+  }
+
+  function deleteMutasiItem(rawId) {
+    if (!currentUser) return;
+    const idx = appData.mutasi.findIndex(x => String(x.id) === String(rawId));
+    if (idx < 0) return;
+    const m = appData.mutasi[idx];
+    if (!confirm(`Hapus transaksi "${m.ket}" (${m.jenis === "masuk" ? "+" : "-"}${rp(m.nominal)})?\nSaldo pos kas terkait akan disesuaikan otomatis.`)) return;
+    const pk = inferPosKey(m);
+    const revDelta = m.jenis === "masuk" ? -m.nominal : m.nominal;
+    adjustSaldoByMutasi(pk, revDelta);
+    appData.mutasi.splice(idx, 1);
+    saveStorage();
+    toast("Transaksi dihapus & saldo disesuaikan.");
+  }
+
+  // --- Kelola Kontak Darurat ---
+  function renderKontakPublik() {
+    ensureDefaultKontak();
+    const grid = document.getElementById("viewKontakGrid");
+    if (!grid) return;
+    if (appData.kontakDarurat.length === 0) {
+      grid.innerHTML = `<p class="sub" style="grid-column:1/-1;">Belum ada kontak darurat terdaftar.</p>`;
+      return;
+    }
+    grid.innerHTML = appData.kontakDarurat.map(c => {
+      const isWa = c.tipe === "wa";
+      const href = isWa
+        ? `https://wa.me/${normalizeWa(c.nomor)}`
+        : `tel:${String(c.nomor || "").replace(/[^0-9+]/g, "")}`;
+      const targetAttr = isWa ? ` target="_blank" rel="noopener"` : "";
+      const color = isWa ? "var(--primary)" : "var(--danger)";
+      const labelAksi = c.aksi || (isWa ? "Chat WhatsApp →" : `Panggil ${c.nomor} →`);
+      return `
+        <a href="${esc(href)}"${targetAttr} class="kas-item" style="text-decoration:none;color:inherit;">
+          <div class="lbl">${esc(c.nama)}</div>
+          <div class="val" style="font-size:13px;color:${color};">${esc(labelAksi)}</div>
+        </a>
+      `;
+    }).join("");
+  }
+
+  function renderAdminKontakList() {
+    ensureDefaultKontak();
+    const el = document.getElementById("adminKontakList");
+    if (!el) return;
+    if (appData.kontakDarurat.length === 0) {
+      el.innerHTML = `<p style="font-size:11px;color:#94a3b8;">Belum ada kontak darurat.</p>`;
+      return;
+    }
+    el.innerHTML = appData.kontakDarurat.map(c => `
+      <div class="list-admin-item">
+        <div style="min-width:0;">
+          <strong>${esc(c.nama)}</strong>
+          <span class="role-pill ${c.tipe === "wa" ? "role-admin" : "role-pengurus"}">${c.tipe === "wa" ? "WA" : "TEL"}</span><br/>
+          <span style="color:#94a3b8;font-size:10px;">${esc(c.nomor)} • ${esc(c.aksi || "-")}</span>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button type="button" class="btn-mini" onclick="editKontakDarurat(${c.id})">Edit</button>
+          <button type="button" class="btn-del" onclick="deleteKontakDarurat(${c.id})">Hapus</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function resetKontakForm() {
+    document.getElementById("kontakEditId").value = "";
+    document.getElementById("kontakNama").value = "";
+    document.getElementById("kontakTipe").value = "wa";
+    document.getElementById("kontakNomor").value = "";
+    document.getElementById("kontakAksi").value = "";
+    document.getElementById("btnSaveKontak").textContent = "+ Tambah Kontak Darurat";
+    document.getElementById("btnCancelKontak").style.display = "none";
+  }
+
+  function editKontakDarurat(id) {
+    ensureDefaultKontak();
+    const c = appData.kontakDarurat.find(x => x.id === id);
+    if (!c) return;
+    document.getElementById("kontakEditId").value = String(c.id);
+    document.getElementById("kontakNama").value = c.nama;
+    document.getElementById("kontakTipe").value = c.tipe || "wa";
+    document.getElementById("kontakNomor").value = c.nomor;
+    document.getElementById("kontakAksi").value = c.aksi || "";
+    document.getElementById("btnSaveKontak").textContent = "Simpan Perubahan Kontak";
+    document.getElementById("btnCancelKontak").style.display = "block";
+    document.getElementById("kontakNama").focus();
+  }
+
+  function saveKontakDarurat() {
+    ensureDefaultKontak();
+    const editId = document.getElementById("kontakEditId").value.trim();
+    const nama = document.getElementById("kontakNama").value.trim();
+    const tipe = document.getElementById("kontakTipe").value;
+    const rawNomor = document.getElementById("kontakNomor").value.trim();
+    const rawAksi = document.getElementById("kontakAksi").value.trim();
+    if (!nama || !rawNomor) return alert("Nama kontak dan nomor wajib diisi.");
+    const nomor = tipe === "wa" ? normalizeWa(rawNomor) : rawNomor;
+    const aksi = rawAksi || (tipe === "wa" ? "Chat WhatsApp →" : `Panggil ${nomor} →`);
+
+    if (!editId) {
+      appData.kontakDarurat.push({ id: Date.now(), nama, tipe, nomor, aksi });
+      toast(`Kontak "${nama}" ditambahkan!`);
+    } else {
+      const target = appData.kontakDarurat.find(x => String(x.id) === editId);
+      if (target) {
+        target.nama = nama; target.tipe = tipe; target.nomor = nomor; target.aksi = aksi;
+        toast(`Kontak "${nama}" diperbarui!`);
+      }
+    }
+    resetKontakForm();
+    saveStorage();
+  }
+
+  function deleteKontakDarurat(id) {
+    ensureDefaultKontak();
+    const target = appData.kontakDarurat.find(x => x.id === id);
+    if (!target) return;
+    if (!confirm(`Hapus kontak darurat "${target.nama}"?`)) return;
+    appData.kontakDarurat = appData.kontakDarurat.filter(x => x.id !== id);
+    if (document.getElementById("kontakEditId").value === String(id)) resetKontakForm();
+    saveStorage();
+    toast(`Kontak "${target.nama}" dihapus.`);
+  }
+
+  // --- Ekspor & Impor 1 File Excel (.xlsx) ---
+  function normalizeRowKeys(row) {
+    const out = {};
+    Object.keys(row || {}).forEach(k => {
+      out[String(k).trim().toLowerCase().replace(/[\s\-]+/g, "_")] = row[k];
+    });
+    return out;
+  }
+
+  function parseExcelDateVal(val) {
+    if (val === null || val === undefined || val === "") return todayTextID();
+    if (typeof val === "number" && typeof XLSX !== "undefined" && XLSX.SSF) {
+      const d = XLSX.SSF.parse_date_code(val);
+      if (d) return new Date(d.y, d.m - 1, d.d).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+    }
+    return String(val).trim();
+  }
+
+  function lockSheetTypes(ws, textCols, numCols) {
+    if (!ws || !ws["!ref"]) return;
+    const range = XLSX.utils.decode_range(ws["!ref"]);
+    for (let r = range.s.r + 1; r <= range.e.r; r++) {
+      (textCols || []).forEach(c => {
+        const ref = XLSX.utils.encode_cell({ r, c });
+        if (ws[ref]) { ws[ref].t = "s"; ws[ref].v = String(ws[ref].v ?? ""); ws[ref].z = "@"; }
+      });
+      (numCols || []).forEach(c => {
+        const ref = XLSX.utils.encode_cell({ r, c });
+        if (ws[ref] && ws[ref].v !== "" && ws[ref].v !== null && ws[ref].v !== undefined) {
+          const n = Number(ws[ref].v);
+          if (!Number.isNaN(n)) { ws[ref].t = "n"; ws[ref].v = n; ws[ref].z = "#,##0"; }
+        }
+      });
+    }
+  }
+
+  function exportExcelPortal() {
+    if (typeof XLSX === "undefined") {
+      return alert("Pustaka Excel belum termuat. Pastikan internet aktif lalu muat ulang halaman.");
+    }
+    syncPosLabels();
+    const wb = XLSX.utils.book_new();
+
+    const allPosEntries = [
+      ...Object.entries(appData.kas).map(([k, v]) => ({ key: k, nama: v.nama, saldo: Number(v.saldo) || 0, ket: v.ket || "" })),
+      { key: "pemakaman", nama: appData.pemakamanNama || "Dana Pemakaman", saldo: Number(appData.saldoPemakaman) || 0, ket: appData.pemakamanKet || "Target Rp 2jt/KK" }
+    ];
+    const summaryRows = [["Kode Pos", "Nama Pos Kas", "Saldo Saat Ini", "Total Masuk (Mutasi)", "Total Keluar (Mutasi)", "Keterangan"]];
+    let sumSaldo = 0, sumMasuk = 0, sumKeluar = 0;
+    allPosEntries.forEach(p => {
+      const mList = appData.mutasi.filter(m => inferPosKey(m) === p.key);
+      const masuk = mList.filter(m => m.jenis === "masuk").reduce((s, m) => s + (Number(m.nominal) || 0), 0);
+      const keluar = mList.filter(m => m.jenis === "keluar").reduce((s, m) => s + (Number(m.nominal) || 0), 0);
+      sumSaldo += p.saldo; sumMasuk += masuk; sumKeluar += keluar;
+      summaryRows.push([p.key, p.nama, p.saldo, masuk, keluar, p.ket]);
+    });
+    summaryRows.push(["TOTAL", "Total Seluruh Pos Kas", sumSaldo, sumMasuk, sumKeluar, `Update ${todayTextID()}`]);
+    const wsSum = XLSX.utils.aoa_to_sheet(summaryRows);
+    const lastDataRow = summaryRows.length - 1;
+    const totalRow = summaryRows.length;
+    wsSum[`C${totalRow}`] = { t: "n", v: sumSaldo, f: `SUM(C2:C${lastDataRow})`, z: "#,##0" };
+    wsSum[`D${totalRow}`] = { t: "n", v: sumMasuk, f: `SUM(D2:D${lastDataRow})`, z: "#,##0" };
+    wsSum[`E${totalRow}`] = { t: "n", v: sumKeluar, f: `SUM(E2:E${lastDataRow})`, z: "#,##0" };
+    lockSheetTypes(wsSum, [0, 1, 5], [2, 3, 4]);
+    wsSum["!cols"] = [{ wch: 16 }, { wch: 24 }, { wch: 16 }, { wch: 20 }, { wch: 20 }, { wch: 28 }];
+    XLSX.utils.book_append_sheet(wb, wsSum, "Ringkasan_Kas");
+
+    const wargaRows = [];
+    appData.warga.forEach(w => {
+      const paidMonths = Object.entries(w.bulanan || {}).filter(([, v]) => !!v).map(([k]) => k).sort().join("|");
+      if (w.kks.length === 0) {
+        wargaRows.push({ no_rumah: w.rumah, inisial_rumah: w.inisial, kategori: w.kategori, kursi_terkumpul: w.kursi, kursi_target: w.kursiTarget, kode_kk: "", nama_kk: "", pemakaman_terkumpul: 0, pemakaman_target: 0, bulan_lunas: paidMonths });
+      } else {
+        w.kks.forEach((kk, idx) => {
+          wargaRows.push({ no_rumah: w.rumah, inisial_rumah: w.inisial, kategori: w.kategori, kursi_terkumpul: w.kursi, kursi_target: w.kursiTarget, kode_kk: kk.kode || `KK-${idx + 1}`, nama_kk: kk.nama, pemakaman_terkumpul: kk.masuk, pemakaman_target: kk.target, bulan_lunas: idx === 0 ? paidMonths : "" });
+        });
+      }
+    });
+    const wsWarga = XLSX.utils.json_to_sheet(wargaRows, { header: WARGA_CSV_HEADERS });
+    lockSheetTypes(wsWarga, [0, 1, 2, 5, 6, 9], [3, 4, 7, 8]);
+    wsWarga["!cols"] = [{ wch: 11 }, { wch: 20 }, { wch: 11 }, { wch: 15 }, { wch: 13 }, { wch: 9 }, { wch: 22 }, { wch: 19 }, { wch: 17 }, { wch: 26 }];
+    XLSX.utils.book_append_sheet(wb, wsWarga, "Data_Warga");
+
+    const d = appData.demografi;
+    const auto = getDemografiAuto();
+    const statRows = [{ periode: d.periode, total_jiwa: d.totalJiwa, laki_laki: d.lakiLaki, perempuan: d.perempuan, balita: d.balita, lansia: d.lansia, kk_kontrak: d.kkKontrak, rumah_terisi_otomatis: auto.rumahAktif, rumah_kosong_otomatis: auto.rumahKosong, total_kk_otomatis: auto.totalKK }];
+    const wsStat = XLSX.utils.json_to_sheet(statRows, { header: PENDUDUK_CSV_HEADERS });
+    lockSheetTypes(wsStat, [0], [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    wsStat["!cols"] = [{ wch: 16 }, { wch: 11 }, { wch: 10 }, { wch: 11 }, { wch: 8 }, { wch: 8 }, { wch: 11 }, { wch: 20 }, { wch: 20 }, { wch: 17 }];
+    XLSX.utils.book_append_sheet(wb, wsStat, "Statistik_Penduduk");
+
+    const mutasiRows = appData.mutasi.map(m => {
+      const pk = inferPosKey(m) || "operasional";
+      return { id: String(m.id), tanggal: String(m.tgl), pos_kode: pk, pos_nama: POS_LABELS[pk] || m.pos, jenis: m.jenis, nominal: Number(m.nominal) || 0, keterangan: m.ket };
+    });
+    const wsMutasi = XLSX.utils.json_to_sheet(mutasiRows, { header: MUTASI_CSV_HEADERS });
+    lockSheetTypes(wsMutasi, [0, 1, 2, 3, 4, 6], [5]);
+    wsMutasi["!cols"] = [{ wch: 16 }, { wch: 14 }, { wch: 15 }, { wch: 20 }, { wch: 10 }, { wch: 14 }, { wch: 36 }];
+    XLSX.utils.book_append_sheet(wb, wsMutasi, "Mutasi_Kas");
+
+    const posRows = allPosEntries.map(p => ({ pos_kode: p.key, pos_nama: p.nama, saldo: p.saldo, keterangan: p.ket }));
+    const wsPos = XLSX.utils.json_to_sheet(posRows, { header: ["pos_kode", "pos_nama", "saldo", "keterangan"] });
+    lockSheetTypes(wsPos, [0, 1, 3], [2]);
+    wsPos["!cols"] = [{ wch: 16 }, { wch: 24 }, { wch: 16 }, { wch: 28 }];
+    XLSX.utils.book_append_sheet(wb, wsPos, "Saldo_Pos_Kas");
+
+    const fn = `Data_Portal_RT04_${todayStamp()}.xlsx`;
+    XLSX.writeFile(wb, fn);
+    setIOStatus("ioExcelStatus", `✓ File Excel 5 lembar berhasil diunduh: ${fn}`, true);
+    toast("File Excel (.xlsx) diunduh!");
+  }
+
+  function importExcelPortal() {
+    if (typeof XLSX === "undefined") {
+      return setIOStatus("ioExcelStatus", "Pustaka Excel belum termuat. Pastikan internet aktif.", false);
+    }
+    const inp = document.getElementById("excelFileInput");
+    const file = inp && inp.files && inp.files[0];
+    if (!file) return setIOStatus("ioExcelStatus", "Pilih file .xlsx terlebih dahulu.", false);
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
+        const mode = document.getElementById("excelImportMode").value;
+        const hasPos = wb.SheetNames.includes("Saldo_Pos_Kas");
+        const hasWarga = wb.SheetNames.includes("Data_Warga");
+        const hasStat = wb.SheetNames.includes("Statistik_Penduduk");
+        const hasMutasi = wb.SheetNames.includes("Mutasi_Kas");
+
+        if (!hasPos && !hasWarga && !hasStat && !hasMutasi) {
+          throw new Error("Lembar Excel tidak sesuai. Minimal harus ada Data_Warga, Statistik_Penduduk, Mutasi_Kas, atau Saldo_Pos_Kas.");
+        }
+
+        const posRows = hasPos ? XLSX.utils.sheet_to_json(wb.Sheets["Saldo_Pos_Kas"], { defval: "" }).map(normalizeRowKeys) : [];
+        const wargaRaw = hasWarga ? XLSX.utils.sheet_to_json(wb.Sheets["Data_Warga"], { defval: "" }).map(normalizeRowKeys) : [];
+        const statRaw = hasStat ? XLSX.utils.sheet_to_json(wb.Sheets["Statistik_Penduduk"], { defval: "" }).map(normalizeRowKeys) : [];
+        const mutasiRaw = hasMutasi ? XLSX.utils.sheet_to_json(wb.Sheets["Mutasi_Kas"], { defval: "" }).map(normalizeRowKeys) : [];
+
+        const wargaMap = new Map();
+        wargaRaw.forEach(r => {
+          const rumah = String(r.no_rumah || r.rumah || "").trim().toUpperCase();
+          if (!rumah) return;
+          const kat = normalizeKategori(r.kategori);
+          if (!wargaMap.has(rumah)) {
+            const kt = r.kursi_target !== "" && r.kursi_target !== undefined ? parseRpNumber(r.kursi_target) : (kat === "subsidi" ? 0 : 200000);
+            wargaMap.set(rumah, { rumah, inisial: String(r.inisial_rumah || r.inisial || rumah), kategori: kat, bulanan: {}, kursi: parseRpNumber(r.kursi_terkumpul ?? r.kursi), kursiTarget: kt, kks: [] });
+          }
+          const h = wargaMap.get(rumah);
+          const bRaw = String(r.bulan_lunas || "").trim();
+          if (bRaw) bRaw.split(/[|,;\s]+/).forEach(t => { if (/^\d{4}-\d{2}$/.test(t)) h.bulanan[t] = true; });
+          const namaKK = String(r.nama_kk || "").trim();
+          if (namaKK) {
+            const kodeKK = String(r.kode_kk || "").trim() || `KK-${h.kks.length + 1}`;
+            const tgt = r.pemakaman_target !== "" && r.pemakaman_target !== undefined ? parseRpNumber(r.pemakaman_target) : (kat === "subsidi" ? 0 : 2000000);
+            const msk = parseRpNumber(r.pemakaman_terkumpul ?? r.pemakaman_masuk);
+            const idx = h.kks.findIndex(k => k.kode === kodeKK);
+            const kkObj = { kode: kodeKK, nama: namaKK, masuk: tgt > 0 ? Math.min(tgt, msk) : 0, target: tgt };
+            if (idx >= 0) h.kks[idx] = kkObj; else h.kks.push(kkObj);
+          }
+        });
+        const parsedWarga = Array.from(wargaMap.values()).map(h => {
+          if (h.kategori !== "kosong" && h.kks.length === 0) h.kks.push({ kode: "KK-1", nama: h.inisial, masuk: 0, target: h.kategori === "subsidi" ? 0 : 2000000 });
+          h.kursi = h.kursiTarget > 0 ? Math.min(h.kursiTarget, h.kursi) : 0;
+          return normalizeHouse(h);
+        });
+
+        const msg = `Ditemukan dari "${file.name}" (mode ${mode === "replace" ? "GANTI SEMUA" : "GABUNG"}):\n` +
+          `• Pos Kas: ${posRows.length} baris\n` +
+          `• Data Warga: ${parsedWarga.length} rumah\n` +
+          `• Statistik Penduduk: ${statRaw.length ? "Ada" : "Tidak ada"}\n` +
+          `• Mutasi Kas: ${mutasiRaw.length} baris\n\nLanjutkan impor?`;
+        if (!confirm(msg)) return;
+
+        if (hasPos && posRows.length > 0) {
+          if (mode === "replace") {
+            const nextKas = {};
+            posRows.forEach(r => {
+              const pk = String(r.pos_kode || "").trim().toLowerCase();
+              const nm = String(r.pos_nama || "").trim();
+              if (!pk || !nm || pk === "total") return;
+              if (pk === "pemakaman") {
+                appData.pemakamanNama = nm;
+                appData.saldoPemakaman = parseRpNumber(r.saldo);
+                appData.pemakamanKet = String(r.keterangan || "Target Rp 2jt/KK").trim();
+              } else {
+                nextKas[pk] = { nama: nm, saldo: parseRpNumber(r.saldo), ket: String(r.keterangan || "").trim() };
+              }
+            });
+            if (Object.keys(nextKas).length > 0) appData.kas = nextKas;
+          } else {
+            posRows.forEach(r => {
+              const pk = String(r.pos_kode || "").trim().toLowerCase();
+              const nm = String(r.pos_nama || "").trim();
+              if (!pk || !nm || pk === "total") return;
+              if (pk === "pemakaman") {
+                appData.pemakamanNama = nm;
+                appData.saldoPemakaman = parseRpNumber(r.saldo);
+                appData.pemakamanKet = String(r.keterangan || "Target Rp 2jt/KK").trim();
+              } else {
+                appData.kas[pk] = { nama: nm, saldo: parseRpNumber(r.saldo), ket: String(r.keterangan || "").trim() };
+              }
+            });
+          }
+          ensureCorePos();
+          syncPosLabels();
+        }
+
+        if (hasWarga && parsedWarga.length > 0) {
+          if (mode === "replace") {
+            appData.warga = parsedWarga;
+          } else {
+            parsedWarga.forEach(ph => {
+              const i = appData.warga.findIndex(w => w.rumah.toUpperCase() === ph.rumah.toUpperCase());
+              if (i >= 0) appData.warga[i] = ph; else appData.warga.push(ph);
+            });
+          }
+        }
+
+        if (hasStat && statRaw.length > 0) {
+          const s = statRaw[0];
+          appData.demografi = {
+            periode: String(s.periode || todayTextID()).trim(),
+            totalJiwa: parseRpNumber(s.total_jiwa),
+            lakiLaki: parseRpNumber(s.laki_laki),
+            perempuan: parseRpNumber(s.perempuan),
+            balita: parseRpNumber(s.balita),
+            lansia: parseRpNumber(s.lansia),
+            kkKontrak: parseRpNumber(s.kk_kontrak)
+          };
+        }
+
+        if (hasMutasi) {
+          const seed = Date.now();
+          const validMut = [];
+          mutasiRaw.forEach((r, idx) => {
+            const pk = inferPosKey(r) || (String(r.pos_kode || "").trim().toLowerCase() || null);
+            const jn = normalizeJenis(r.jenis);
+            const nm = parseRpNumber(r.nominal);
+            if (!pk || !jn || nm <= 0) return;
+            const rid = r.id !== undefined && String(r.id).trim() !== "" ? String(r.id).trim() : "";
+            validMut.push({
+              rawId: rid,
+              id: rid ? (isNaN(Number(rid)) ? rid : Number(rid)) : (seed + idx),
+              tgl: parseExcelDateVal(r.tanggal),
+              posKey: pk,
+              pos: POS_LABELS[pk] || String(r.pos_nama || pk),
+              jenis: jn,
+              nominal: nm,
+              ket: String(r.keterangan || "Transaksi Kas RT").trim()
+            });
+          });
+          if (mode === "replace") {
+            appData.mutasi = validMut.map(({ rawId, ...rest }) => rest);
+          } else {
+            const existIds = new Set(appData.mutasi.map(m => String(m.id)));
+            const existPrints = new Set(appData.mutasi.map(m => `${m.tgl}|${inferPosKey(m)}|${m.jenis}|${m.nominal}|${m.ket}`));
+            const fresh = validMut.filter(it => {
+              const pr = `${it.tgl}|${it.posKey}|${it.jenis}|${it.nominal}|${it.ket}`;
+              return !((it.rawId && existIds.has(it.rawId)) || (!it.rawId && existPrints.has(pr)));
+            }).map(({ rawId, ...rest }) => rest);
+            appData.mutasi = [...fresh, ...appData.mutasi];
+          }
+        }
+
+        saveStorage();
+        setIOStatus("ioExcelStatus", `✓ Impor Excel selesai (${file.name}) — Pos Kas, Warga, Statistik & Mutasi berhasil diperbarui.`, true);
+        toast("Impor Excel (.xlsx) berhasil!");
+      } catch (err) {
+        setIOStatus("ioExcelStatus", `Gagal impor Excel: ${err.message || err}`, false);
+      } finally {
+        inp.value = "";
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // --- Ekspor Laporan Rekap PDF Siap Sebar ---
+  function exportPdfRekap() {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      return alert("Pustaka PDF belum termuat. Pastikan internet aktif lalu muat ulang halaman.");
+    }
+    syncPosLabels();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const id = appData.identitas;
+
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text(`LAPORAN REKAPITULASI ${id.rtRw.toUpperCase()}`, 105, 16, { align: "center" });
+    doc.setFontSize(9.5);
+    doc.setFont("helvetica", "normal");
+    doc.text(id.wilayah, 105, 22, { align: "center" });
+    doc.text(`Dicetak pada: ${todayTextID()}`, 105, 27, { align: "center" });
+    doc.line(14, 31, 196, 31);
+
+    let y = 39;
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text("1. Saldo Seluruh Pos Kas", 14, y);
+    const posBody = [
+      ...Object.entries(appData.kas).map(([k, v]) => [v.nama, v.ket || "-", rp(v.saldo)]),
+      [appData.pemakamanNama || "Dana Pemakaman", appData.pemakamanKet || "Target Rp 2jt/KK", rp(appData.saldoPemakaman)]
+    ];
+    const totalAll = Object.values(appData.kas).reduce((s, v) => s + (Number(v.saldo) || 0), 0) + (Number(appData.saldoPemakaman) || 0);
+    posBody.push(["TOTAL SALDO", "", rp(totalAll)]);
+
+    doc.autoTable({
+      startY: y + 3,
+      head: [["Pos Kas", "Keterangan", "Saldo"]],
+      body: posBody,
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [4, 120, 87] },
+      columnStyles: { 2: { halign: "right" } },
+      didParseCell: (data) => {
+        if (data.row.index === posBody.length - 1) {
+          data.cell.styles.fontStyle = "bold";
+          data.cell.styles.fillColor = [236, 253, 245];
+        }
+      }
+    });
+
+    y = doc.lastAutoTable.finalY + 10;
+    if (y > 250) { doc.addPage(); y = 20; }
+    const auto = getDemografiAuto();
+    const d = appData.demografi;
+    const kontrak = Math.max(0, Number(d.kkKontrak) || 0);
+    const tetap = Math.max(0, auto.totalKK - kontrak);
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text(`2. Statistik Penduduk (${d.periode})`, 14, y);
+    doc.autoTable({
+      startY: y + 3,
+      head: [["Kategori", "Jumlah"]],
+      body: [
+        ["Rumah Terisi / Rumah Kosong", `${auto.rumahAktif} terisi / ${auto.rumahKosong} kosong`],
+        ["Total Kartu Keluarga (KK)", `${auto.totalKK} KK (${tetap} Tetap, ${kontrak} Kontrak)`],
+        ["Total Jiwa (L / P)", `${d.totalJiwa} Jiwa (${d.lakiLaki} L / ${d.perempuan} P)`],
+        ["Balita (0-5 Thn) / Lansia (60+ Thn)", `${d.balita} Balita / ${d.lansia} Lansia`]
+      ],
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [4, 120, 87] },
+      columnStyles: { 1: { halign: "right" } }
+    });
+
+    y = doc.lastAutoTable.finalY + 10;
+    if (y > 250) { doc.addPage(); y = 20; }
+    const lunasCnt = appData.warga.filter(w => getMonthStatus(w, selectedCekYear, selectedCekMonth) === "lunas").length;
+    const belumList = appData.warga.filter(w => getMonthStatus(w, selectedCekYear, selectedCekMonth) === "belum");
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text(`3. Rekap Iuran ${BULAN_NAMES[selectedCekMonth]} ${selectedCekYear}`, 14, y);
+    doc.autoTable({
+      startY: y + 3,
+      head: [["Status", "Keterangan"]],
+      body: [
+        ["Rumah Lunas", `${lunasCnt} rumah`],
+        ["Rumah Belum Lunas", `${belumList.length} rumah${belumList.length ? " (" + belumList.map(w => w.rumah).join(", ") + ")" : ""}`]
+      ],
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [4, 120, 87] }
+    });
+
+    y = doc.lastAutoTable.finalY + 10;
+    if (y > 250) { doc.addPage(); y = 20; }
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text("4. Riwayat Mutasi Kas", 14, y);
+    doc.autoTable({
+      startY: y + 3,
+      head: [["Tanggal", "Pos Kas", "Jenis", "Nominal", "Keterangan"]],
+      body: appData.mutasi.length
+        ? appData.mutasi.map(m => [m.tgl, POS_LABELS[inferPosKey(m)] || m.pos, m.jenis, rp(m.nominal), m.ket])
+        : [["-", "-", "-", "-", "Belum ada riwayat mutasi"]],
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [4, 120, 87] },
+      columnStyles: { 3: { halign: "right" } }
+    });
+
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(120);
+      doc.text(`Halaman ${i} dari ${totalPages}`, 105, 290, { align: "center" });
+    }
+
+    const fn = `Rekap_${rtShort().replace(/\s+/g, "")}_${todayStamp()}.pdf`;
+    doc.save(fn);
+    setIOStatus("ioExcelStatus", `✓ Laporan PDF berhasil diunduh: ${fn}`, true);
+    toast("Rekap PDF diunduh!");
+  }
+
+  // --- Sambungkan ke fungsi utama portal ---
+  const _origRenderAll = renderAll;
+  renderAll = function() {
+    ensureCorePos();
+    syncPosLabels();
+    _origRenderAll();
+    const pmTitle = document.querySelector(".pemakaman-box p");
+    if (pmTitle) pmTitle.textContent = "Saldo " + (appData.pemakamanNama || "Dana Pemakaman");
+    renderKontakPublik();
+  };
+
+  const _origFillAdminForms = fillAdminForms;
+  fillAdminForms = function() {
+    _origFillAdminForms();
+    syncPosKasDropdown();
+    renderAdminPosKasList();
+    renderAdminKontakList();
+  };
+
+  ensureCorePos();
+  syncPosLabels();
+  ensureDefaultKontak();
+  renderAll();
+  if (currentUser) fillAdminForms();
 </script>
 </body>
 </html>
