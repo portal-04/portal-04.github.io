@@ -825,6 +825,21 @@
             <input type="text" id="kasManageKet" placeholder="Contoh: Santunan warga" />
           </div>
         </div>
+		<div class="form-row-2">
+          <div>
+            <label>Skema Tagihan</label>
+            <select id="kasManageSkema" onchange="onKasSkemaChange()">
+              <option value="none">Tanpa Tagihan</option>
+              <option value="cicilan_rumah">Cicilan per Rumah</option>
+              <option value="cicilan_kk">Cicilan per KK</option>
+              <option value="bulanan">Rutin Bulanan</option>
+            </select>
+          </div>
+          <div id="kasManageTargetWrap" style="display:none;">
+            <label id="kasManageTargetLabel">Target Nominal (Rp)</label>
+            <input type="number" id="kasManageTarget" value="0" min="0" placeholder="Contoh: 300000" />
+          </div>
+        </div>
         <button type="button" id="btnSavePosKas" class="btn-save" onclick="savePosKasManage()">+ Tambah Pos Kas Baru</button>
         <button type="button" id="btnCancelPosKas" class="btn-shortcut" style="display:none;" onclick="resetPosKasForm()">Batal Edit</button>
         <div id="adminPosKasList" style="margin-top:8px;"></div>
@@ -925,8 +940,51 @@
 
         <button class="btn-save" onclick="saveWargaCicilan()">Simpan Setoran Kursi &amp; Pemakaman</button>
       </div>
-    </div>
+	  <div class="admin-sec-divider" id="dynIuranSection">
+        <span class="admin-sec-label">⚡ Pembayaran Iuran Tambahan (Otomatis dari Tab 2)</span>
+        <p id="dynIuranEmptyHint" style="font-size:11px;color:#94a3b8;margin-bottom:6px;">
+          Belum ada pos kas dengan skema tagihan. Pilih skema selain "Tanpa Tagihan" saat menambah/mengedit pos kas di Tab 2.
+        </p>
+        <div id="dynIuranBody" style="display:none;">
+          <label>Pilih Iuran / Pos Kas</label>
+          <select id="dynIuranPos" onchange="renderDynIuranFormFields()"></select>
+          <div id="dynIuranMeta" style="font-size:11px;color:#34d399;margin:4px 0 8px;"></div>
 
+          <label>Pilih Rumah Warga</label>
+          <select id="dynIuranRumah" onchange="onDynIuranTargetChange()"></select>
+
+          <div id="dynIuranKKWrap" style="display:none;">
+            <label>Pilih Kartu Keluarga (KK)</label>
+            <select id="dynIuranKK" onchange="onDynIuranTargetChange()"></select>
+          </div>
+
+          <div id="dynIuranBulanWrap" style="display:none;">
+            <div class="form-row-2">
+              <div>
+                <label>Bulan</label>
+                <select id="dynIuranBulan" onchange="onDynIuranTargetChange()"></select>
+              </div>
+              <div>
+                <label>Tahun</label>
+                <input type="number" id="dynIuranTahun" min="2020" max="2099" onchange="onDynIuranTargetChange()" />
+              </div>
+            </div>
+          </div>
+
+          <div id="dynIuranInfoBox" style="font-size:11px;color:#e2e8f0;background:rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;margin:8px 0;"></div>
+
+          <div id="dynIuranNominalWrap">
+            <label>Nominal Pembayaran (Rp)</label>
+            <input type="number" id="dynIuranNominal" min="0" placeholder="Contoh: 50000" />
+          </div>
+          <label>Catatan / Keterangan (Opsional)</label>
+          <input type="text" id="dynIuranKet" placeholder="Contoh: Transfer / titip bendahara" />
+
+          <button type="button" id="btnDynIuranSubmit" class="btn-save" onclick="submitDynIuranPay()">Simpan Pembayaran Iuran</button>
+          <div id="dynIuranList" style="margin-top:10px;max-height:280px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
     <!-- Tab 4: Kelola Rumah & KK (Tambah, Edit, Hapus) -->
     <div id="tabTambahUnit" class="admin-form">
       <div class="sub-toggle cols-3">
@@ -4596,6 +4654,657 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
   ensureDefaultKontak();
   renderAll();
   if (currentUser) fillAdminForms();
+// ===== MODUL SKEMA IURAN DINAMIS OTOMATIS (TAB 2 → TAB 3 & HALAMAN UTAMA) =====
+  const DYN_SKEMA_LABELS = {
+    none: "Tanpa Tagihan",
+    cicilan_rumah: "Cicilan/Rumah",
+    cicilan_kk: "Cicilan/KK",
+    bulanan: "Rutin Bulanan"
+  };
+
+  function ensureIuranTambahan() {
+    if (!appData.iuranTambahan || typeof appData.iuranTambahan !== "object") {
+      appData.iuranTambahan = {};
+    }
+  }
+
+  function ensureDynPosBucket(posKey) {
+    ensureIuranTambahan();
+    if (!appData.iuranTambahan[posKey] || typeof appData.iuranTambahan[posKey] !== "object") {
+      appData.iuranTambahan[posKey] = { rumah: {}, kk: {}, bulanan: {} };
+    }
+    const b = appData.iuranTambahan[posKey];
+    if (!b.rumah || typeof b.rumah !== "object") b.rumah = {};
+    if (!b.kk || typeof b.kk !== "object") b.kk = {};
+    if (!b.bulanan || typeof b.bulanan !== "object") b.bulanan = {};
+    return b;
+  }
+
+  function getPosSkema(key) {
+    if (CORE_POS_KEYS.includes(key) || !appData.kas[key]) return "none";
+    const s = appData.kas[key].skema;
+    return (s === "cicilan_rumah" || s === "cicilan_kk" || s === "bulanan") ? s : "none";
+  }
+
+  function getPosTarget(key) {
+    if (!appData.kas[key]) return 0;
+    return Math.max(0, Number(appData.kas[key].target) || 0);
+  }
+
+  function getDynamicPosList() {
+    return Object.entries(appData.kas)
+      .filter(([k]) => getPosSkema(k) !== "none")
+      .map(([k, v]) => ({
+        key: k,
+        nama: v.nama,
+        saldo: Number(v.saldo) || 0,
+        ket: v.ket || "",
+        skema: getPosSkema(k),
+        target: getPosTarget(k)
+      }));
+  }
+
+  function onKasSkemaChange() {
+    const sel = document.getElementById("kasManageSkema");
+    const wrap = document.getElementById("kasManageTargetWrap");
+    const lbl = document.getElementById("kasManageTargetLabel");
+    if (!sel || !wrap || !lbl) return;
+    const s = sel.value;
+    if (s === "none") {
+      wrap.style.display = "none";
+    } else {
+      wrap.style.display = "block";
+      lbl.textContent = s === "cicilan_rumah"
+        ? "Target per Rumah (Rp)"
+        : s === "cicilan_kk"
+          ? "Target per KK (Rp)"
+          : "Tarif per Bulan (Rp)";
+    }
+  }
+
+  resetPosKasForm = function() {
+    document.getElementById("kasManageKey").value = "";
+    document.getElementById("kasManageNama").value = "";
+    document.getElementById("kasManageSaldo").value = 0;
+    document.getElementById("kasManageKet").value = "";
+    const skemaSel = document.getElementById("kasManageSkema");
+    const targetInp = document.getElementById("kasManageTarget");
+    if (skemaSel) { skemaSel.disabled = false; skemaSel.value = "none"; }
+    if (targetInp) targetInp.value = 0;
+    onKasSkemaChange();
+    document.getElementById("btnSavePosKas").textContent = "+ Tambah Pos Kas Baru";
+    document.getElementById("btnCancelPosKas").style.display = "none";
+  };
+
+  editPosKas = function(key) {
+    const skemaSel = document.getElementById("kasManageSkema");
+    const targetInp = document.getElementById("kasManageTarget");
+    if (key === "pemakaman") {
+      document.getElementById("kasManageKey").value = "pemakaman";
+      document.getElementById("kasManageNama").value = appData.pemakamanNama || "Dana Pemakaman";
+      document.getElementById("kasManageSaldo").value = Number(appData.saldoPemakaman) || 0;
+      document.getElementById("kasManageKet").value = appData.pemakamanKet || "Target Rp 2jt/KK";
+      if (skemaSel) { skemaSel.value = "none"; skemaSel.disabled = true; }
+      if (targetInp) targetInp.value = 0;
+    } else if (appData.kas[key]) {
+      const p = appData.kas[key];
+      const isCore = CORE_POS_KEYS.includes(key);
+      document.getElementById("kasManageKey").value = key;
+      document.getElementById("kasManageNama").value = p.nama;
+      document.getElementById("kasManageSaldo").value = Number(p.saldo) || 0;
+      document.getElementById("kasManageKet").value = p.ket || "";
+      if (skemaSel) {
+        skemaSel.disabled = isCore;
+        skemaSel.value = isCore ? "none" : getPosSkema(key);
+      }
+      if (targetInp) targetInp.value = isCore ? 0 : getPosTarget(key);
+    } else {
+      return;
+    }
+    onKasSkemaChange();
+    document.getElementById("btnSavePosKas").textContent = "Simpan Perubahan Pos Kas";
+    document.getElementById("btnCancelPosKas").style.display = "block";
+    document.getElementById("kasManageNama").focus();
+  };
+
+  savePosKasManage = function() {
+    const editKey = document.getElementById("kasManageKey").value.trim();
+    const nama = document.getElementById("kasManageNama").value.trim();
+    const saldo = Math.max(0, Number(document.getElementById("kasManageSaldo").value) || 0);
+    const ket = document.getElementById("kasManageKet").value.trim() || "Kas RT";
+    const skemaSel = document.getElementById("kasManageSkema");
+    const targetInp = document.getElementById("kasManageTarget");
+    const isCore = editKey ? CORE_POS_KEYS.includes(editKey) : false;
+    const skema = (!isCore && skemaSel) ? skemaSel.value : "none";
+    const target = (!isCore && skema !== "none" && targetInp) ? Math.max(0, Number(targetInp.value) || 0) : 0;
+
+    if (!nama) return alert("Nama Pos Kas wajib diisi.");
+    if (!isCore && skema !== "none" && target <= 0) {
+      return alert("Isi Target / Tarif Nominal lebih dari 0 agar menu pembayaran Tab 3 aktif.");
+    }
+
+    if (!editKey) {
+      let key = slugifyPosKey(nama);
+      if (key === "pemakaman" || appData.kas[key]) key += "_" + Date.now().toString().slice(-4);
+      appData.kas[key] = { nama, saldo, ket, skema, target };
+      syncPosLabels();
+      resetPosKasForm();
+      saveStorage();
+      renderDynIuranPosSelect();
+      renderPublicDynIuran();
+      toast(skema !== "none" ? `Pos "${nama}" ditambahkan & otomatis masuk Tab 3!` : `Pos kas "${nama}" ditambahkan!`);
+    } else if (editKey === "pemakaman") {
+      appData.pemakamanNama = nama;
+      appData.saldoPemakaman = saldo;
+      appData.pemakamanKet = ket;
+      syncPosLabels();
+      resetPosKasForm();
+      saveStorage();
+      toast(`Pos "${nama}" diperbarui!`);
+    } else if (appData.kas[editKey]) {
+      appData.kas[editKey] = isCore ? { nama, saldo, ket } : { nama, saldo, ket, skema, target };
+      syncPosLabels();
+      resetPosKasForm();
+      saveStorage();
+      renderDynIuranPosSelect();
+      renderPublicDynIuran();
+      toast(`Pos kas "${nama}" diperbarui!`);
+    }
+  };
+
+  deletePosKas = function(key) {
+    if (CORE_POS_KEYS.includes(key)) {
+      return alert("Pos inti dipakai sistem iuran otomatis. Anda bisa mengeditnya, tetapi tidak bisa menghapusnya.");
+    }
+    const p = appData.kas[key];
+    if (!p) return;
+    if (!confirm(`Hapus pos kas "${p.nama}" (${rp(p.saldo)}) beserta progres tagihan dinamisnya?\n\nRiwayat mutasi lama tetap tersimpan.`)) return;
+    delete appData.kas[key];
+    delete POS_LABELS[key];
+    if (appData.iuranTambahan && appData.iuranTambahan[key]) delete appData.iuranTambahan[key];
+    if (document.getElementById("kasManageKey").value === key) resetPosKasForm();
+    if (currentMutasiFilter === key) currentMutasiFilter = "all";
+    saveStorage();
+    renderDynIuranPosSelect();
+    renderPublicDynIuran();
+    toast(`Pos kas "${p.nama}" dihapus.`);
+  };
+
+  renderAdminPosKasList = function() {
+    const el = document.getElementById("adminPosKasList");
+    if (!el) return;
+    syncPosLabels();
+    const items = [
+      ...Object.entries(appData.kas).map(([k, v]) => ({
+        key: k,
+        nama: v.nama,
+        saldo: Number(v.saldo) || 0,
+        ket: v.ket || "",
+        isCore: CORE_POS_KEYS.includes(k),
+        skema: getPosSkema(k),
+        target: getPosTarget(k)
+      })),
+      {
+        key: "pemakaman",
+        nama: appData.pemakamanNama || "Dana Pemakaman",
+        saldo: Number(appData.saldoPemakaman) || 0,
+        ket: appData.pemakamanKet || "Target Rp 2jt/KK",
+        isCore: true,
+        skema: "none",
+        target: 0
+      }
+    ];
+    el.innerHTML = items.map(it => {
+      const badge = it.isCore
+        ? `<span class="role-pill role-pengurus">Inti</span>`
+        : it.skema !== "none"
+          ? `<span class="role-pill role-admin">${esc(DYN_SKEMA_LABELS[it.skema])} • ${rp(it.target)}</span>`
+          : "";
+      return `
+        <div class="list-admin-item">
+          <div style="min-width:0;">
+            <strong>${esc(it.nama)}</strong> ${badge}<br/>
+            <span style="color:#34d399;font-size:10px;font-weight:700;">${rp(it.saldo)}</span>
+            <span style="color:#94a3b8;font-size:10px;"> • ${esc(it.ket)}</span>
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0;">
+            <button type="button" class="btn-mini" data-key="${esc(it.key)}" onclick="editPosKas(this.dataset.key)">Edit</button>
+            ${!it.isCore ? `<button type="button" class="btn-del" data-key="${esc(it.key)}" onclick="deletePosKas(this.dataset.key)">Hapus</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  };
+
+  function getDynBulanKey() {
+    const bl = Number(document.getElementById("dynIuranBulan")?.value ?? selectedCekMonth);
+    const th = Number(document.getElementById("dynIuranTahun")?.value || selectedCekYear);
+    return `${th}-${String(bl + 1).padStart(2, "0")}`;
+  }
+
+  function formatYmID(ym) {
+    const [th, bl] = String(ym || "").split("-");
+    return `${BULAN_NAMES[Number(bl) - 1] || bl} ${th}`;
+  }
+
+  function renderDynIuranPosSelect() {
+    const hint = document.getElementById("dynIuranEmptyHint");
+    const body = document.getElementById("dynIuranBody");
+    const sel = document.getElementById("dynIuranPos");
+    if (!hint || !body || !sel) return;
+
+    const list = getDynamicPosList();
+    if (list.length === 0) {
+      hint.style.display = "block";
+      body.style.display = "none";
+      return;
+    }
+    hint.style.display = "none";
+    body.style.display = "block";
+
+    const prev = sel.value;
+    sel.innerHTML = list.map(p =>
+      `<option value="${esc(p.key)}">${esc(p.nama)} (${esc(DYN_SKEMA_LABELS[p.skema])})</option>`
+    ).join("");
+    if (prev && list.some(p => p.key === prev)) sel.value = prev;
+
+    const bulanSel = document.getElementById("dynIuranBulan");
+    const tahunInp = document.getElementById("dynIuranTahun");
+    if (bulanSel && bulanSel.options.length === 0) {
+      bulanSel.innerHTML = BULAN_NAMES.map((nm, i) => `<option value="${i}">${esc(nm)}</option>`).join("");
+      bulanSel.value = String(selectedCekMonth);
+    }
+    if (tahunInp && !tahunInp.value) {
+      tahunInp.value = String(selectedCekYear);
+    }
+    renderDynIuranFormFields();
+  }
+
+  function renderDynIuranFormFields() {
+    const posKey = document.getElementById("dynIuranPos")?.value;
+    if (!posKey || !appData.kas[posKey]) return;
+    const skema = getPosSkema(posKey);
+    const target = getPosTarget(posKey);
+    const p = appData.kas[posKey];
+
+    const meta = document.getElementById("dynIuranMeta");
+    if (meta) {
+      meta.textContent = `${DYN_SKEMA_LABELS[skema]} • Target: ${rp(target)} • Saldo saat ini: ${rp(p.saldo)}`;
+    }
+
+    const rSel = document.getElementById("dynIuranRumah");
+    if (rSel) {
+      const prevR = rSel.value;
+      rSel.innerHTML = appData.warga.map(w => {
+        const tag = w.kategori === "kosong" ? " (kosong)" : w.kategori === "subsidi" ? " (subsidi)" : "";
+        return `<option value="${esc(w.rumah)}">${esc(w.rumah)} — ${esc(w.inisial)}${tag}</option>`;
+      }).join("");
+      if (prevR && appData.warga.some(w => w.rumah === prevR)) rSel.value = prevR;
+    }
+
+    document.getElementById("dynIuranKKWrap").style.display = skema === "cicilan_kk" ? "block" : "none";
+    document.getElementById("dynIuranBulanWrap").style.display = skema === "bulanan" ? "block" : "none";
+    document.getElementById("dynIuranNominalWrap").style.display = skema === "bulanan" ? "none" : "block";
+
+    onDynIuranTargetChange();
+    renderDynIuranList();
+  }
+
+  function onDynIuranTargetChange() {
+    const posKey = document.getElementById("dynIuranPos")?.value;
+    const rumah = document.getElementById("dynIuranRumah")?.value;
+    if (!posKey || !rumah || !appData.kas[posKey]) return;
+    const w = appData.warga.find(x => x.rumah === rumah);
+    if (!w) return;
+
+    const skema = getPosSkema(posKey);
+    const target = getPosTarget(posKey);
+    const bucket = ensureDynPosBucket(posKey);
+    const info = document.getElementById("dynIuranInfoBox");
+    const nomInp = document.getElementById("dynIuranNominal");
+    const btn = document.getElementById("btnDynIuranSubmit");
+
+    if (skema === "cicilan_kk") {
+      const kkSel = document.getElementById("dynIuranKK");
+      const kks = (Array.isArray(w.kks) && w.kks.length > 0)
+        ? w.kks
+        : [{ kode: "KK-1", nama: w.inisial || w.rumah }];
+      const prevKK = kkSel.dataset.rumah === w.rumah ? kkSel.value : "";
+      kkSel.innerHTML = kks.map((k, idx) => {
+        const kd = k.kode || `KK-${idx + 1}`;
+        return `<option value="${esc(kd)}">${esc(kd)} — ${esc(k.nama || w.inisial || w.rumah)}</option>`;
+      }).join("");
+      kkSel.dataset.rumah = w.rumah;
+      if (prevKK && Array.from(kkSel.options).some(o => o.value === prevKK)) kkSel.value = prevKK;
+
+      const kkKode = kkSel.value;
+      const paid = Number((bucket.kk[w.rumah] || {})[kkKode]) || 0;
+      const sisa = Math.max(0, target - paid);
+      info.innerHTML = `Progres <strong>${esc(w.rumah)} (${esc(kkKode)})</strong>: ${rp(paid)} / ${rp(target)} • ${sisa === 0 ? `<strong style="color:#34d399;">LUNAS</strong>` : `Sisa: <strong style="color:#fbbf24;">${rp(sisa)}</strong>`}`;
+      nomInp.value = sisa > 0 ? sisa : "";
+      btn.textContent = "Simpan Pembayaran Iuran";
+    } else if (skema === "cicilan_rumah") {
+      const paid = Number(bucket.rumah[w.rumah]) || 0;
+      const sisa = Math.max(0, target - paid);
+      info.innerHTML = `Progres <strong>${esc(w.rumah)}</strong>: ${rp(paid)} / ${rp(target)} • ${sisa === 0 ? `<strong style="color:#34d399;">LUNAS</strong>` : `Sisa: <strong style="color:#fbbf24;">${rp(sisa)}</strong>`}`;
+      nomInp.value = sisa > 0 ? sisa : "";
+      btn.textContent = "Simpan Pembayaran Iuran";
+    } else if (skema === "bulanan") {
+      const ym = getDynBulanKey();
+      const isPaid = !!(bucket.bulanan[w.rumah] && bucket.bulanan[w.rumah][ym]);
+      info.innerHTML = `Status <strong>${esc(w.rumah)}</strong> bulan <strong>${esc(formatYmID(ym))}</strong>: ${isPaid ? `<strong style="color:#34d399;">LUNAS</strong>` : `<strong style="color:#fbbf24;">BELUM BAYAR</strong>`} • Tarif: ${rp(target)}`;
+      btn.textContent = isPaid
+        ? `Batalkan Lunas (${formatYmID(ym)})`
+        : `Tandai Lunas & Catat Saldo (+${rp(target)})`;
+    }
+  }
+
+  function applyDynBulananToggle(posKey, rumah, ym, extraKet) {
+    if (!currentUser || !appData.kas[posKey]) return;
+    const p = appData.kas[posKey];
+    const target = getPosTarget(posKey);
+    const bucket = ensureDynPosBucket(posKey);
+    if (!bucket.bulanan[rumah]) bucket.bulanan[rumah] = {};
+    const isPaid = !!bucket.bulanan[rumah][ym];
+    const lblBulan = formatYmID(ym);
+
+    if (isPaid) {
+      if (!confirm(`Batalkan status lunas ${p.nama} untuk ${rumah} (${lblBulan})?\nSaldo pos akan dikurangi ${rp(target)}.`)) return;
+      delete bucket.bulanan[rumah][ym];
+      p.saldo = Math.max(0, (Number(p.saldo) || 0) - target);
+      appData.mutasi.unshift({
+        id: Date.now(),
+        tgl: todayTextID(),
+        posKey,
+        pos: p.nama,
+        jenis: "keluar",
+        nominal: target,
+        ket: `Batal lunas ${p.nama} • ${rumah} (${lblBulan})${extraKet ? " - " + extraKet : ""}`
+      });
+      toast(`Status lunas ${rumah} (${lblBulan}) dibatalkan.`);
+    } else {
+      bucket.bulanan[rumah][ym] = true;
+      p.saldo = (Number(p.saldo) || 0) + target;
+      appData.mutasi.unshift({
+        id: Date.now(),
+        tgl: todayTextID(),
+        posKey,
+        pos: p.nama,
+        jenis: "masuk",
+        nominal: target,
+        ket: `Iuran ${p.nama} • ${rumah} (${lblBulan})${extraKet ? " - " + extraKet : ""}`
+      });
+      toast(`${p.nama} ${rumah} (${lblBulan}) ditandai lunas!`);
+    }
+    saveStorage();
+    renderDynIuranPosSelect();
+    renderPublicDynIuran();
+  }
+
+  function submitDynIuranPay() {
+    if (!currentUser) return;
+    const posKey = document.getElementById("dynIuranPos")?.value;
+    const rumah = document.getElementById("dynIuranRumah")?.value;
+    if (!posKey || !rumah || !appData.kas[posKey]) return;
+
+    const p = appData.kas[posKey];
+    const skema = getPosSkema(posKey);
+    const target = getPosTarget(posKey);
+    const extraKet = document.getElementById("dynIuranKet").value.trim();
+
+    if (skema === "bulanan") {
+      applyDynBulananToggle(posKey, rumah, getDynBulanKey(), extraKet);
+      document.getElementById("dynIuranKet").value = "";
+      return;
+    }
+
+    const nom = parseRpNumber(document.getElementById("dynIuranNominal").value);
+    if (nom <= 0) return alert("Nominal pembayaran harus lebih dari 0.");
+    const bucket = ensureDynPosBucket(posKey);
+
+    if (skema === "cicilan_rumah") {
+      const oldPaid = Number(bucket.rumah[rumah]) || 0;
+      if (target > 0 && oldPaid + nom > target) {
+        if (!confirm(`Total bayar (${rp(oldPaid + nom)}) melebihi target ${rp(target)}. Tetap catat?`)) return;
+      }
+      bucket.rumah[rumah] = oldPaid + nom;
+      p.saldo = (Number(p.saldo) || 0) + nom;
+      appData.mutasi.unshift({
+        id: Date.now(),
+        tgl: todayTextID(),
+        posKey,
+        pos: p.nama,
+        jenis: "masuk",
+        nominal: nom,
+        ket: `${p.nama} • ${rumah}${extraKet ? " - " + extraKet : ""}`
+      });
+      toast(`Pembayaran ${rp(nom)} (${rumah}) masuk ke ${p.nama}!`);
+    } else if (skema === "cicilan_kk") {
+      const kkKode = document.getElementById("dynIuranKK").value;
+      if (!kkKode) return alert("Pilih KK terlebih dahulu.");
+      if (!bucket.kk[rumah]) bucket.kk[rumah] = {};
+      const oldPaid = Number(bucket.kk[rumah][kkKode]) || 0;
+      if (target > 0 && oldPaid + nom > target) {
+        if (!confirm(`Total bayar (${rp(oldPaid + nom)}) melebihi target ${rp(target)}. Tetap catat?`)) return;
+      }
+      bucket.kk[rumah][kkKode] = oldPaid + nom;
+      p.saldo = (Number(p.saldo) || 0) + nom;
+      appData.mutasi.unshift({
+        id: Date.now(),
+        tgl: todayTextID(),
+        posKey,
+        pos: p.nama,
+        jenis: "masuk",
+        nominal: nom,
+        ket: `${p.nama} • ${rumah} (${kkKode})${extraKet ? " - " + extraKet : ""}`
+      });
+      toast(`Pembayaran ${rp(nom)} (${rumah} ${kkKode}) masuk ke ${p.nama}!`);
+    }
+
+    document.getElementById("dynIuranKet").value = "";
+    saveStorage();
+    renderDynIuranPosSelect();
+    renderPublicDynIuran();
+  }
+
+  function toggleDynBulananBtn(btn) {
+    applyDynBulananToggle(btn.dataset.pos, btn.dataset.rumah, btn.dataset.ym, "");
+  }
+
+  function koreksiDynCicilan(btn) {
+    if (!currentUser) return;
+    const posKey = btn.dataset.pos;
+    const rumah = btn.dataset.rumah;
+    const kkKode = btn.dataset.kk || "";
+    const skema = btn.dataset.skema;
+    if (!appData.kas[posKey]) return;
+
+    const p = appData.kas[posKey];
+    const bucket = ensureDynPosBucket(posKey);
+    const oldVal = skema === "cicilan_kk"
+      ? (Number((bucket.kk[rumah] || {})[kkKode]) || 0)
+      : (Number(bucket.rumah[rumah]) || 0);
+
+    const raw = prompt(`Ubah total terbayar ${p.nama} untuk ${rumah}${kkKode ? " (" + kkKode + ")" : ""}:\n(Isi 0 untuk mereset)`, String(oldVal));
+    if (raw === null) return;
+    const newVal = parseRpNumber(raw);
+    const delta = newVal - oldVal;
+    if (delta === 0) return;
+
+    if (skema === "cicilan_kk") {
+      if (!bucket.kk[rumah]) bucket.kk[rumah] = {};
+      if (newVal === 0) delete bucket.kk[rumah][kkKode];
+      else bucket.kk[rumah][kkKode] = newVal;
+    } else {
+      if (newVal === 0) delete bucket.rumah[rumah];
+      else bucket.rumah[rumah] = newVal;
+    }
+
+    p.saldo = Math.max(0, (Number(p.saldo) || 0) + delta);
+    appData.mutasi.unshift({
+      id: Date.now(),
+      tgl: todayTextID(),
+      posKey,
+      pos: p.nama,
+      jenis: delta > 0 ? "masuk" : "keluar",
+      nominal: Math.abs(delta),
+      ket: `Koreksi ${p.nama} • ${rumah}${kkKode ? " (" + kkKode + ")" : ""}`
+    });
+    saveStorage();
+    renderDynIuranPosSelect();
+    renderPublicDynIuran();
+    toast("Nominal iuran & saldo dikoreksi.");
+  }
+
+  function renderDynIuranList() {
+    const el = document.getElementById("dynIuranList");
+    const posKey = document.getElementById("dynIuranPos")?.value;
+    if (!el || !posKey || !appData.kas[posKey]) return;
+
+    const skema = getPosSkema(posKey);
+    const target = getPosTarget(posKey);
+    const bucket = ensureDynPosBucket(posKey);
+
+    if (skema === "bulanan") {
+      const ym = getDynBulanKey();
+      el.innerHTML = appData.warga.map(w => {
+        const isPaid = !!(bucket.bulanan[w.rumah] && bucket.bulanan[w.rumah][ym]);
+        return `
+          <div class="list-admin-item">
+            <div style="min-width:0;">
+              <strong>${esc(w.rumah)}</strong> <span style="color:#94a3b8;font-size:10px;">• ${esc(w.inisial)}</span><br/>
+              <span style="font-size:10px;font-weight:700;color:${isPaid ? "#34d399" : "#fbbf24"};">
+                ${isPaid ? "Lunas" : "Belum"} (${esc(formatYmID(ym))})
+              </span>
+            </div>
+            <button type="button" class="${isPaid ? "btn-del" : "btn-mini"}" data-pos="${esc(posKey)}" data-rumah="${esc(w.rumah)}" data-ym="${esc(ym)}" onclick="toggleDynBulananBtn(this)">
+              ${isPaid ? "Batal" : "Lunas"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    } else if (skema === "cicilan_rumah") {
+      el.innerHTML = appData.warga.map(w => {
+        const paid = Number(bucket.rumah[w.rumah]) || 0;
+        const lunas = target > 0 && paid >= target;
+        return `
+          <div class="list-admin-item">
+            <div style="min-width:0;">
+              <strong>${esc(w.rumah)}</strong> <span style="color:#94a3b8;font-size:10px;">• ${esc(w.inisial)}</span><br/>
+              <span style="font-size:10px;font-weight:700;color:${lunas ? "#34d399" : paid > 0 ? "#fbbf24" : "#94a3b8"};">
+                ${rp(paid)} / ${rp(target)} ${lunas ? "• LUNAS" : ""}
+              </span>
+            </div>
+            ${paid > 0 ? `<button type="button" class="btn-mini" data-pos="${esc(posKey)}" data-rumah="${esc(w.rumah)}" data-skema="cicilan_rumah" onclick="koreksiDynCicilan(this)">Koreksi</button>` : ""}
+          </div>
+        `;
+      }).join("");
+    } else if (skema === "cicilan_kk") {
+      const rows = [];
+      appData.warga.forEach(w => {
+        const kks = (Array.isArray(w.kks) && w.kks.length > 0)
+          ? w.kks
+          : [{ kode: "KK-1", nama: w.inisial || w.rumah }];
+        kks.forEach((k, idx) => {
+          const kd = k.kode || `KK-${idx + 1}`;
+          const paid = Number((bucket.kk[w.rumah] || {})[kd]) || 0;
+          const lunas = target > 0 && paid >= target;
+rows.push(`
+            <div class="list-admin-item">
+              <div style="min-width:0;">
+                <strong>${esc(w.rumah)} (${esc(kd)})</strong> <span style="color:#94a3b8;font-size:10px;">• ${esc(k.nama || w.inisial)}</span><br/>
+                <span style="font-size:10px;font-weight:700;color:${lunas ? "#34d399" : paid > 0 ? "#fbbf24" : "#94a3b8"};">
+                  ${rp(paid)} / ${rp(target)} ${lunas ? "• LUNAS" : ""}
+                </span>
+              </div>
+              ${paid > 0 ? `<button type="button" class="btn-mini" data-pos="${esc(posKey)}" data-rumah="${esc(w.rumah)}" data-kk="${esc(kd)}" data-skema="cicilan_kk" onclick="koreksiDynCicilan(this)">Koreksi</button>` : ""}
+            </div>
+          `);
+        });
+      });
+      el.innerHTML = rows.join("");
+    }
+  }
+
+  function renderPublicDynIuran() {
+    const secKontak = document.getElementById("sec-kontak");
+    if (!secKontak || !secKontak.parentNode) return;
+    let sec = document.getElementById("sec-iuran-tambahan");
+    const list = getDynamicPosList();
+    if (list.length === 0) {
+      if (sec) sec.style.display = "none";
+      return;
+    }
+    if (!sec) {
+      sec = document.createElement("section");
+      sec.id = "sec-iuran-tambahan";
+      sec.className = "card";
+      secKontak.parentNode.insertBefore(sec, secKontak);
+    }
+    sec.style.display = "block";
+
+    const aktifRumah = appData.warga.filter(w => w.kategori !== "kosong");
+    const curYm = `${selectedCekYear}-${String(selectedCekMonth + 1).padStart(2, "0")}`;
+
+    const cards = list.map(p => {
+      const bucket = ensureDynPosBucket(p.key);
+      let lunasCnt = 0;
+      let denom = 0;
+      let subLabel = "";
+
+      if (p.skema === "cicilan_rumah") {
+        denom = aktifRumah.length;
+        lunasCnt = aktifRumah.filter(w => p.target > 0 && (Number(bucket.rumah[w.rumah]) || 0) >= p.target).length;
+        subLabel = `Target ${rp(p.target)}/rumah`;
+      } else if (p.skema === "cicilan_kk") {
+        aktifRumah.forEach(w => {
+          const kks = (Array.isArray(w.kks) && w.kks.length > 0) ? w.kks : [{ kode: "KK-1" }];
+          kks.forEach((k, idx) => {
+            denom++;
+            const kd = k.kode || `KK-${idx + 1}`;
+            if (p.target > 0 && (Number((bucket.kk[w.rumah] || {})[kd]) || 0) >= p.target) lunasCnt++;
+          });
+        });
+        subLabel = `Target ${rp(p.target)}/KK`;
+      } else if (p.skema === "bulanan") {
+        denom = aktifRumah.length;
+        lunasCnt = aktifRumah.filter(w => !!(bucket.bulanan[w.rumah] && bucket.bulanan[w.rumah][curYm])).length;
+        subLabel = `${rp(p.target)}/bln • ${formatYmID(curYm)}`;
+      }
+      const pct = denom > 0 ? Math.min(100, Math.round((lunasCnt / denom) * 100)) : 0;
+      const unit = p.skema === "cicilan_kk" ? "KK" : "rumah";
+      return `
+        <div class="kas-item">
+          <div class="lbl">${esc(p.nama)}</div>
+          <div class="val" style="color:var(--primary);">${rp(p.saldo)}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;">${esc(subLabel)} • ${lunasCnt}/${denom} ${unit} lunas (${pct}%)</div>
+          <div style="height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:5px;">
+            <div style="width:${pct}%;height:100%;background:var(--primary);"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    sec.innerHTML = `<h2>Progres Iuran Tambahan</h2><div class="kas-grid">${cards}</div>`;
+  }
+
+  const _origRenderAllV2 = renderAll;
+  renderAll = function() {
+    ensureIuranTambahan();
+    _origRenderAllV2();
+    renderPublicDynIuran();
+  };
+
+  const _origFillAdminFormsV2 = fillAdminForms;
+  fillAdminForms = function() {
+    ensureIuranTambahan();
+    _origFillAdminFormsV2();
+    renderDynIuranPosSelect();
+  };
+
+  ensureIuranTambahan();
+  renderPublicDynIuran();
+  if (currentUser) renderDynIuranPosSelect();
 </script>
 </body>
 </html>
