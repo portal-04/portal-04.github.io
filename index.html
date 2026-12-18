@@ -940,7 +940,7 @@
         <button class="btn-save" onclick="addKKToHouse()">Tambahkan KK ke Rumah Ini</button>
       </div>
 
-      <!-- Sub C: Edit / Hapus Rumah & KK -->
+      <!-- Sub C: Edit / Hapus Rumah & KK (1 Tombol Simpan Terpadu) -->
       <div id="formEditUnit" style="display:none;">
         <label>Pilih Rumah yang Ingin Diedit / Dihapus</label>
         <select id="editRumahSelect" onchange="populateEditUnitForm()"></select>
@@ -971,13 +971,15 @@
             <input type="number" id="editRumahKursiTarget" min="0" />
           </div>
         </div>
-        <button class="btn-save" onclick="saveEditHouse()">Simpan Perubahan Data Rumah</button>
-        <button class="btn-danger-full" onclick="deleteSelectedHouse()">🗑️ Hapus Rumah Ini Beserta Data KK</button>
 
         <div class="admin-sec-divider">
           <span class="admin-sec-label">👨‍👩‍👧‍👦 Edit / Hapus KK di Rumah Ini</span>
+          <small style="display:block;font-size:10px;color:#94a3b8;margin-bottom:4px;">Ubah data rumah dan seluruh KK, lalu tekan 1 tombol simpan di bawah.</small>
           <div id="editKKList"></div>
         </div>
+
+        <button type="button" class="btn-save" onclick="saveEditHouseAndKK()">Simpan Perubahan Rumah &amp; KK</button>
+        <button type="button" class="btn-danger-full" onclick="deleteSelectedHouse()">🗑️ Hapus Rumah Ini Beserta Data KK</button>
       </div>
 
       <button type="button" class="btn-shortcut" onclick="openDataIOTab('ioPaneWarga')">📤 Ekspor / Impor Data Warga &amp; KK →</button>
@@ -2434,6 +2436,9 @@
     if (!w) {
       document.getElementById("editRumahKode").value = "";
       document.getElementById("editRumahInisial").value = "";
+      document.getElementById("editRumahKategori").value = "reguler";
+      document.getElementById("editRumahKursi").value = 0;
+      document.getElementById("editRumahKursiTarget").value = 0;
       kkList.innerHTML = `<p style="font-size:11px;color:#94a3b8;">Pilih rumah terlebih dahulu.</p>`;
       return;
     }
@@ -2464,25 +2469,91 @@
               <input type="number" id="editKKTarget_${idx}" value="${kk.target}" min="0" />
             </div>
           </div>
-          <button type="button" class="btn-save" style="margin-top:8px;padding:7px;" onclick="saveKKItem(${idx})">Simpan ${esc(kk.kode)}</button>
         </div>
       `).join("");
     }
   }
 
-  function saveEditHouse() {
+  function captureEditFormSnapshot(kkCount) {
+    const kks = [];
+    for (let i = 0; i < kkCount; i++) {
+      const namaEl = document.getElementById(`editKKNama_${i}`);
+      const masukEl = document.getElementById(`editKKMasuk_${i}`);
+      const targetEl = document.getElementById(`editKKTarget_${i}`);
+      kks.push({
+        nama: namaEl ? namaEl.value : null,
+        masuk: masukEl ? masukEl.value : null,
+        target: targetEl ? targetEl.value : null
+      });
+    }
+    return {
+      kode: document.getElementById("editRumahKode").value,
+      inisial: document.getElementById("editRumahInisial").value,
+      kategori: document.getElementById("editRumahKategori").value,
+      kursi: document.getElementById("editRumahKursi").value,
+      kursiTarget: document.getElementById("editRumahKursiTarget").value,
+      kks
+    };
+  }
+
+  function restoreEditFormSnapshot(snap, deletedIdx, keepInisial) {
+    document.getElementById("editRumahKode").value = snap.kode;
+    document.getElementById("editRumahKategori").value = snap.kategori;
+    document.getElementById("editRumahKursi").value = snap.kursi;
+    document.getElementById("editRumahKursiTarget").value = snap.kursiTarget;
+    if (keepInisial) document.getElementById("editRumahInisial").value = snap.inisial;
+
+    let targetIdx = 0;
+    for (let i = 0; i < snap.kks.length; i++) {
+      if (i === deletedIdx) continue;
+      const item = snap.kks[i];
+      const namaEl = document.getElementById(`editKKNama_${targetIdx}`);
+      const masukEl = document.getElementById(`editKKMasuk_${targetIdx}`);
+      const targetEl = document.getElementById(`editKKTarget_${targetIdx}`);
+      if (namaEl && item.nama !== null) namaEl.value = item.nama;
+      if (masukEl && item.masuk !== null) masukEl.value = item.masuk;
+      if (targetEl && item.target !== null) targetEl.value = item.target;
+      targetIdx++;
+    }
+  }
+
+  function saveEditHouseAndKK() {
     const oldKode = document.getElementById("editRumahSelect").value;
     const w = appData.warga.find(x => x.rumah === oldKode);
-    if (!w) return;
+    if (!w) return alert("Tidak ada rumah yang dipilih.");
+
     const newKode = document.getElementById("editRumahKode").value.trim().toUpperCase();
     const newInisial = document.getElementById("editRumahInisial").value.trim();
     const newKat = document.getElementById("editRumahKategori").value;
     const newKursi = Math.max(0, Number(document.getElementById("editRumahKursi").value) || 0);
     const newKursiTarget = Math.max(0, Number(document.getElementById("editRumahKursiTarget").value) || 0);
 
-    if (!newKode || !newInisial) return alert("Nomor rumah dan nama wajib diisi.");
+    if (!newKode || !newInisial) return alert("Nomor rumah dan nama kepala rumah wajib diisi.");
     if (newKode !== oldKode && appData.warga.some(x => x.rumah.toUpperCase() === newKode)) {
       return alert(`Nomor rumah ${newKode} sudah digunakan!`);
+    }
+
+    const updatedKKs = [];
+    for (let idx = 0; idx < w.kks.length; idx++) {
+      const namaEl = document.getElementById(`editKKNama_${idx}`);
+      const targetEl = document.getElementById(`editKKTarget_${idx}`);
+      const masukEl = document.getElementById(`editKKMasuk_${idx}`);
+      if (!namaEl || !targetEl || !masukEl) {
+        updatedKKs.push(w.kks[idx]);
+        continue;
+      }
+
+      const namaKK = namaEl.value.trim();
+      const targetKK = Math.max(0, Number(targetEl.value) || 0);
+      const masukKK = Math.max(0, Number(masukEl.value) || 0);
+      if (!namaKK) return alert(`Nama / inisial ${w.kks[idx].kode} wajib diisi.`);
+
+      updatedKKs.push({
+        kode: w.kks[idx].kode || `KK-${idx + 1}`,
+        nama: namaKK,
+        target: targetKK,
+        masuk: targetKK > 0 ? Math.min(targetKK, masukKK) : 0
+      });
     }
 
     w.rumah = newKode;
@@ -2493,10 +2564,12 @@
     if (newKat === "subsidi") w.rutin = "Bebas Iuran";
     else if (newKat === "kosong") w.rutin = "Rumah Kosong";
     else w.rutin = getMonthStatus(w, selectedCekYear, selectedCekMonth) === "lunas" ? "Lunas" : "Belum";
+    w.kks = updatedKKs;
 
     saveStorage();
     document.getElementById("editRumahSelect").value = newKode;
-    toast(`Data rumah ${newKode} diperbarui!`);
+    populateEditUnitForm();
+    toast(`Data rumah ${newKode} & ${w.kks.length} KK berhasil disimpan!`);
   }
 
   function deleteSelectedHouse() {
@@ -2509,32 +2582,25 @@
     toast(`Rumah ${kode} dihapus.`);
   }
 
-  function saveKKItem(idx) {
-    const kode = document.getElementById("editRumahSelect").value;
-    const w = appData.warga.find(x => x.rumah === kode);
-    if (!w || !w.kks[idx]) return;
-    const nama = document.getElementById(`editKKNama_${idx}`).value.trim();
-    const target = Math.max(0, Number(document.getElementById(`editKKTarget_${idx}`).value) || 0);
-    const masuk = Math.max(0, Number(document.getElementById(`editKKMasuk_${idx}`).value) || 0);
-    if (!nama) return alert("Nama KK wajib diisi.");
-    w.kks[idx].nama = nama;
-    w.kks[idx].target = target;
-    w.kks[idx].masuk = target > 0 ? Math.min(target, masuk) : 0;
-    saveStorage();
-    toast(`${w.kks[idx].kode} di ${kode} diperbarui!`);
-  }
-
   function deleteKKItem(idx) {
     const kode = document.getElementById("editRumahSelect").value;
     const w = appData.warga.find(x => x.rumah === kode);
     if (!w || !w.kks[idx]) return;
     const kk = w.kks[idx];
     if (!confirm(`Hapus ${kk.kode} (${kk.nama}) dari rumah ${kode}?`)) return;
+
+    const snap = captureEditFormSnapshot(w.kks.length);
+    const inisialEdited = snap.inisial.trim() !== w.inisial.trim();
+
     w.kks.splice(idx, 1);
     w.kks.forEach((item, i) => item.kode = `KK-${i + 1}`);
-    const baseName = w.inisial.replace(/\s*\(\d+\s*KK\)/i, "");
-    w.inisial = w.kks.length > 1 ? `${baseName} (${w.kks.length} KK)` : baseName;
+    if (!inisialEdited) {
+      const baseName = w.inisial.replace(/\s*\(\d+\s*KK\)/i, "");
+      w.inisial = w.kks.length > 1 ? `${baseName} (${w.kks.length} KK)` : baseName;
+    }
+
     saveStorage();
+    restoreEditFormSnapshot(snap, idx, inisialEdited);
     toast(`Data KK di rumah ${kode} dihapus.`);
   }
 
