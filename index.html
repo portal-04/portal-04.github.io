@@ -18,6 +18,7 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --danger: #dc2626;
+      --danger-bg: #fef2f2;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -27,13 +28,21 @@
       line-height: 1.5;
     }
     .app {
-      max-width: 500px;
+      max-width: 520px;
       margin: 0 auto;
       min-height: 100vh;
       background: #f8fafc;
-      padding-bottom: 60px;
+      padding-bottom: 64px;
       box-shadow: 0 0 25px rgba(0,0,0,0.06);
     }
+
+    /* Hak akses tombol khusus pengurus (tersembunyi untuk warga umum) */
+    .wa-admin-only,
+    .admin-only-inline { display: none !important; }
+    body.admin-logged .wa-admin-only,
+    body.admin-logged .admin-only-inline { display: inline-flex !important; align-items: center; justify-content: center; gap: 4px; }
+    body.admin-logged .wa-admin-only.wa-full { display: flex !important; width: 100%; }
+
     header {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
@@ -94,33 +103,32 @@
     .admin-head span { font-size: 12px; font-weight: 700; color: #fde047; display: block; }
     .admin-head small { font-size: 10px; color: #cbd5e1; display: block; }
     .admin-tabs {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
       margin-bottom: 12px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      -webkit-overflow-scrolling: touch;
-      scroll-behavior: smooth;
     }
     .admin-tab-btn {
       background: #334155;
       color: #e2e8f0;
       border: none;
-      padding: 8px 12px;
+      padding: 8px 6px;
       border-radius: 9px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background 0.2s, color 0.2s, transform 0.1s;
     }
-    .admin-tab-btn.active { background: var(--primary); color: #fff; transform: scale(1.03); box-shadow: 0 0 0 2px var(--primary); }
+    .admin-tab-btn.active { background: var(--primary); color: #fff; }
+    .admin-tab-btn.span-full { grid-column: 1 / -1; }
     .admin-form { display: none; background: #0f172a; padding: 12px; border-radius: 12px; }
     .admin-form.show { display: block; }
     .admin-form label { display: block; font-size: 11px; color: #cbd5e1; margin: 8px 0 4px; }
-    .admin-form input, .admin-form select, .admin-form textarea {
+    .admin-form input[type="text"],
+    .admin-form input[type="number"],
+    .admin-form input[type="password"],
+    .admin-form select,
+    .admin-form textarea {
       width: 100%;
       padding: 8px 10px;
       border-radius: 8px;
@@ -128,6 +136,28 @@
       background: #1e293b;
       color: #fff;
       font-size: 12px;
+    }
+    .admin-form input[type="file"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px dashed #64748b;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+    .admin-sec-divider {
+      border-top: 1px solid #334155;
+      margin-top: 12px;
+      padding-top: 10px;
+    }
+    .admin-sec-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fde047;
+      display: block;
+      margin-bottom: 4px;
     }
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .auto-summary-box {
@@ -143,9 +173,10 @@
     }
     .auto-summary-box small { display: block; font-size: 10px; color: #94a3b8; }
     .auto-summary-box strong { font-size: 14px; color: #34d399; }
-    .sub-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .sub-toggle { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+    .sub-toggle.cols-3 { grid-template-columns: repeat(3, 1fr); }
     .sub-toggle button {
-      padding: 7px;
+      padding: 7px 4px;
       border-radius: 8px;
       border: 1px solid #475569;
       background: #1e293b;
@@ -167,6 +198,88 @@
       font-size: 12px;
       cursor: pointer;
     }
+    .btn-danger-full {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+      border: 1px solid #ef4444;
+      border-radius: 10px;
+      background: rgba(239,68,68,0.16);
+      color: #fca5a5;
+      font-weight: 800;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-shortcut {
+      width: 100%;
+      margin-top: 10px;
+      padding: 7px 10px;
+      border: 1px dashed #64748b;
+      border-radius: 9px;
+      background: #1e293b;
+      color: #93c5fd;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Export / Import Cards */
+    .io-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 8px;
+    }
+    .io-card-title { font-size: 12px; font-weight: 800; color: #fde047; margin-bottom: 3px; }
+    .io-card-desc { font-size: 10px; color: #cbd5e1; line-height: 1.45; }
+    .io-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .btn-io-exp {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-io-tpl {
+      width: 100%;
+      margin-top: 6px;
+      background: #334155;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-io-imp {
+      width: 100%;
+      margin-top: 8px;
+      background: #f59e0b;
+      color: #451a03;
+      border: none;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .io-status {
+      display: none;
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+    .io-status.ok { display: block; background: rgba(16,185,129,0.16); border: 1px solid #10b981; color: #a7f3d0; }
+    .io-status.err { display: block; background: rgba(239,68,68,0.16); border: 1px solid #ef4444; color: #fecaca; }
+
     .list-admin-item {
       display: flex;
       justify-content: space-between;
@@ -179,6 +292,50 @@
       font-size: 11px;
       margin-top: 6px;
     }
+    .bulk-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 8px 10px;
+      border-radius: 9px;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+    .bulk-row.paid { border-color: #10b981; background: rgba(16,185,129,0.12); }
+    .bulk-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .bulk-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #10b981; flex-shrink: 0; cursor: pointer; }
+    .status-info-dark {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 6px;
+      font-size: 11px;
+    }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .btn-preset {
+      background: #334155;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chk-line {
+      display: flex !important;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 10px !important;
+      cursor: pointer;
+    }
+    .chk-line input { width: 16px; height: 16px; margin-top: 2px; accent-color: #10b981; flex-shrink: 0; }
     .btn-del {
       background: #ef4444;
       color: #fff;
@@ -235,7 +392,7 @@
       border-radius: 99px;
       white-space: nowrap;
     }
-    nav a.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    nav a:first-child { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     /* Sections & Cards */
     main { padding: 14px; display: flex; flex-direction: column; gap: 18px; }
@@ -265,6 +422,8 @@
     .tag-rose { background: #ffe4e6; color: #be123c; }
     .tag-indigo { background: #e0e7ff; color: #3730a3; }
     .tag-sky { background: #e0f2fe; color: #0369a1; }
+    .tag-green { background: #dcfce7; color: #166534; }
+    .tag-red { background: #fee2e2; color: #b91c1c; }
 
     h2 { font-size: 16px; font-weight: 800; }
     .sub { font-size: 12px; color: var(--muted); }
@@ -275,6 +434,7 @@
       border-radius: 9px;
       border: 1px solid var(--border);
       background: #f8fafc;
+      color: var(--text);
       cursor: pointer;
     }
     .btn-primary {
@@ -300,6 +460,162 @@
     .kas-item .val { font-size: 15px; font-weight: 800; margin: 3px 0; }
     .kas-item .note { font-size: 10px; color: var(--primary); background: var(--primary-light); padding: 2px 6px; border-radius: 5px; display: inline-block; }
 
+    .pemakaman-box {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #fff;
+      border-radius: 16px;
+      padding: 15px;
+    }
+    .pemakaman-box .val { font-size: 20px; font-weight: 800; margin: 4px 0; }
+    .prog-bar { width: 100%; height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+    .prog-bar.dark { background: rgba(255,255,255,0.18); height: 8px; }
+    .prog-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.3s; }
+    .prog-fill.bright { background: #34d399; }
+
+    /* Cek Iuran Sub-Tabs, Alert Bar, Unpaid List & Matrix */
+    .unpaid-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    .unpaid-strip.warn { background: var(--danger-bg); border: 1px solid #fecaca; color: #991b1b; }
+    .unpaid-strip.ok { background: var(--primary-light); border: 1px solid #a7f3d0; color: #065f46; }
+    .cek-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .cek-tab-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: #475569;
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cek-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cek-pane { display: none; margin-top: 10px; }
+    .cek-pane.show { display: block; }
+    .period-bar { display: flex; gap: 6px; margin-top: 8px; }
+    .period-bar select {
+      flex: 1;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .unpaid-card {
+      background: #fff;
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--danger);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    /* Matrix Table */
+    .matrix-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 8px;
+      background: #fff;
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      min-width: 470px;
+    }
+    .matrix-table th, .matrix-table td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #f1f5f9;
+      padding: 6px 4px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .matrix-table th { background: #f1f5f9; color: #334155; font-weight: 800; font-size: 10px; }
+    .matrix-table .col-sticky {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #fff;
+      text-align: left;
+      padding-left: 8px;
+      padding-right: 8px;
+      border-right: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .matrix-table th.col-sticky { background: #e2e8f0; z-index: 3; }
+    .cell-ok { background: #dcfce7; color: #166534; font-weight: 800; }
+    .cell-no { background: #fee2e2; color: #b91c1c; font-weight: 800; }
+    .cell-na { background: #f8fafc; color: #94a3b8; }
+    .cell-clickable { cursor: pointer; }
+    .cell-clickable:active { filter: brightness(0.92); }
+
+    .mini-months {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .mini-m {
+      border-radius: 6px;
+      padding: 4px 2px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* Search & Status */
+    .search-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      font-size: 11px;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .result-box {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+    .badge-no { background: #fee2e2; color: #b91c1c; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+    .badge-warn { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+
+    /* Stat Grids */
     .stat-group-title {
       font-size: 10px;
       font-weight: 800;
@@ -324,53 +640,10 @@
     .stat-box.accent-sky .num { color: #0369a1; }
     .stat-box.accent-amber { background: #fffbeb; border-color: #fde68a; }
     .stat-box.accent-amber .num { color: #b45309; }
-
     .domisili-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
     .domisili-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: #e2e8f0; margin: 8px 0; }
     .domisili-seg-tetap { background: var(--primary); height: 100%; }
     .domisili-seg-kontrak { background: #f59e0b; height: 100%; }
-
-    .pemakaman-box {
-      margin-top: 10px;
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      color: #fff;
-      border-radius: 16px;
-      padding: 15px;
-    }
-    .pemakaman-box .val { font-size: 20px; font-weight: 800; margin: 4px 0; }
-
-    /* Search & Status */
-    .search-input {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-top: 8px;
-    }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chip {
-      font-size: 11px;
-      font-weight: 700;
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      padding: 4px 9px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .result-box {
-      margin-top: 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 12px;
-    }
-    .prog-bar { width: 100%; height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 6px 0; }
-    .prog-fill { height: 100%; background: var(--primary); }
-    .badge-ok { background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
-    .badge-no { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
 
     /* Modal */
     .modal-bg {
@@ -387,7 +660,7 @@
     .modal-box {
       background: #fff;
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       border-radius: 20px;
       padding: 18px;
       max-height: 85vh;
@@ -400,6 +673,30 @@
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       font-size: 13px;
+    }
+    .pass-wrap { position: relative; }
+    .pass-wrap input { padding-right: 42px; }
+    .pass-eye {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-60%);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 15px;
+      padding: 4px;
+    }
+    .login-err {
+      display: none;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
 
     .toast {
@@ -415,6 +712,8 @@
       font-weight: 700;
       display: none;
       z-index: 60;
+      max-width: 92vw;
+      text-align: center;
     }
   </style>
 </head>
@@ -428,7 +727,7 @@
         <span class="badge-live">● Portal Resmi Warga</span>
         <h1 id="hdrRt">RT 04 / RW 04</h1>
         <p id="hdrWilayah">Link. Cikerut, Kelurahan Karang Asem, Kecamatan Cibeber</p>
-        <p style="font-size:11px;opacity:0.8;">Update: <span id="hdrDate">17 Des 2026</span></p>
+        <p style="font-size:11px;opacity:0.8;">Update: <span id="hdrDate">18 Des 2026</span></p>
       </div>
       <button id="btnAuth" class="btn-login" onclick="handleAuthButton()">🔒 Pengurus</button>
     </div>
@@ -439,52 +738,63 @@
     <div class="admin-head">
       <div>
         <span>🛠️ MODE EDIT PENGURUS AKTIF</span>
-        <small id="loggedUserLabel">Login sebagai: admin</small>
+        <small id="loggedUserLabel">Login sebagai: -</small>
       </div>
-      <div style="display:flex;gap:4px;">
+      <div style="display:flex;gap:4px;flex-shrink:0;">
         <button id="btnResetDemo" onclick="resetDemoData()" class="btn-sm" style="background:#334155;color:#fff;border:none;">Reset</button>
         <button onclick="logoutAdmin()" class="btn-sm" style="background:#ef4444;color:#fff;border:none;">Keluar</button>
       </div>
     </div>
 
     <div class="admin-tabs">
-      <button class="admin-tab-btn active" onclick="switchAdminTab('tabInfo', this)">1. Info & Posyandu</button>
-      <button class="admin-tab-btn" onclick="switchAdminTab('tabKas', this)">2. Mutasi Kas</button>
-      <button class="admin-tab-btn" onclick="switchAdminTab('tabIuran', this)">3. Bayar Iuran</button>
-      <button class="admin-tab-btn" onclick="switchAdminTab('tabTambahUnit', this)">4. + Rumah / KK</button>
-      <button class="admin-tab-btn" onclick="switchAdminTab('tabBansos', this)">5. Kelola Bansos</button>
-      <button class="admin-tab-btn" onclick="switchAdminTab('tabPenduduk', this)">6. Penduduk</button>
-      <button id="btnTabUsers" class="admin-tab-btn" onclick="switchAdminTab('tabUsers', this)">7. User Pengurus</button>
-      <button id="btnTabIdentitas" class="admin-tab-btn" onclick="switchAdminTab('tabIdentitas', this)">8. Identitas RT</button>
+      <button class="admin-tab-btn active" data-tab="tabInfo" onclick="switchAdminTab('tabInfo', this)">1. Info &amp; Agenda</button>
+      <button class="admin-tab-btn" data-tab="tabKas" onclick="switchAdminTab('tabKas', this)">2. Mutasi Kas</button>
+      <button class="admin-tab-btn" data-tab="tabIuran" onclick="switchAdminTab('tabIuran', this)">3. Bayar Iuran</button>
+      <button class="admin-tab-btn" data-tab="tabTambahUnit" onclick="switchAdminTab('tabTambahUnit', this)">4. Kelola Rumah/KK</button>
+      <button class="admin-tab-btn" data-tab="tabBansos" onclick="switchAdminTab('tabBansos', this)">5. Kelola Bansos</button>
+      <button class="admin-tab-btn" data-tab="tabPenduduk" onclick="switchAdminTab('tabPenduduk', this)">6. Penduduk</button>
+      <button id="btnTabUsers" class="admin-tab-btn" data-tab="tabUsers" onclick="switchAdminTab('tabUsers', this)">7. User Pengurus</button>
+      <button id="btnTabIdentitas" class="admin-tab-btn" data-tab="tabIdentitas" onclick="switchAdminTab('tabIdentitas', this)">8. Identitas RT</button>
+      <button id="btnTabDataIO" class="admin-tab-btn span-full" data-tab="tabDataIO" onclick="switchAdminTab('tabDataIO', this)">9. Ekspor / Impor Data (Warga, Penduduk &amp; Mutasi)</button>
     </div>
 
-    <!-- Tab 1: Info & Posyandu -->
+    <!-- Tab 1: Info, Posyandu & Kerja Bakti -->
     <div id="tabInfo" class="admin-form show">
+      <span class="admin-sec-label">📢 Info Penting</span>
       <label>Judul Pengumuman Penting</label>
       <input type="text" id="inUrgentTitle" />
       <label>Isi Pengumuman</label>
       <textarea id="inUrgentBody" rows="2"></textarea>
-      <label>Jadwal Posyandu Terdekat (Tanggal & Jam)</label>
-      <input type="text" id="inPosyanduDate" />
-      <label>Lokasi & Catatan Posyandu</label>
-      <input type="text" id="inPosyanduLoc" />
-      <div style="border-top:1px solid #334155;padding-top:10px;margin-top:10px;">
-        <label>Jadwal Kerja Bakti (Tanggal & Jam)</label>
-        <input type="text" id="inKerjaBaktiDate" placeholder="Contoh: Minggu, 27 Des 2026 • 07.00 WIB" />
-        <label>Lokasi & Agenda Kerja Bakti</label>
-        <input type="text" id="inKerjaBaktiLoc" placeholder="Contoh: Titik Kumpul Pos Ronda • Bersihkan saluran air" />
+
+      <div class="admin-sec-divider">
+        <span class="admin-sec-label">🏥 Agenda Posyandu</span>
+        <label>Jadwal Posyandu Terdekat</label>
+        <input type="text" id="inPosyanduDate" />
+        <label>Lokasi &amp; Catatan Posyandu</label>
+        <input type="text" id="inPosyanduLoc" />
       </div>
-      <button class="btn-save" style="margin-top:12px;" onclick="saveInfoPosyandu()">Simpan Perubahan Info, Posyandu &amp; Kerja Bakti</button>
+
+      <div class="admin-sec-divider">
+        <span class="admin-sec-label">🧹 Agenda Kerja Bakti</span>
+        <label>Judul Kerja Bakti</label>
+        <input type="text" id="inKerjaBaktiTitle" />
+        <label>Jadwal Kerja Bakti</label>
+        <input type="text" id="inKerjaBaktiDate" />
+        <label>Lokasi &amp; Catatan Kerja Bakti</label>
+        <input type="text" id="inKerjaBaktiLoc" />
+      </div>
+
+      <button class="btn-save" onclick="saveInfoPosyandu()">Simpan Info, Posyandu &amp; Kerja Bakti</button>
     </div>
 
     <!-- Tab 2: Mutasi 5 Pos Kas -->
     <div id="tabKas" class="admin-form">
       <label>Pilih Pos Keuangan</label>
       <select id="inKasPos">
-        <option value="kebersihan">Kas Kebersihan (25rb/rmh)</option>
-        <option value="keamanan">Kas Keamanan (30rb/rmh)</option>
+        <option value="kebersihan">Kas Kebersihan</option>
+        <option value="keamanan">Kas Keamanan</option>
         <option value="operasional">Kas Operasional RT</option>
-        <option value="aset">Dana Aset Kursi (10rb→200rb)</option>
+        <option value="aset">Dana Aset Kursi</option>
         <option value="pemakaman">Dana Pemakaman (2jt/KK)</option>
       </select>
       <label>Jenis Transaksi</label>
@@ -494,51 +804,113 @@
       </select>
       <label>Nominal (Rp)</label>
       <input type="number" id="inKasNominal" placeholder="Contoh: 250000" />
-      <label>Keterangan & Nomor Nota</label>
-      <input type="text" id="inKasKet" placeholder="Contoh: Iuran kebersihan 10 rumah" />
-      <button class="btn-save" onclick="saveKasMutasi()">Catat Transaksi & Update Saldo</button>
+      <label>Keterangan &amp; Nomor Nota</label>
+      <input type="text" id="inKasKet" placeholder="Contoh: Beli lampu jalan gang B" />
+      <button class="btn-save" onclick="saveKasMutasi()">Catat Transaksi &amp; Update Saldo</button>
+      <button type="button" class="btn-shortcut" onclick="openDataIOTab('ioPaneMutasi')">📤 Ekspor / Impor Riwayat Mutasi Transaksi →</button>
     </div>
 
-    <!-- Tab 3: Input Iuran & Cicilan -->
+    <!-- Tab 3: Bayar Iuran (Input Massal Bulanan + Cicilan Kursi & Duka) -->
     <div id="tabIuran" class="admin-form">
-      <div class="sub-toggle" style="margin-bottom:12px;">
-        <button id="btnSubBayar" class="active" onclick="switchIuranTab('bayar')">💰 Bayar per Rumah</button>
-        <button id="btnSubMassal" onclick="switchIuranTab('massal')">📋 Input Massal (Cepat)</button>
+      <div class="sub-toggle">
+        <button id="btnSubIuranMassal" class="active" onclick="switchSubIuran('formIuranMassal')">✅ Massal Bulanan</button>
+        <button id="btnSubIuranCicil" onclick="switchSubIuran('formIuranCicil')">💰 Kursi &amp; Duka</button>
       </div>
 
-      <div id="formBayarPerRumah">
+      <!-- Sub A: Checklist Massal Bulanan -->
+      <div id="formIuranMassal">
+        <div class="form-row-2">
+          <div>
+            <label>Tahun</label>
+            <select id="bulkYear" onchange="loadBulkDraft()"></select>
+          </div>
+          <div>
+            <label>Bulan Iuran</label>
+            <select id="bulkMonth" onchange="loadBulkDraft()"></select>
+          </div>
+        </div>
+
+        <div class="row-between" style="margin-top:8px;">
+          <small id="bulkSummary" style="font-size:11px;color:#34d399;font-weight:700;">Lunas: 0 • Belum: 0</small>
+          <div style="display:flex;gap:4px;">
+            <button type="button" id="bulkFilterAllBtn" class="btn-preset" style="background:#2563eb;color:#fff;" onclick="setBulkFilter('all')">Semua</button>
+            <button type="button" id="bulkFilterBelumBtn" class="btn-preset" onclick="setBulkFilter('belum')">Belum</button>
+          </div>
+        </div>
+
+        <div class="form-row-2" style="margin-top:6px;">
+          <button type="button" class="btn-preset" onclick="bulkCheckAll(true)">✓ Tandai Semua Lunas</button>
+          <button type="button" class="btn-preset" onclick="bulkCheckAll(false)">✗ Kosongkan Semua</button>
+        </div>
+
+        <div id="bulkList" style="max-height:240px;overflow-y:auto;margin-top:6px;"></div>
+
+        <label class="chk-line">
+          <input type="checkbox" id="bulkSyncKas" checked onchange="updateBulkPreview()" />
+          <span>Otomatis catat selisih ke Kas Kebersihan &amp; Keamanan (1 mutasi rekap). <strong id="bulkSyncPreview" style="color:#fde047;"></strong></span>
+        </label>
+
+        <button class="btn-save" onclick="saveBulkIuran()">Simpan Status Iuran Bulanan</button>
+      </div>
+
+      <!-- Sub B: Cicilan Aset Kursi & Dana Pemakaman -->
+      <div id="formIuranCicil" style="display:none;">
         <label>Pilih Nomor Rumah</label>
         <select id="inWargaRumah" onchange="populateWargaAdmin()"></select>
-        <label>Status Kebersihan &amp; Keamanan Bulan Ini</label>
-        <select id="inWargaRutin">
-          <option value="Lunas">Keduanya Lunas (Kebersihan + Keamanan)</option>
-          <option value="Belum">Belum Lunas</option>
-          <option value="Bebas Iuran">Bebas Iuran / Subsidi RT</option>
-          <option value="Rumah Kosong">Rumah Kosong</option>
-        </select>
-        <label>Tambah Cicilan Dana Aset Kursi Per Rumah (Rp)</label>
-        <input type="number" id="inAddKursi" value="0" placeholder="Misal: 10000" />
-        <label>Pilih KK untuk Setoran Dana Pemakaman</label>
-        <select id="inSelectKK"></select>
-        <label>Tambah Cicilan Dana Pemakaman (Rp)</label>
-        <input type="number" id="inAddPemakaman" value="0" placeholder="Misal: 200000" />
-        <button class="btn-save" onclick="saveWargaIuran()">Simpan Status Pembayaran</button>
-      </div>
 
-      <div id="formBayarMassal" style="display:none;">
-        <p class="sub" style="margin-bottom:8px;">Centang rumah yang sudah bayar iuran bulanan ini, lalu klik Simpan Sekaligus.</p>
-        <div style="max-height:400px;overflow-y:auto;" id="massalList"></div>
-        <button class="btn-save" onclick="saveMassalIuran()" style="margin-top:12px;">Simpan Semua Iuran Bulanan</button>
+        <div class="admin-sec-divider">
+          <span class="admin-sec-label">🪑 Status &amp; Setoran Iuran Kursi</span>
+          <div id="inKursiStatusBox" class="status-info-dark">-</div>
+          <label>Ubah Status Iuran Kursi (Opsional)</label>
+          <select id="inKursiStatusSel">
+            <option value="auto">Otomatis sesuai nominal terkumpul</option>
+            <option value="lunas">Tandai Lunas (Penuhi ke Target)</option>
+            <option value="belum">Reset ke Belum Bayar (Rp 0)</option>
+            <option value="subsidi">Bebas Iuran / Subsidi RT</option>
+          </select>
+          <label>Tambah Setoran Cicilan Kursi (Rp)</label>
+          <input type="number" id="inAddKursi" value="0" min="0" />
+          <div class="preset-row">
+            <button type="button" class="btn-preset" onclick="setPreset('inAddKursi', 10000)">+10rb</button>
+            <button type="button" class="btn-preset" onclick="setPreset('inAddKursi', 20000)">+20rb</button>
+            <button type="button" class="btn-preset" onclick="setPreset('inAddKursi', 50000)">+50rb</button>
+            <button type="button" class="btn-preset" onclick="setPresetSisaKursi()">Lunaskan Sisa</button>
+          </div>
+        </div>
+
+        <div class="admin-sec-divider">
+          <span class="admin-sec-label">🕊️ Setoran Dana Pemakaman (Per KK)</span>
+          <label>Pilih KK</label>
+          <select id="inSelectKK" onchange="renderAdminKKStatus()"></select>
+          <div id="inKKStatusBox" class="status-info-dark">-</div>
+          <label>Tambah Setoran Pemakaman (Rp)</label>
+          <input type="number" id="inAddPemakaman" value="0" min="0" />
+          <div class="preset-row">
+            <button type="button" class="btn-preset" onclick="setPreset('inAddPemakaman', 100000)">+100rb</button>
+            <button type="button" class="btn-preset" onclick="setPreset('inAddPemakaman', 200000)">+200rb</button>
+            <button type="button" class="btn-preset" onclick="setPreset('inAddPemakaman', 500000)">+500rb</button>
+            <button type="button" class="btn-preset" onclick="setPresetSisaKK()">Lunaskan Sisa</button>
+          </div>
+        </div>
+
+        <label class="chk-line">
+          <input type="checkbox" id="cicilSyncKas" checked />
+          <span>Otomatis catat setoran ke saldo &amp; riwayat mutasi kas terkait</span>
+        </label>
+
+        <button class="btn-save" onclick="saveWargaCicilan()">Simpan Setoran Kursi &amp; Pemakaman</button>
       </div>
     </div>
 
-    <!-- Tab 4: Tambah / Hapus Rumah & KK -->
+    <!-- Tab 4: Kelola Rumah & KK (Tambah, Edit, Hapus) -->
     <div id="tabTambahUnit" class="admin-form">
-      <div class="sub-toggle">
-        <button id="btnSubRumah" class="active" onclick="switchSubUnit('formRumahBaru')">+ Rumah Baru</button>
-        <button id="btnSubKK" onclick="switchSubUnit('formKKBaru')">+ KK di Rumah</button>
-        <button id="btnSubHapus" onclick="switchSubUnit('formHapusRumah')">🗑️ Hapus Rumah</button>
+      <div class="sub-toggle cols-3">
+        <button id="btnSubRumah" class="active" onclick="switchSubUnit('formRumahBaru')">+ Rumah</button>
+        <button id="btnSubKK" onclick="switchSubUnit('formKKBaru')">+ KK</button>
+        <button id="btnSubEdit" onclick="switchSubUnit('formEditUnit')">Edit / Hapus</button>
       </div>
+
+      <!-- Sub A: Rumah Baru -->
       <div id="formRumahBaru">
         <label>Nomor Blok / Rumah Baru</label>
         <input type="text" id="newRumahKode" placeholder="Contoh: D-01" />
@@ -546,42 +918,80 @@
         <input type="text" id="newRumahInisial" placeholder="Contoh: Bpk. D.K." />
         <label>Kategori Kepesertaan</label>
         <select id="newRumahKategori">
-          <option value="reguler">Reguler (Target Kursi 200rb &amp; Pemakaman 2jt)</option>
+          <option value="reguler">Reguler (Wajib Bulanan, Kursi &amp; Pemakaman)</option>
           <option value="subsidi">Bebas Iuran / Subsidi RT</option>
           <option value="kosong">Rumah Kosong</option>
         </select>
-        <label>Saldo Awal Aset Kursi (Data Lama, Rp)</label>
-        <input type="number" id="newRumahKursiAwal" value="0" />
-        <label>Saldo Awal Pemakaman KK-1 (Data Lama, Rp)</label>
-        <input type="number" id="newRumahPemakamanAwal" value="0" />
+        <label>Saldo Awal Aset Kursi (Rp)</label>
+        <input type="number" id="newRumahKursiAwal" value="0" min="0" />
+        <label>Saldo Awal Pemakaman KK-1 (Rp)</label>
+        <input type="number" id="newRumahPemakamanAwal" value="0" min="0" />
         <button class="btn-save" onclick="addNewHouse()">Simpan Nomor Rumah Baru</button>
       </div>
+
+      <!-- Sub B: Tambah KK -->
       <div id="formKKBaru" style="display:none;">
-        <label>Pilih Nomor Rumah yang Sudah Terdaftar</label>
+        <label>Pilih Nomor Rumah</label>
         <select id="existRumahSelect"></select>
         <label>Inisial / Nama Kepala Keluarga Baru</label>
         <input type="text" id="newKKNama" placeholder="Contoh: Bpk. F.A. (Keluarga Anak)" />
-        <label>Saldo Awal Dana Pemakaman (Rp, isi 0 jika mulai baru)</label>
-        <input type="number" id="newKKAwal" value="0" />
+        <label>Saldo Awal Dana Pemakaman (Rp)</label>
+        <input type="number" id="newKKAwal" value="0" min="0" />
         <button class="btn-save" onclick="addKKToHouse()">Tambahkan KK ke Rumah Ini</button>
       </div>
-      <div id="formHapusRumah" style="display:none;">
-        <label>Pilih Nomor Rumah yang Ingin Dihapus dari Data Warga</label>
-        <select id="deleteRumahSelect"></select>
-        <p class="sub" style="color:var(--danger);margin-top:6px;">Peringatan: Menghapus nomor rumah akan menghapus seluruh data kepesertaan iuran dan KK pada rumah tersebut dari sistem.</p>
-        <button class="btn-save" style="background:var(--danger);margin-top:8px;" onclick="deleteHouse()">Hapus Rumah Ini</button>
+
+      <!-- Sub C: Edit / Hapus Rumah & KK -->
+      <div id="formEditUnit" style="display:none;">
+        <label>Pilih Rumah yang Ingin Diedit / Dihapus</label>
+        <select id="editRumahSelect" onchange="populateEditUnitForm()"></select>
+
+        <div class="form-row-2">
+          <div>
+            <label>Nomor Rumah</label>
+            <input type="text" id="editRumahKode" />
+          </div>
+          <div>
+            <label>Kategori</label>
+            <select id="editRumahKategori">
+              <option value="reguler">Reguler</option>
+              <option value="subsidi">Bebas Iuran</option>
+              <option value="kosong">Rumah Kosong</option>
+            </select>
+          </div>
+        </div>
+        <label>Nama / Inisial Kepala Rumah</label>
+        <input type="text" id="editRumahInisial" />
+        <div class="form-row-2">
+          <div>
+            <label>Terkumpul Kursi (Rp)</label>
+            <input type="number" id="editRumahKursi" min="0" />
+          </div>
+          <div>
+            <label>Target Kursi (Rp)</label>
+            <input type="number" id="editRumahKursiTarget" min="0" />
+          </div>
+        </div>
+        <button class="btn-save" onclick="saveEditHouse()">Simpan Perubahan Data Rumah</button>
+        <button class="btn-danger-full" onclick="deleteSelectedHouse()">🗑️ Hapus Rumah Ini Beserta Data KK</button>
+
+        <div class="admin-sec-divider">
+          <span class="admin-sec-label">👨‍👩‍👧‍👦 Edit / Hapus KK di Rumah Ini</span>
+          <div id="editKKList"></div>
+        </div>
       </div>
+
+      <button type="button" class="btn-shortcut" onclick="openDataIOTab('ioPaneWarga')">📤 Ekspor / Impor Data Warga &amp; KK →</button>
     </div>
 
     <!-- Tab 5: Kelola Bansos -->
     <div id="tabBansos" class="admin-form">
-      <label>Nama Program & Keterangan Kuota</label>
+      <label>Nama Program &amp; Keterangan Kuota</label>
       <input type="text" id="inBansosProg" />
-      <label>Jadwal & Lokasi Pengambilan</label>
+      <label>Jadwal &amp; Lokasi Pengambilan</label>
       <input type="text" id="inBansosJadwal" />
       <button class="btn-save" onclick="saveBansosInfo()" style="margin-bottom:12px;">Simpan Info Program Bansos</button>
-      <div style="border-top:1px solid #334155;padding-top:10px;">
-        <strong style="font-size:11px;color:#fde047;">+ TAMBAH PENERIMA BANSOS TAHAP INI</strong>
+      <div class="admin-sec-divider">
+        <span class="admin-sec-label">+ Tambah Penerima Bansos Tahap Ini</span>
         <label>Nomor Rumah</label>
         <input type="text" id="newBansosRumah" placeholder="Contoh: B-04" />
         <label>Nama Lengkap sesuai KTP</label>
@@ -590,7 +1000,7 @@
         <input type="text" id="newBansosJenis" value="Bantuan Pangan Beras 30 Kg" />
         <button class="btn-save" onclick="addBansosRecipient()">Tambahkan ke Daftar Penerima</button>
       </div>
-      <div style="border-top:1px solid #334155;padding-top:10px;margin-top:12px;">
+      <div class="admin-sec-divider">
         <strong style="font-size:11px;color:#94a3b8;">DAFTAR PENERIMA (<span id="adminBansosCount">0</span> KPM):</strong>
         <div id="adminBansosList" style="max-height:160px;overflow-y:auto;margin-top:4px;"></div>
       </div>
@@ -599,7 +1009,7 @@
     <!-- Tab 6: Statistik Penduduk -->
     <div id="tabPenduduk" class="admin-form">
       <p style="font-size:10px;color:#94a3b8;margin-bottom:6px;">
-        Dihitung otomatis dari data rumah &amp; KK (ubah di Tab 3 / Tab 4):
+        Dihitung otomatis dari data rumah &amp; KK (ubah di Tab 4):
       </p>
       <div class="auto-summary-box">
         <div><small>Rmh Terisi</small><strong id="autoRumahAktif">0</strong></div>
@@ -634,11 +1044,12 @@
       <label>Jumlah KK Kontrak / Kos</label>
       <input type="number" id="inDemoKontrak" min="0" />
       <button class="btn-save" onclick="savePendudukData()">Simpan Statistik Penduduk</button>
+      <button type="button" class="btn-shortcut" onclick="openDataIOTab('ioPaneWarga')">📤 Ekspor / Impor Statistik Penduduk →</button>
     </div>
 
     <!-- Tab 7: Kelola User Pengurus -->
     <div id="tabUsers" class="admin-form">
-      <strong style="font-size:11px;color:#fde047;">+ TAMBAH USER PENGURUS BARU</strong>
+      <span class="admin-sec-label">+ Tambah User Pengurus Baru</span>
       <label>Nama / Jabatan</label>
       <input type="text" id="newUserNama" placeholder="Contoh: Ibu Siti (Bendahara)" />
       <div class="form-row-2">
@@ -658,52 +1069,150 @@
       </select>
       <button class="btn-save" onclick="addAdminUser()">Tambahkan User Pengurus</button>
 
-      <div style="border-top:1px solid #334155;padding-top:10px;margin-top:12px;">
+      <div class="admin-sec-divider">
         <strong style="font-size:11px;color:#94a3b8;">DAFTAR AKUN PENGURUS (<span id="adminUserCount">0</span>):</strong>
         <div id="adminUsersList" style="max-height:190px;overflow-y:auto;margin-top:4px;"></div>
       </div>
       <p style="font-size:10px;color:#94a3b8;margin-top:8px;">
-        *Catatan: Pada versi GitHub Pages tanpa server, akun baru hanya tersimpan di browser perangkat ini sampai dihubungkan ke Google Sheets / Apps Script.
+        *Catatan: Tanpa server (Google Sheets), akun baru hanya tersimpan di browser perangkat ini.
       </p>
     </div>
 
-    <!-- Tab 8: Edit Identitas RT & Kontak -->
+    <!-- Tab 8: Edit Identitas RT & Nominal Iuran -->
     <div id="tabIdentitas" class="admin-form">
       <label>Nama RT / RW</label>
-      <input type="text" id="inIdRtRw" placeholder="Contoh: RT 04 / RW 04" />
+      <input type="text" id="inIdRtRw" />
       <label>Alamat Lingkungan / Kelurahan / Kecamatan</label>
-      <textarea id="inIdWilayah" rows="2" placeholder="Contoh: Link. Cikerut, Kelurahan Karang Asem, Kecamatan Cibeber"></textarea>
+      <textarea id="inIdWilayah" rows="2"></textarea>
       <label>Nama Posyandu</label>
-      <input type="text" id="inIdPosyandu" placeholder="Contoh: Posyandu Melati (Balita & Lansia)" />
+      <input type="text" id="inIdPosyandu" />
+      <div class="form-row-2">
+        <div>
+          <label>Iuran Kebersihan/bln (Rp)</label>
+          <input type="number" id="inIdIuranBersih" min="0" />
+        </div>
+        <div>
+          <label>Iuran Keamanan/bln (Rp)</label>
+          <input type="number" id="inIdIuranAman" min="0" />
+        </div>
+      </div>
       <div class="form-row-2">
         <div>
           <label>No. WA Ketua RT</label>
-          <input type="text" id="inIdWaKetua" placeholder="0812xxxxxxxx" />
+          <input type="text" id="inIdWaKetua" />
         </div>
         <div>
           <label>No. WA Bendahara</label>
-          <input type="text" id="inIdWaBendahara" placeholder="0812xxxxxxxx" />
+          <input type="text" id="inIdWaBendahara" />
         </div>
       </div>
       <button class="btn-save" onclick="saveIdentitasRT()">Simpan Identitas RT &amp; Kontak</button>
+    </div>
 
-      <div style="border-top:1px solid #334155;padding-top:12px;margin-top:14px;">
-        <strong style="font-size:11px;color:#fde047;">+ TAMBAH / KELOLA KONTAK DARURAT</strong>
-        <div class="form-row-2" style="margin-top:6px;">
-          <div>
-            <label>Nama Kontak</label>
-            <input type="text" id="newKontakNama" placeholder="Contoh: Pemadam / Pos Ronda" />
+    <!-- Tab 9: Ekspor & Impor Data -->
+    <div id="tabDataIO" class="admin-form">
+      <div class="sub-toggle cols-3">
+        <button id="btnSubIOWarga" class="active" onclick="switchSubIO('ioPaneWarga')">Warga &amp; Penduduk</button>
+        <button id="btnSubIOMutasi" onclick="switchSubIO('ioPaneMutasi')">Mutasi Kas</button>
+        <button id="btnSubIOBackup" onclick="switchSubIO('ioPaneBackup')">Backup Penuh</button>
+      </div>
+
+      <label style="margin-top:0;">Pemisah Kolom CSV Saat Ekspor / Template</label>
+      <select id="csvDelimSel">
+        <option value=",">Koma (,) — Google Sheets / WPS / Umum</option>
+        <option value=";">Titik Koma (;) — Excel Indonesia</option>
+      </select>
+
+      <!-- Sub A: Data Warga & Statistik Penduduk -->
+      <div id="ioPaneWarga">
+        <div class="io-card">
+          <div class="io-card-title">🏠 Data Warga (Rumah, KK &amp; Riwayat Iuran)</div>
+          <div class="io-card-desc">
+            1 baris per KK. Kolom <code>bulan_lunas</code> berisi bulan lunas dipisah <code>|</code> (contoh: <code>2026-01|2026-02</code>) agar matriks 12 bulan ikut terbawa utuh.
           </div>
-          <div>
-            <label>Nomor / Telp / WA</label>
-            <input type="text" id="newKontakNomor" placeholder="Contoh: 113 atau 0812..." />
+          <div class="io-btn-row">
+            <button type="button" class="btn-io-exp" onclick="exportWargaCSV()">⬇️ Ekspor CSV</button>
+            <button type="button" class="btn-io-exp" style="background:#0f766e;" onclick="exportWargaJSON()">⬇️ Ekspor JSON</button>
           </div>
+          <button type="button" class="btn-io-tpl" onclick="downloadTemplateWargaCSV()">📄 Unduh Template CSV Data Warga</button>
+
+          <label>Mode Impor Data Warga</label>
+          <select id="wargaImportMode">
+            <option value="merge">Gabung / Perbarui (nomor rumah sama diperbarui)</option>
+            <option value="replace">Ganti Semua (hapus daftar rumah lama)</option>
+          </select>
+          <label>Pilih File Impor (.csv atau .json)</label>
+          <input type="file" id="wargaFileInput" accept=".csv,.json,text/csv,application/json" />
+          <button type="button" class="btn-io-imp" onclick="importWargaFile()">⬆️ Impor Data Warga</button>
+          <div id="ioWargaStatus" class="io-status"></div>
         </div>
-        <button class="btn-save" style="background:var(--accent);margin-top:8px;" onclick="addKontakDarurat()">Tambah Kontak Darurat</button>
-        
-        <div style="margin-top:10px;">
-          <strong style="font-size:11px;color:#94a3b8;">DAFTAR KONTAK DARURAT AKTIF:</strong>
-          <div id="adminKontakList" style="max-height:160px;overflow-y:auto;margin-top:4px;"></div>
+
+        <div class="io-card">
+          <div class="io-card-title">👥 Statistik Penduduk (Demografi)</div>
+          <div class="io-card-desc">
+            Periode sensus, Total Jiwa, L/P, Balita, Lansia &amp; KK Kontrak. Jumlah Rumah Terisi/Kosong &amp; Total KK otomatis dihitung dari Data Warga.
+          </div>
+          <div class="io-btn-row">
+            <button type="button" class="btn-io-exp" onclick="exportPendudukCSV()">⬇️ Ekspor CSV</button>
+            <button type="button" class="btn-io-exp" style="background:#0f766e;" onclick="exportPendudukJSON()">⬇️ Ekspor JSON</button>
+          </div>
+          <button type="button" class="btn-io-tpl" onclick="downloadTemplatePendudukCSV()">📄 Unduh Template CSV Penduduk</button>
+
+          <label>Pilih File Impor (.csv atau .json)</label>
+          <input type="file" id="pendudukFileInput" accept=".csv,.json,text/csv,application/json" />
+          <button type="button" class="btn-io-imp" onclick="importPendudukFile()">⬆️ Impor Statistik Penduduk</button>
+          <div id="ioPendudukStatus" class="io-status"></div>
+        </div>
+      </div>
+
+      <!-- Sub B: Mutasi Transaksi Kas -->
+      <div id="ioPaneMutasi" style="display:none;">
+        <div class="io-card">
+          <div class="io-card-title">💸 Riwayat Mutasi Transaksi Kas (5 Pos)</div>
+          <div class="io-card-desc">
+            Mencakup pos <code>kebersihan</code>, <code>keamanan</code>, <code>operasional</code>, <code>aset</code>, dan <code>pemakaman</code>. Pemisah CSV (<code>,</code> atau <code>;</code>) terdeteksi otomatis saat impor.
+          </div>
+          <div class="io-btn-row">
+            <button type="button" class="btn-io-exp" onclick="exportMutasiCSV('all')">⬇️ Ekspor CSV</button>
+            <button type="button" class="btn-io-exp" style="background:#0f766e;" onclick="exportMutasiJSON()">⬇️ Ekspor JSON</button>
+          </div>
+          <button type="button" class="btn-io-tpl" onclick="downloadTemplateMutasiCSV()">📄 Unduh Template CSV Mutasi</button>
+
+          <label>Mode Impor Mutasi</label>
+          <select id="mutasiImportMode">
+            <option value="merge">Gabung / Tambah (lewati duplikat ID / baris identik)</option>
+            <option value="replace">Ganti Semua Riwayat Mutasi</option>
+          </select>
+          <label class="chk-line">
+            <input type="checkbox" id="mutasiSyncSaldo" />
+            <span>Sesuaikan saldo kas otomatis dari mutasi yang diimpor. (Biarkan <strong>kosong</strong> jika hanya memulihkan riwayat agar saldo tidak dobel.)</span>
+          </label>
+          <label>Pilih File Impor (.csv atau .json)</label>
+          <input type="file" id="mutasiFileInput" accept=".csv,.json,text/csv,application/json" />
+          <button type="button" class="btn-io-imp" onclick="importMutasiFile()">⬆️ Impor Mutasi Transaksi</button>
+          <div id="ioMutasiStatus" class="io-status"></div>
+        </div>
+      </div>
+
+      <!-- Sub C: Backup / Restore Penuh (JSON) -->
+      <div id="ioPaneBackup" style="display:none;">
+        <div class="io-card">
+          <div class="io-card-title">💾 Cadangan Penuh Seluruh Portal (JSON)</div>
+          <div class="io-card-desc">
+            Menyimpan seluruh data (Info, 5 Saldo Kas, Mutasi, Data Warga/KK/Iuran, Bansos, Penduduk, Identitas RT &amp; Akun Pengurus) untuk dipindahkan ke perangkat lain atau dibackup rutin. Simpan file ini secara pribadi.
+          </div>
+          <button type="button" class="btn-io-exp" style="width:100%;margin-top:8px;" onclick="exportFullBackupJSON()">⬇️ Unduh Backup Lengkap (.json)</button>
+
+          <div class="admin-sec-divider">
+            <label class="chk-line" style="margin-top:0 !important;">
+              <input type="checkbox" id="backupIncludeUsers" checked />
+              <span>Ikut pulihkan daftar akun pengurus dari file backup</span>
+            </label>
+            <label>Pilih File Backup Lengkap (.json)</label>
+            <input type="file" id="backupFileInput" accept=".json,application/json" />
+            <button type="button" class="btn-io-imp" onclick="importFullBackupFile()">⬆️ Pulihkan Backup Lengkap</button>
+            <div id="ioBackupStatus" class="io-status"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -711,21 +1220,21 @@
 
   <!-- STICKY NAV -->
   <nav>
-    <a href="#sec-info">Info &amp; Posyandu</a>
+    <a href="#sec-info">Info &amp; Agenda</a>
     <a href="#sec-kas">5 Saldo Kas</a>
-    <a href="#sec-iuran">Cek Iuran &amp; KK</a>
+    <a href="#sec-iuran">Cek Iuran</a>
     <a href="#sec-bansos">Info Bansos</a>
     <a href="#sec-penduduk">Penduduk</a>
     <a href="#sec-kontak">Kontak</a>
   </nav>
 
   <main>
-    <!-- 1. PENGUMUMAN & POSYANDU -->
+    <!-- 1. INFO PENTING, POSYANDU & KERJA BAKTI -->
     <section id="sec-info" style="display:flex;flex-direction:column;gap:12px;">
       <div class="alert-card">
         <div class="row-between">
           <span class="tag tag-warn">Info Penting</span>
-          <button id="btnShareUrgent" class="btn-sm" onclick="copyText('urgent')">Bagikan Pengingat WA</button>
+          <button class="btn-sm wa-admin-only" onclick="copyText('urgent')">Bagikan Pengingat WA</button>
         </div>
         <h3 id="viewUrgentTitle" style="font-size:14px;font-weight:800;margin-top:8px;"></h3>
         <p id="viewUrgentBody" style="font-size:12px;margin-top:4px;"></p>
@@ -733,26 +1242,27 @@
 
       <div class="card">
         <div class="row-between">
-          <span class="tag tag-teal">🏥 Agenda Posyandu Terdekat</span>
+          <span class="tag tag-teal">🏥 Agenda Posyandu</span>
           <span class="tag tag-rose">Terjadwal</span>
         </div>
         <h3 id="viewPosyanduNama" style="font-size:15px;font-weight:800;margin-top:8px;"></h3>
         <p id="viewPosyanduDate" style="font-size:12px;font-weight:700;color:var(--primary);margin-top:4px;"></p>
         <p id="viewPosyanduLoc" class="sub" style="margin-top:2px;"></p>
-        <div style="margin-top:10px;display:flex;gap:8px;">
-          <button id="btnSharePosyandu" class="btn-primary" style="flex:1;" onclick="copyText('posyandu')">Bagikan Pengingat WA</button>
+        <div style="margin-top:10px;">
+          <button class="btn-primary wa-admin-only wa-full" onclick="copyText('posyandu')">Bagikan Pengingat WA</button>
         </div>
       </div>
 
-      <div class="card" style="border-left:4px solid var(--accent);">
+      <div class="card">
         <div class="row-between">
-          <span class="tag" style="background:rgba(245,158,11,0.2);color:#b45309;">🧹 Jadwal Kerja Bakti</span>
-          <span class="tag tag-sky">Terjadwal</span>
+          <span class="tag tag-green">🧹 Agenda Kerja Bakti</span>
+          <span class="tag tag-warn">Terjadwal</span>
         </div>
-        <h3 id="viewKerjaBaktiDate" style="font-size:15px;font-weight:800;margin-top:8px;"></h3>
+        <h3 id="viewKerjaBaktiTitle" style="font-size:15px;font-weight:800;margin-top:8px;"></h3>
+        <p id="viewKerjaBaktiDate" style="font-size:12px;font-weight:700;color:var(--primary);margin-top:4px;"></p>
         <p id="viewKerjaBaktiLoc" class="sub" style="margin-top:2px;"></p>
-        <div style="margin-top:10px;display:flex;gap:8px;">
-          <button id="btnShareKerjaBakti" class="btn-primary" style="flex:1;" onclick="copyText('kerjabakti')">Bagikan Pengingat WA</button>
+        <div style="margin-top:10px;">
+          <button class="btn-primary wa-admin-only wa-full" onclick="copyText('kerjabakti')">Bagikan Pengingat WA</button>
         </div>
       </div>
     </section>
@@ -764,45 +1274,77 @@
           <h2>Transparansi 5 Pos Kas RT</h2>
           <p class="sub">Pemisahan dana rutin, aset &amp; dana duka</p>
         </div>
-        <button class="btn-sm" onclick="openModal('modalMutasi')">Lihat Mutasi</button>
+        <button class="btn-sm" onclick="openMutasiModal('all')">Lihat Mutasi</button>
       </div>
 
       <div class="kas-grid" id="viewKasGrid"></div>
 
       <div class="pemakaman-box">
-        <div class="row-between">
+        <div class="row-between" style="flex-wrap:wrap;">
           <span class="tag" style="background:rgba(16,185,129,0.25);color:#6ee7b7;">Pos Khusus • Per KK</span>
-          <button class="btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border:none;" onclick="openModal('modalAturan')">Aturan Dana Duka</button>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border:none;" onclick="openMutasiModal('pemakaman')">Lihat Mutasi</button>
+            <button class="btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border:none;" onclick="openModal('modalAturan')">Aturan</button>
+          </div>
         </div>
-        <p style="font-size:12px;margin-top:8px;opacity:0.85;">Saldo Dana Pemakaman</p>
+        <div class="row-between" style="margin-top:8px;">
+          <p style="font-size:12px;opacity:0.85;">Saldo Dana Pemakaman</p>
+          <span id="viewPemakamanPctBadge" class="tag" style="background:rgba(52,211,153,0.22);color:#6ee7b7;">0%</span>
+        </div>
         <div id="viewSaldoPemakaman" class="val"></div>
-        <p style="font-size:11px;opacity:0.8;">Target Rp 2.000.000 / KK (dapat dicicil). Tersimpan terpisah untuk santunan &amp; pemulasaraan.</p>
+        <div class="prog-bar dark"><div id="viewPemakamanBar" class="prog-fill bright" style="width:0%;"></div></div>
+        <p id="viewPemakamanProgText" style="font-size:11px;opacity:0.85;"></p>
       </div>
     </section>
 
-    <!-- 3. CEK STATUS IURAN RUMAH & KK -->
+    <!-- 3. CEK IURAN, DAFTAR BELUM LUNAS & MATRIKS JAN-DES -->
     <section id="sec-iuran" class="card">
-      <div class="row-between">
-        <h2>Cek Data Warga &amp; Status Iuran</h2>
-        <span class="tag tag-teal">Database RT</span>
-      </div>
-      <p class="sub">Ketik nomor rumah atau nama warga/KK untuk mencari rincian data penghuni dan iuran.</p>
+      <h2>Cek Iuran, Belum Lunas &amp; KK</h2>
+      <p class="sub">Pilih periode bulan untuk melihat status iuran kebersihan &amp; keamanan.</p>
 
-      <div class="sub-toggle" style="margin-bottom:12px;">
-        <button id="btnSubCekData" class="active" onclick="switchCekTab('cekData')">🔍 Cari Data Warga</button>
-        <button id="btnSubCekBelum" onclick="switchCekTab('cekBelumLunas')">⚠️ Belum Lunas (<span id="countBelumTab">0</span>)</button>
+      <div class="period-bar">
+        <select id="cekMonthSel" onchange="onCekPeriodChange()"></select>
+        <select id="cekYearSel" onchange="onCekPeriodChange()"></select>
       </div>
 
-      <div id="viewCekDataContainer">
-        <input type="text" id="searchHouseInput" class="search-input" placeholder="Cari No. Rumah atau Nama Warga (contoh: A-01, Rohmah)..." oninput="renderHouseSearch(this.value)" />
+      <div id="unpaidAlertBar" class="unpaid-strip warn" onclick="switchCekTab('cekPaneUnpaid', document.getElementById('btnCekTabUnpaid'))">
+        <span>Memuat status...</span>
+        <span>Lihat →</span>
+      </div>
+
+      <div class="cek-tabs">
+        <button id="btnCekTabSearch" class="cek-tab-btn active" onclick="switchCekTab('cekPaneSearch', this)">Cek Rumah</button>
+        <button id="btnCekTabUnpaid" class="cek-tab-btn" onclick="switchCekTab('cekPaneUnpaid', this)">Belum Lunas (<span id="badgeUnpaidCount">0</span>)</button>
+        <button id="btnCekTabMatrix" class="cek-tab-btn" onclick="switchCekTab('cekPaneMatrix', this)">Matriks Jan–Des</button>
+      </div>
+
+      <!-- Pane 1: Cek Per Rumah -->
+      <div id="cekPaneSearch" class="cek-pane show">
+        <input type="text" id="searchHouseInput" class="search-input" placeholder="Ketik No. Rumah (contoh: A-01, B-04, C-02)..." oninput="renderHouseSearch(this.value)" />
         <div class="chips" id="houseQuickChips"></div>
         <div id="houseResult" class="result-box">
-          <span class="sub">Masukkan nomor rumah atau nama warga di atas untuk melihat rincian lengkap.</span>
+          <span class="sub">Masukkan nomor blok/rumah di atas untuk melihat rincian iuran bulanan, kursi &amp; pemakaman.</span>
         </div>
       </div>
 
-      <div id="viewCekBelumContainer" style="display:none;">
-        <div id="listBelumLunas" class="result-box" style="max-height:350px;overflow-y:auto;"></div>
+      <!-- Pane 2: Daftar Warga Belum Lunas -->
+      <div id="cekPaneUnpaid" class="cek-pane">
+        <div id="unpaidListBox"></div>
+      </div>
+
+      <!-- Pane 3: Matriks 12 Bulan (Jan-Des) -->
+      <div id="cekPaneMatrix" class="cek-pane">
+        <div class="row-between">
+          <span class="sub" style="font-weight:700;">Rekap Iuran Rutin Tahun:</span>
+          <select id="matrixYearSel" onchange="syncMatrixYear()" style="padding:5px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;font-weight:700;"></select>
+        </div>
+        <div id="matrixWrap" class="matrix-wrap"></div>
+        <p class="sub" style="font-size:10px;margin-top:6px;">
+          Keterangan: <strong style="color:#166534;">✓ Lunas</strong> • <strong style="color:#b91c1c;">✗ Belum Lunas</strong> • <strong style="color:#94a3b8;">– Subsidi/Kosong</strong>. Geser tabel ke samping untuk melihat semua bulan.
+        </p>
+        <p id="matrixLegendHint" class="sub" style="font-size:10px;color:var(--primary);font-weight:700;display:none;margin-top:2px;">
+          🛠️ Mode Pengurus aktif: ketuk langsung sel ✓/✗ untuk mengubah status Lunas/Belum!
+        </p>
       </div>
     </section>
 
@@ -810,13 +1352,13 @@
     <section id="sec-bansos" class="card">
       <div class="row-between">
         <span class="tag tag-indigo">Program Pemerintah</span>
-        <span id="viewBansosKuota" class="tag tag-indigo">Terdata: 2 KPM</span>
+        <span id="viewBansosKuota" class="tag tag-indigo">Terdata: 0 KPM</span>
       </div>
       <h2 style="margin-top:6px;">Info Bantuan Sosial &amp; Kuota RT</h2>
       <p id="viewBansosProg" style="font-size:12px;font-weight:700;margin-top:4px;"></p>
       <p id="viewBansosJadwal" class="sub" style="margin-top:2px;"></p>
 
-      <input type="text" id="searchBansosInput" class="search-input" placeholder="Cek status penerima (No. Rumah atau Nama KTP)..." oninput="renderBansosSearch(this.value)" />
+      <input type="text" id="searchBansosInput" class="search-input" style="margin-top:8px;" placeholder="Cek status penerima (No. Rumah atau Nama KTP)..." oninput="renderBansosSearch(this.value)" />
       <div class="chips">
         <button class="chip" onclick="quickBansos('C-02')">Uji: C-02</button>
         <button class="chip" onclick="quickBansos('Mariah')">Uji: Mariah</button>
@@ -888,48 +1430,68 @@
     <!-- 6. KONTAK DARURAT -->
     <section id="sec-kontak" class="card">
       <h2>Kontak Pengurus &amp; Darurat</h2>
-      <div id="viewKontakGrid" class="kas-grid"></div>
+      <div class="kas-grid">
+        <a id="linkWaKetua" href="https://wa.me/6281200000001" target="_blank" class="kas-item" style="text-decoration:none;color:inherit;">
+          <div class="lbl" id="lblKontakRt">Ketua RT 04</div>
+          <div class="val" style="font-size:13px;color:var(--primary);">Chat WhatsApp →</div>
+        </a>
+        <a id="linkWaBendahara" href="https://wa.me/6281200000002" target="_blank" class="kas-item" style="text-decoration:none;color:inherit;">
+          <div class="lbl">Bendahara RT</div>
+          <div class="val" style="font-size:13px;color:var(--primary);">Konfirmasi Iuran →</div>
+        </a>
+        <a href="tel:119" class="kas-item" style="text-decoration:none;color:inherit;">
+          <div class="lbl">Ambulans / PSC</div>
+          <div class="val" style="font-size:13px;color:var(--danger);">Panggil 119 →</div>
+        </a>
+        <a href="tel:110" class="kas-item" style="text-decoration:none;color:inherit;">
+          <div class="lbl">Polsek / Keamanan</div>
+          <div class="val" style="font-size:13px;color:var(--accent);">Panggil 110 →</div>
+        </a>
+      </div>
     </section>
   </main>
 </div>
 
 <!-- MODAL LOGIN PENGURUS -->
-<div id="modalLogin" class="modal-bg">
+<div id="modalLogin" class="modal-bg" onclick="if(event.target===this) closeModal('modalLogin')">
   <div class="modal-box">
     <div class="row-between" style="margin-bottom:10px;">
       <h3>🔒 Login Pengurus RT</h3>
       <button class="btn-sm" onclick="closeModal('modalLogin')">✕</button>
     </div>
-    <p class="sub" style="margin-bottom:10px;">Warga tidak perlu login. Fitur ini khusus pengurus untuk memperbarui data portal.</p>
-    <label style="font-size:12px;font-weight:700;">Username</label>
-    <input type="text" id="loginUser" placeholder="Masukkan username" autocomplete="username" />
-    <label style="font-size:12px;font-weight:700;">Password</label>
-    <input type="password" id="loginPass" placeholder="Masukkan password" autocomplete="current-password" />
-       <button class="btn-primary" style="width:100%;" onclick="submitLogin()">Masuk ke Mode Edit</button>
+    <p class="sub" style="margin-bottom:10px;">Warga tidak perlu login. Sesi login akan tetap aktif saat halaman di-refresh hingga Anda menekan tombol Keluar.</p>
+    <div id="loginError" class="login-err"></div>
+    <form onsubmit="event.preventDefault(); submitLogin();">
+      <label style="font-size:12px;font-weight:700;">Username</label>
+      <input type="text" id="loginUser" placeholder="Masukkan username" autocomplete="username" />
+      <label style="font-size:12px;font-weight:700;">Password</label>
+      <div class="pass-wrap">
+        <input type="password" id="loginPass" placeholder="Masukkan password" autocomplete="current-password" />
+        <button type="button" id="btnTogglePass" class="pass-eye" onclick="toggleLoginPass()" title="Lihat/sembunyikan password">👁️</button>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;">Masuk ke Mode Edit</button>
+    </form>
   </div>
 </div>
 
 <!-- MODAL MUTASI KAS -->
-<div id="modalMutasi" class="modal-bg">
+<div id="modalMutasi" class="modal-bg" onclick="if(event.target===this) closeModal('modalMutasi')">
   <div class="modal-box">
-    <div class="row-between" style="margin-bottom:10px;">
-      <h3>Riwayat Mutasi Kas RT</h3>
-      <button class="btn-sm" onclick="closeModal('modalMutasi')">✕</button>
+    <div class="row-between" style="margin-bottom:8px;">
+      <h3 id="mutasiTitle">Riwayat Mutasi Kas RT</h3>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-sm admin-only-inline" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;" onclick="exportMutasiCSV(currentMutasiFilter)">⬇️ CSV</button>
+        <button class="btn-sm" onclick="closeModal('modalMutasi')">✕</button>
+      </div>
     </div>
-    <select id="mutasiFilterPos" onchange="renderMutasi()" style="margin-bottom:10px;padding:8px;border:1px solid var(--border);border-radius:8px;background:#fff;width:100%;font-size:12px;">
-      <option value="">Semua Pos Kas</option>
-      <option value="kebersihan">Kas Kebersihan</option>
-      <option value="keamanan">Kas Keamanan</option>
-      <option value="operasional">Kas Operasional</option>
-      <option value="aset">Dana Aset Kursi</option>
-      <option value="pemakaman">Dana Pemakaman</option>
-    </select>
-    <div id="mutasiList" style="display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto;"></div>
+    <div id="mutasiFilterChips" class="chips" style="margin-top:0;margin-bottom:10px;"></div>
+    <div id="mutasiSummary" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:11px;margin-bottom:10px;"></div>
+    <div id="mutasiList" style="display:flex;flex-direction:column;gap:8px;"></div>
   </div>
 </div>
 
 <!-- MODAL ATURAN PEMAKAMAN -->
-<div id="modalAturan" class="modal-bg">
+<div id="modalAturan" class="modal-bg" onclick="if(event.target===this) closeModal('modalAturan')">
   <div class="modal-box">
     <div class="row-between" style="margin-bottom:10px;">
       <h3>Aturan Dana Pemakaman RT</h3>
@@ -946,46 +1508,77 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  const STORAGE_KEY = "portal_rt04_v14";
-  const SESSION_KEY = "rt04_admin_session";
+  const STORAGE_KEY = "portal_rt04_v16";
+  const LEGACY_KEYS = ["portal_rt04_v15", "portal_rt04_v14", "portal_rt_v13", "portal_rt_v12", "portal_rt_v11"];
+  const SESSION_KEY = "rt04_admin_session_persist";
+  const ADMIN_TAB_KEY = "rt04_admin_last_tab";
+
+  const BULAN_NAMES = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  const BULAN_SHORT = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agt","Sep","Okt","Nov","Des"];
+  const BULAN_1 = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+  const YEARS = [2025, 2026, 2027, 2028];
+  const POS_LABELS = {
+    kebersihan: "Kas Kebersihan",
+    keamanan: "Kas Keamanan",
+    operasional: "Operasional RT",
+    aset: "Dana Aset Kursi",
+    pemakaman: "Pemakaman"
+  };
+
+  const nowDate = new Date();
+  let selectedCekYear = YEARS.includes(nowDate.getFullYear()) ? nowDate.getFullYear() : 2026;
+  let selectedCekMonth = nowDate.getMonth();
+  let currentMutasiFilter = "all";
+  let bulkDraft = {};
+  let bulkFilterMode = "all";
+  let storageAvailable = true;
+
+  function makeBulanan(year, paidThroughMonth) {
+    const obj = {};
+    for (let m = 0; m < 12; m++) {
+      obj[ymKey(year, m)] = m <= paidThroughMonth;
+    }
+    return obj;
+  }
+
+  function ymKey(year, monthIdx) {
+    return `${year}-${String(monthIdx + 1).padStart(2, "0")}`;
+  }
 
   const DEFAULT_DATA = {
-    lastUpdate: "17 Des 2026",
+    lastUpdate: "18 Des 2026",
     identitas: {
       rtRw: "RT 04 / RW 04",
       wilayah: "Link. Cikerut, Kelurahan Karang Asem, Kecamatan Cibeber",
       posyanduNama: "Posyandu Melati (Balita & Lansia)",
+      iuranKebersihan: 25000,
+      iuranKeamanan: 30000,
       waKetua: "6281200000001",
       waBendahara: "6281200000002"
     },
     users: [
-      { id: 1, username: "admin", nama: "Ketua RT / Admin Utama", role: "admin", pass: "rt04oke" },
-      { id: 2, username: "Alan", nama: "Bos Alan", role: "admin", pass: "koplax05" }
-    ],
-    kontakDarurat: [
-      { id: 1, nama: "Ambulans / PSC", nomor: "119", tipe: "telepon", warna: "danger" },
-      { id: 2, nama: "Polsek / Keamanan", nomor: "110", tipe: "telepon", warna: "accent" },
-      { id: 3, nama: "Pemadam Kebakaran", nomor: "113", tipe: "telepon", warna: "warn" },
-      { id: 4, nama: "PLN Darurat", nomor: "123", tipe: "telepon", warna: "primary" },
-      { id: 5, nama: "PAM / PDAM", nomor: "021-xxx", tipe: "telepon", warna: "sky" }
+      { id: 1, username: "admin", nama: "Ketua RT / Admin Utama", role: "admin", pass: "rt04oke" }
     ],
     urgentTitle: "Pemadaman Listrik Bergilir PLN Area Lingkungan",
     urgentBody: "Sabtu, 19 Des 2026 pukul 09.00 – 14.00 WIB sehubungan pemeliharaan gardu. Mohon warga menampung air sebelum pukul 08.30 WIB.",
     posyanduDate: "Rabu, 23 Desember 2026 • 08.00 – 11.00 WIB",
     posyanduLoc: "Balai Warga RT 04 Link. Cikerut • Penimbangan balita, Vitamin A & cek tensi lansia (Bawa Buku KIA).",
-    kerjaBaktiDate: "Minggu, 27 Desember 2026 • 07.00 – 10.00 WIB",
-    kerjaBaktiLoc: "Titik Kumpul: Pos Ronda Utama • Agenda: Pembersihan saluran air & pemotongan rumput liar.",
+    kerjaBaktiTitle: "Kerja Bakti Bersih Saluran & Lingkungan",
+    kerjaBaktiDate: "Minggu, 20 Desember 2026 • 07.00 – 10.00 WIB",
+    kerjaBaktiLoc: "Jalan utama & selokan Link. Cikerut • Mohon membawa sapu lidi, pengki, atau cangkul.",
     kas: {
       kebersihan: { nama: "Kas Kebersihan", saldo: 1450000, ket: "Iuran Rp 25rb/rmh" },
       keamanan: { nama: "Kas Keamanan", saldo: 2180000, ket: "Iuran Rp 30rb/rmh" },
       operasional: { nama: "Operasional RT", saldo: 925000, ket: "ATK, lampu & umum" },
-      aset: { nama: "Dana Aset Kursi", saldo: 1150000, ket: "Cicilan 10rb→200rb" }
+      aset: { nama: "Dana Aset Kursi", saldo: 460000, ket: "Target Rp 200rb/rmh" }
     },
-    saldoPemakaman: 38400000,
+    saldoPemakaman: 5800000,
     mutasi: [
-      { tgl: "15 Des 2026", pos: "Kebersihan", jenis: "keluar", nominal: 1100000, ket: "Upah petugas sampah Des 2026" },
-      { tgl: "14 Des 2026", pos: "Keamanan", jenis: "keluar", nominal: 2400000, ket: "Gaji 2 satpam lingkungan" },
-      { tgl: "10 Des 2026", pos: "Dana Aset", jenis: "masuk", nominal: 350000, ket: "Cicilan kursi 35 rumah" }
+      { id: 1, tgl: "15 Des 2026", posKey: "kebersihan", pos: "Kas Kebersihan", jenis: "keluar", nominal: 1100000, ket: "Upah petugas sampah Des 2026" },
+      { id: 2, tgl: "14 Des 2026", posKey: "keamanan", pos: "Kas Keamanan", jenis: "keluar", nominal: 2400000, ket: "Gaji 2 satpam lingkungan" },
+      { id: 3, tgl: "12 Des 2026", posKey: "pemakaman", pos: "Pemakaman", jenis: "masuk", nominal: 400000, ket: "Cicilan dana pemakaman B-04 (KK-2)" },
+      { id: 4, tgl: "10 Des 2026", posKey: "aset", pos: "Dana Aset Kursi", jenis: "masuk", nominal: 50000, ket: "Cicilan kursi B-04 & C-02" },
+      { id: 5, tgl: "05 Des 2026", posKey: "pemakaman", pos: "Pemakaman", jenis: "masuk", nominal: 200000, ket: "Cicilan dana pemakaman C-02 (KK-1)" }
     ],
     bansosProg: "Bantuan Pangan Beras 30 Kg (Alokasi Tahap IV) • Kuota RT: 18 KPM",
     bansosJadwal: "Sabtu, 20 Des 2026 (08.30 – 11.30 WIB) di Aula Kelurahan Karang Asem. Bawa KTP & KK asli.",
@@ -1004,12 +1597,14 @@
     },
     warga: [
       {
-        rumah: "A-01", inisial: "Bpk. A.W.", rutin: "Lunas",
+        rumah: "A-01", inisial: "Bpk. A.W.", kategori: "reguler", rutin: "Lunas",
+        bulanan: makeBulanan(2026, 11),
         kursi: 200000, kursiTarget: 200000,
         kks: [{ kode: "KK-1", nama: "Bpk. A.W.", masuk: 2000000, target: 2000000 }]
       },
       {
-        rumah: "B-04", inisial: "Bpk. H.S. (2 KK)", rutin: "Lunas",
+        rumah: "B-04", inisial: "Bpk. H.S. (2 KK)", kategori: "reguler", rutin: "Lunas",
+        bulanan: makeBulanan(2026, 11),
         kursi: 130000, kursiTarget: 200000,
         kks: [
           { kode: "KK-1", nama: "Bpk. H.S.", masuk: 2000000, target: 2000000 },
@@ -1017,52 +1612,177 @@
         ]
       },
       {
-        rumah: "C-02", inisial: "Ibu S.R.", rutin: "Belum",
+        rumah: "C-02", inisial: "Ibu S.R.", kategori: "reguler", rutin: "Belum",
+        bulanan: makeBulanan(2026, 9),
         kursi: 80000, kursiTarget: 200000,
         kks: [{ kode: "KK-1", nama: "Ibu S.R.", masuk: 600000, target: 2000000 }]
       },
       {
-        rumah: "C-07", inisial: "Ibu N.M.", rutin: "Bebas Iuran",
+        rumah: "C-07", inisial: "Ibu N.M.", kategori: "subsidi", rutin: "Bebas Iuran",
+        bulanan: {},
         kursi: 0, kursiTarget: 0,
         kks: [{ kode: "KK-1", nama: "Ibu N.M.", masuk: 0, target: 0 }]
       },
       {
-        rumah: "D-05", inisial: "Rumah Kosong", rutin: "Rumah Kosong",
+        rumah: "D-05", inisial: "Rumah Kosong", kategori: "kosong", rutin: "Rumah Kosong",
+        bulanan: {},
         kursi: 50000, kursiTarget: 200000,
         kks: []
       }
     ]
   };
 
-  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const rp = (n) => "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
+  const fmtPct = (num, denom) => {
+    if (!denom || denom <= 0) return "0%";
+    const val = Math.round((Number(num) / Number(denom)) * 1000) / 10;
+    return val.toString().replace(".", ",") + "%";
+  };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const todayStamp = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const todayTextID = () => new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+
+  function inferPosKey(m) {
+    if (m.posKey && POS_LABELS[m.posKey]) return m.posKey;
+    const p = String(m.pos || m.pos_kode || m.pos_nama || "").toLowerCase();
+    if (p.includes("bersih") || p.includes("sampah")) return "kebersihan";
+    if (p.includes("aman") || p.includes("satpam") || p.includes("ronda")) return "keamanan";
+    if (p.includes("aset") || p.includes("kursi")) return "aset";
+    if (p.includes("makam") || p.includes("duka")) return "pemakaman";
+    if (p.includes("operasional") || p.includes("umum") || p.includes("rt")) return "operasional";
+    return null;
+  }
+
+  function normalizeKategori(raw) {
+    const s = String(raw || "").trim().toLowerCase();
+    if (s.includes("subsidi") || s.includes("bebas")) return "subsidi";
+    if (s.includes("kosong")) return "kosong";
+    return "reguler";
+  }
+
+  function normalizeHouse(w) {
+    let kat = w.kategori;
+    if (!kat) {
+      if (w.rutin === "Bebas Iuran") kat = "subsidi";
+      else if (w.rutin === "Rumah Kosong") kat = "kosong";
+      else kat = "reguler";
+    } else {
+      kat = normalizeKategori(kat);
+    }
+    const bulanan = (w.bulanan && typeof w.bulanan === "object") ? { ...w.bulanan } : {};
+    if (kat === "reguler" && Object.keys(bulanan).length === 0 && w.rutin === "Lunas") {
+      bulanan[ymKey(selectedCekYear, selectedCekMonth)] = true;
+    }
+    return {
+      rumah: String(w.rumah || "").trim().toUpperCase(),
+      inisial: String(w.inisial || "-"),
+      kategori: kat,
+      rutin: w.rutin || (kat === "subsidi" ? "Bebas Iuran" : kat === "kosong" ? "Rumah Kosong" : (bulanan[ymKey(selectedCekYear, selectedCekMonth)] ? "Lunas" : "Belum")),
+      bulanan,
+      kursi: Math.max(0, Number(w.kursi) || 0),
+      kursiTarget: Math.max(0, Number(w.kursiTarget) ?? (kat === "subsidi" ? 0 : 200000)),
+      kks: Array.isArray(w.kks) ? w.kks.map((kk, i) => ({
+        kode: kk.kode || `KK-${i + 1}`,
+        nama: kk.nama || w.inisial || "-",
+        masuk: Math.max(0, Number(kk.masuk) || 0),
+        target: Math.max(0, Number(kk.target) ?? (kat === "subsidi" ? 0 : 2000000))
+      })) : []
+    };
+  }
 
   function loadAppData() {
+    let saved = null;
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (!saved) return clone(DEFAULT_DATA);
-      return {
-        ...clone(DEFAULT_DATA),
-        ...saved,
-        identitas: { ...DEFAULT_DATA.identitas, ...(saved.identitas || {}) },
-        users: Array.isArray(saved.users) && saved.users.length > 0 ? saved.users : clone(DEFAULT_DATA.users),
-        demografi: { ...DEFAULT_DATA.demografi, ...(saved.demografi || {}) }
-      };
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        saved = JSON.parse(raw);
+      } else {
+        for (const k of LEGACY_KEYS) {
+          const legacyRaw = localStorage.getItem(k);
+          if (legacyRaw) {
+            saved = JSON.parse(legacyRaw);
+            break;
+          }
+        }
+      }
     } catch (e) {
+      storageAvailable = false;
       return clone(DEFAULT_DATA);
     }
+    if (!saved) return clone(DEFAULT_DATA);
+
+    return {
+      ...clone(DEFAULT_DATA),
+      ...saved,
+      identitas: { ...DEFAULT_DATA.identitas, ...(saved.identitas || {}) },
+      demografi: { ...DEFAULT_DATA.demografi, ...(saved.demografi || {}) },
+      kas: {
+        kebersihan: { ...DEFAULT_DATA.kas.kebersihan, ...((saved.kas || {}).kebersihan || {}) },
+        keamanan: { ...DEFAULT_DATA.kas.keamanan, ...((saved.kas || {}).keamanan || {}) },
+        operasional: { ...DEFAULT_DATA.kas.operasional, ...((saved.kas || {}).operasional || {}) },
+        aset: { ...DEFAULT_DATA.kas.aset, ...((saved.kas || {}).aset || {}) }
+      },
+      users: (Array.isArray(saved.users) && saved.users.length > 0) ? saved.users : clone(DEFAULT_DATA.users),
+      mutasi: Array.isArray(saved.mutasi) ? saved.mutasi.map((m, idx) => ({
+        ...m,
+        id: m.id || (Date.now() + idx),
+        posKey: inferPosKey(m) || "operasional"
+      })) : clone(DEFAULT_DATA.mutasi),
+      warga: Array.isArray(saved.warga) ? saved.warga.map(normalizeHouse) : clone(DEFAULT_DATA.warga),
+      bansosRecipients: Array.isArray(saved.bansosRecipients) ? saved.bansosRecipients : clone(DEFAULT_DATA.bansosRecipients)
+    };
   }
 
   let appData = loadAppData();
-  let currentUser = (() => {
-    try {
-      const sess = JSON.parse(sessionStorage.getItem(SESSION_KEY));
-      if (!sess) return null;
-      return appData.users.find(u => u.id === sess.id) || null;
-    } catch (e) { return null; }
-  })();
 
-  const rp = (n) => "Rp " + Number(n).toLocaleString("id-ID");
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function saveSession(user) {
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        id: user.id,
+        username: user.username,
+        role: user.role,
+        savedAt: Date.now()
+      }));
+    } catch (e) {
+      storageAvailable = false;
+    }
+  }
+
+  function clearSession() {
+    try {
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(ADMIN_TAB_KEY);
+    } catch (e) {}
+  }
+
+  function restoreSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const sess = JSON.parse(raw);
+      if (!sess || (sess.id === undefined && !sess.username)) return null;
+      const found = appData.users.find(u =>
+        String(u.id) === String(sess.id) ||
+        (sess.username && u.username.toLowerCase() === String(sess.username).toLowerCase())
+      );
+      if (!found) {
+        clearSession();
+        return null;
+      }
+      return found;
+    } catch (e) {
+      clearSession();
+      return null;
+    }
+  }
+
+  let currentUser = restoreSession();
+
+  // Helpers
   const rtShort = () => (appData.identitas.rtRw.split("/")[0] || appData.identitas.rtRw).trim();
   const normalizeWa = (num) => {
     let clean = String(num || "").replace(/\D/g, "");
@@ -1070,17 +1790,57 @@
     return clean || "6281200000001";
   };
 
+  function getMonthStatus(w, year, monthIdx) {
+    if (w.kategori === "subsidi") return "subsidi";
+    if (w.kategori === "kosong") return "kosong";
+    return w.bulanan && w.bulanan[ymKey(year, monthIdx)] ? "lunas" : "belum";
+  }
+
+  function getKursiStatus(w) {
+    if (w.kategori === "subsidi" || w.kursiTarget === 0) return { label: "Bebas / Subsidi", code: "subsidi", cls: "badge-warn", pct: 100 };
+    const pct = Math.min(100, Math.round((w.kursi / w.kursiTarget) * 100));
+    if (w.kursi >= w.kursiTarget) return { label: "Lunas", code: "lunas", cls: "badge-ok", pct: 100 };
+    if (w.kursi > 0) return { label: "Mencicil", code: "cicil", cls: "badge-warn", pct };
+    return { label: "Belum Bayar", code: "belum", cls: "badge-no", pct: 0 };
+  }
+
+  function getHouseTotals() {
+    let kursiTerkumpul = 0, kursiTarget = 0, kursiLunasCount = 0, kursiWajibCount = 0;
+    let makamTerkumpul = 0, makamTarget = 0, makamLunasCount = 0, makamWajibCount = 0;
+    appData.warga.forEach(w => {
+      if (w.kursiTarget > 0) {
+        kursiWajibCount++;
+        kursiTerkumpul += Math.min(w.kursiTarget, w.kursi);
+        kursiTarget += w.kursiTarget;
+        if (w.kursi >= w.kursiTarget) kursiLunasCount++;
+      }
+      w.kks.forEach(kk => {
+        if (kk.target > 0) {
+          makamWajibCount++;
+          makamTerkumpul += Math.min(kk.target, kk.masuk);
+          makamTarget += kk.target;
+          if (kk.masuk >= kk.target) makamLunasCount++;
+        }
+      });
+    });
+    return { kursiTerkumpul, kursiTarget, kursiLunasCount, kursiWajibCount, makamTerkumpul, makamTarget, makamLunasCount, makamWajibCount };
+  }
+
   function getDemografiAuto() {
-    const rumahAktif = appData.warga.filter(w => w.rutin !== "Rumah Kosong").length;
-    const rumahKosong = appData.warga.filter(w => w.rutin === "Rumah Kosong").length;
+    const rumahAktif = appData.warga.filter(w => w.kategori !== "kosong").length;
+    const rumahKosong = appData.warga.filter(w => w.kategori === "kosong").length;
     const totalKK = appData.warga.reduce((sum, w) => sum + w.kks.length, 0);
     return { rumahAktif, rumahKosong, totalKK };
   }
 
   function saveStorage() {
-    const now = new Date();
-    appData.lastUpdate = now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    appData.lastUpdate = todayTextID();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    } catch (e) {
+      storageAvailable = false;
+      toast("Peringatan: Penyimpanan browser penuh atau diblokir.");
+    }
     renderAll();
     if (currentUser) fillAdminForms();
   }
@@ -1089,65 +1849,68 @@
     const t = document.getElementById("toast");
     t.textContent = msg;
     t.style.display = "block";
-    setTimeout(() => t.style.display = "none", 2600);
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.style.display = "none", 2800);
   }
 
   function openModal(id) { document.getElementById(id).classList.add("show"); }
   function closeModal(id) { document.getElementById(id).classList.remove("show"); }
 
-  function renderMutasi() {
-    const filter = document.getElementById("mutasiFilterPos") ? document.getElementById("mutasiFilterPos").value : "";
-    const filtered = filter ? appData.mutasi.filter(m => {
-      const posLower = m.pos.toLowerCase();
-      if (filter === "kebersihan") return posLower.includes("kebersihan");
-      if (filter === "keamanan") return posLower.includes("keamanan");
-      if (filter === "operasional") return posLower.includes("operasional");
-      if (filter === "aset") return posLower.includes("kursi") || posLower.includes("aset");
-      if (filter === "pemakaman") return posLower.includes("pemakaman");
-      return true;
-    }) : appData.mutasi;
-
-    const el = document.getElementById("mutasiList");
-    if (!el) return;
-
-    if (filtered.length === 0) {
-      el.innerHTML = `<div class="sub" style="text-align:center;padding:12px;">Belum ada riwayat mutasi untuk kategori ini.</div>`;
-      return;
-    }
-
-    el.innerHTML = filtered.map(m => `
-      <div style="padding:10px;border:1px solid var(--border);border-radius:12px;font-size:12px;">
-        <div class="row-between">
-          <strong>${esc(m.pos)}</strong>
-          <span style="font-weight:800;color:${m.jenis === 'masuk' ? '#059669' : '#dc2626'};">
-            ${m.jenis === 'masuk' ? '+' : '-'}${rp(m.nominal)}
-          </span>
-        </div>
-        <div class="sub">${esc(m.tgl)} • ${esc(m.ket)}</div>
-      </div>
-    `).join("");
+  function populatePeriodSelectors() {
+    const monthOpts = BULAN_NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join("");
+    const yearOpts = YEARS.map(y => `<option value="${y}">${y}</option>`).join("");
+    ["cekMonthSel", "bulkMonth"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.innerHTML = monthOpts; el.value = String(selectedCekMonth); }
+    });
+    ["cekYearSel", "matrixYearSel", "bulkYear"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.innerHTML = yearOpts; el.value = String(selectedCekYear); }
+    });
   }
 
-  // AUTH
+  // ===== AUTH =====
   function handleAuthButton() {
     if (currentUser) {
       document.getElementById("adminPanel").scrollIntoView({ behavior: "smooth" });
     } else {
+      document.getElementById("loginError").style.display = "none";
       openModal("modalLogin");
+      setTimeout(() => document.getElementById("loginUser").focus(), 100);
     }
+  }
+
+  function toggleLoginPass() {
+    const inp = document.getElementById("loginPass");
+    const btn = document.getElementById("btnTogglePass");
+    if (inp.type === "password") { inp.type = "text"; btn.textContent = "🙈"; }
+    else { inp.type = "password"; btn.textContent = "👁️"; }
+  }
+
+  function showLoginError(msg) {
+    const el = document.getElementById("loginError");
+    el.textContent = msg;
+    el.style.display = "block";
   }
 
   function submitLogin() {
     const u = document.getElementById("loginUser").value.trim().toLowerCase();
-    const p = document.getElementById("loginPass").value;
-    const found = appData.users.find(x => x.username.toLowerCase() === u && x.pass === p);
+    const p = document.getElementById("loginPass").value.trim();
+    if (!u || !p) {
+      showLoginError("Username dan password wajib diisi.");
+      return;
+    }
+    const found = appData.users.find(x =>
+      x.username.trim().toLowerCase() === u && String(x.pass).trim() === p
+    );
     if (!found) {
-      alert("Username atau Password salah!");
+      showLoginError("Username atau password salah. Pastikan tidak ada salah ketik atau spasi.");
       return;
     }
     currentUser = found;
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: found.id, username: found.username, role: found.role }));
+    saveSession(found);
     document.getElementById("loginPass").value = "";
+    document.getElementById("loginError").style.display = "none";
     closeModal("modalLogin");
     syncAdminState();
     toast(`Selamat datang, ${found.nama}!`);
@@ -1155,7 +1918,7 @@
 
   function logoutAdmin() {
     currentUser = null;
-    sessionStorage.removeItem(SESSION_KEY);
+    clearSession();
     syncAdminState();
     toast("Keluar dari Mode Pengurus.");
   }
@@ -1166,86 +1929,92 @@
     const tabUsersBtn = document.getElementById("btnTabUsers");
     const tabIdBtn = document.getElementById("btnTabIdentitas");
     const btnReset = document.getElementById("btnResetDemo");
+    const hint = document.getElementById("matrixLegendHint");
 
     if (currentUser) {
+      document.body.classList.add("admin-logged");
       panel.classList.add("show");
       btn.textContent = "🛠️ Mode Edit";
       btn.classList.add("active");
       const isMainAdmin = currentUser.role === "admin";
-      document.getElementById("loggedUserLabel").textContent = `Login sebagai: ${currentUser.nama} (${isMainAdmin ? "Admin Utama" : "Pengurus"})`;
+      document.getElementById("loggedUserLabel").textContent = `Login: ${currentUser.nama} (${isMainAdmin ? "Admin Utama" : "Pengurus"})`;
       tabUsersBtn.style.display = isMainAdmin ? "block" : "none";
       tabIdBtn.style.display = isMainAdmin ? "block" : "none";
       btnReset.style.display = isMainAdmin ? "inline-block" : "none";
-      // Show share buttons for admin/pengurus only
-      document.getElementById("btnShareUrgent").style.display = "inline-block";
-      document.getElementById("btnSharePosyandu").style.display = "inline-block";
-      document.getElementById("btnShareKerjaBakti").style.display = "inline-block";
-      if (!isMainAdmin && (document.getElementById("tabUsers").classList.contains("show") || document.getElementById("tabIdentitas").classList.contains("show"))) {
-        switchAdminTab("tabInfo", document.querySelector(".admin-tab-btn"));
-      }
+      if (hint) hint.style.display = "block";
+
+      let savedTab = "tabInfo";
+      try { savedTab = localStorage.getItem(ADMIN_TAB_KEY) || "tabInfo"; } catch (e) {}
+      if (!isMainAdmin && (savedTab === "tabUsers" || savedTab === "tabIdentitas")) savedTab = "tabInfo";
+      if (!document.getElementById(savedTab)) savedTab = "tabInfo";
+      const tabBtn = document.querySelector(`.admin-tab-btn[data-tab="${savedTab}"]`);
+      switchAdminTab(savedTab, tabBtn, true);
+
       fillAdminForms();
     } else {
+      document.body.classList.remove("admin-logged");
       panel.classList.remove("show");
       btn.textContent = "🔒 Pengurus";
       btn.classList.remove("active");
-      // Hide share buttons for public
-      document.getElementById("btnShareUrgent").style.display = "none";
-      document.getElementById("btnSharePosyandu").style.display = "none";
-      document.getElementById("btnShareKerjaBakti").style.display = "none";
+      if (hint) hint.style.display = "none";
     }
+    renderCekSection();
   }
 
-  function switchAdminTab(tabId, btn) {
+  function switchAdminTab(tabId, btn, skipSave) {
     document.querySelectorAll(".admin-form").forEach(f => f.classList.remove("show"));
     document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
-    const targetTab = document.getElementById(tabId);
-    if (targetTab) targetTab.classList.add("show");
-    if (btn) {
-      btn.classList.add("active");
-      btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    const target = document.getElementById(tabId);
+    if (target) target.classList.add("show");
+    if (btn) btn.classList.add("active");
+    if (!skipSave && currentUser) {
+      try { localStorage.setItem(ADMIN_TAB_KEY, tabId); } catch (e) {}
     }
+    if (tabId === "tabIuran") loadBulkDraft();
+    if (tabId === "tabTambahUnit") populateEditUnitForm();
   }
 
-  function switchIuranTab(tab) {
-    document.getElementById("formBayarPerRumah").style.display = tab === "bayar" ? "block" : "none";
-    document.getElementById("formBayarMassal").style.display = tab === "massal" ? "block" : "none";
-    document.getElementById("btnSubBayar").classList.toggle("active", tab === "bayar");
-    document.getElementById("btnSubMassal").classList.toggle("active", tab === "massal");
-    if (tab === "massal") renderMassalList();
+  function switchSubIuran(subId) {
+    document.getElementById("formIuranMassal").style.display = subId === "formIuranMassal" ? "block" : "none";
+    document.getElementById("formIuranCicil").style.display = subId === "formIuranCicil" ? "block" : "none";
+    document.getElementById("btnSubIuranMassal").classList.toggle("active", subId === "formIuranMassal");
+    document.getElementById("btnSubIuranCicil").classList.toggle("active", subId === "formIuranCicil");
+    if (subId === "formIuranMassal") loadBulkDraft();
+    else populateWargaAdmin();
   }
 
-  function renderMassalList() {
-    const el = document.getElementById("massalList");
-    if (!el) return;
-    // Filter rumah yang bukan subsidi/kosong
-    const rumahReguler = appData.warga.filter(w => w.rutin !== "Bebas Iuran" && w.rutin !== "Rumah Kosong");
-    el.innerHTML = rumahReguler.map(w => `
-      <label style="display:flex;align-items:center;gap:8px;padding:8px;background:#fff;border:1px solid var(--border);border-radius:8px;margin-bottom:4px;font-size:12px;">
-        <input type="checkbox" value="${esc(w.rumah)}" data-target="${w.rutin === 'Lunas' ? 'Belum' : 'Lunas'}" ${w.rutin === 'Lunas' ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--primary);">
-        <strong>Blok ${esc(w.rumah)}</strong> — <span style="color:#475569;">${esc(w.inisial)}</span>
-        <span class="badge-${w.rutin === 'Lunas' ? 'yes' : 'no'}" style="margin-left:auto;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:${w.rutin === 'Lunas' ? 'rgba(5,150,105,0.1)' : 'rgba(220,38,38,0.1)'};color:${w.rutin === 'Lunas' ? '#059669' : '#dc2626'};">${w.rutin === 'Lunas' ? 'Lunas' : 'Belum'}</span>
-      </label>
-    `).join("");
+  function switchSubUnit(subId) {
+    document.getElementById("formRumahBaru").style.display = subId === "formRumahBaru" ? "block" : "none";
+    document.getElementById("formKKBaru").style.display = subId === "formKKBaru" ? "block" : "none";
+    document.getElementById("formEditUnit").style.display = subId === "formEditUnit" ? "block" : "none";
+    document.getElementById("btnSubRumah").classList.toggle("active", subId === "formRumahBaru");
+    document.getElementById("btnSubKK").classList.toggle("active", subId === "formKKBaru");
+    document.getElementById("btnSubEdit").classList.toggle("active", subId === "formEditUnit");
+    if (subId === "formEditUnit") populateEditUnitForm();
   }
 
-  function saveMassalIuran() {
-    const checkboxes = document.querySelectorAll("#massalList input[type=checkbox]");
-    let count = 0;
-    checkboxes.forEach(cb => {
-      const rumah = cb.value;
-      const newStatus = cb.checked ? "Lunas" : "Belum";
-      const w = appData.warga.find(x => x.rumah === rumah);
-      if (w && w.rutin !== newStatus) {
-        w.rutin = newStatus;
-        count++;
-        appData.mutasi.unshift({ tgl: appData.lastUpdate, pos: "Kas Kebersihan & Keamanan", jenis: newStatus === "Lunas" ? "masuk" : "keluar", nominal: 0, ket: `Update massal: Rumah ${rumah} → ${newStatus}` });
-      }
-    });
-    saveStorage();
-    fillAdminForms();
-    renderAll();
-    toast(`Status iuran ${count} rumah diperbarui secara massal!`);
-    switchIuranTab('bayar');
+  function switchSubIO(paneId) {
+    document.getElementById("ioPaneWarga").style.display = paneId === "ioPaneWarga" ? "block" : "none";
+    document.getElementById("ioPaneMutasi").style.display = paneId === "ioPaneMutasi" ? "block" : "none";
+    document.getElementById("ioPaneBackup").style.display = paneId === "ioPaneBackup" ? "block" : "none";
+    document.getElementById("btnSubIOWarga").classList.toggle("active", paneId === "ioPaneWarga");
+    document.getElementById("btnSubIOMutasi").classList.toggle("active", paneId === "ioPaneMutasi");
+    document.getElementById("btnSubIOBackup").classList.toggle("active", paneId === "ioPaneBackup");
+  }
+
+  function openDataIOTab(paneId) {
+    switchAdminTab("tabDataIO", document.getElementById("btnTabDataIO"));
+    if (paneId) switchSubIO(paneId);
+    document.getElementById("adminPanel").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function switchCekTab(paneId, btn) {
+    document.querySelectorAll(".cek-pane").forEach(p => p.classList.remove("show"));
+    document.querySelectorAll(".cek-tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(paneId).classList.add("show");
+    if (btn) btn.classList.add("active");
+    if (paneId === "cekPaneMatrix") renderMatrix();
+    if (paneId === "cekPaneUnpaid") renderUnpaidList();
   }
 
   function updateLPHint() {
@@ -1254,141 +2023,86 @@
     const p = Number(document.getElementById("inDemoPerempuan").value) || 0;
     const hint = document.getElementById("inDemoLPHint");
     const sum = l + p;
-    if (sum === total) {
-      hint.style.color = "#34d399";
-      hint.textContent = `✓ Cocok: ${l} L + ${p} P = ${sum} Jiwa`;
-    } else {
-      hint.style.color = "#fbbf24";
-      hint.textContent = `⚠ L + P = ${sum} jiwa (berbeda dari Total Jiwa: ${total})`;
-    }
+    if (sum === total) { hint.style.color = "#34d399"; hint.textContent = `✓ Cocok: ${l} L + ${p} P = ${sum} Jiwa`; }
+    else { hint.style.color = "#fbbf24"; hint.textContent = `⚠ L + P = ${sum} jiwa (berbeda dari Total Jiwa: ${total})`; }
   }
 
   function fillAdminForms() {
-    try {
-      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
-      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    document.getElementById("inUrgentTitle").value = appData.urgentTitle;
+    document.getElementById("inUrgentBody").value = appData.urgentBody;
+    document.getElementById("inPosyanduDate").value = appData.posyanduDate;
+    document.getElementById("inPosyanduLoc").value = appData.posyanduLoc;
+    document.getElementById("inKerjaBaktiTitle").value = appData.kerjaBaktiTitle;
+    document.getElementById("inKerjaBaktiDate").value = appData.kerjaBaktiDate;
+    document.getElementById("inKerjaBaktiLoc").value = appData.kerjaBaktiLoc;
+    document.getElementById("inBansosProg").value = appData.bansosProg;
+    document.getElementById("inBansosJadwal").value = appData.bansosJadwal;
 
-      setVal("inUrgentTitle", appData.urgentTitle);
-      setVal("inUrgentBody", appData.urgentBody);
-      setVal("inPosyanduDate", appData.posyanduDate);
-      setVal("inPosyanduLoc", appData.posyanduLoc);
-      setVal("inKerjaBaktiDate", appData.kerjaBaktiDate || "");
-      setVal("inKerjaBaktiLoc", appData.kerjaBaktiLoc || "");
-      setVal("inBansosProg", appData.bansosProg);
-      setVal("inBansosJadwal", appData.bansosJadwal);
+    const optionsHtml = appData.warga.map(w => `<option value="${esc(w.rumah)}">${esc(w.rumah)} - ${esc(w.inisial)}</option>`).join("");
+    ["inWargaRumah", "existRumahSelect", "editRumahSelect"].forEach(id => {
+      const sel = document.getElementById(id);
+      const prev = sel.value;
+      sel.innerHTML = optionsHtml;
+      if (prev && appData.warga.some(w => w.rumah === prev)) sel.value = prev;
+    });
 
-      const optionsHtml = appData.warga.map(w => `<option value="${esc(w.rumah)}">${esc(w.rumah)} - ${esc(w.inisial)}</option>`).join("");
-      const wRumahEl = document.getElementById("inWargaRumah");
-      const prevWarga = wRumahEl ? wRumahEl.value : "";
-      if (wRumahEl) wRumahEl.innerHTML = optionsHtml;
-      
-      const existSel = document.getElementById("existRumahSelect");
-      if (existSel) existSel.innerHTML = optionsHtml;
+    populateWargaAdmin();
+    populateEditUnitForm();
+    loadBulkDraft();
+    renderAdminBansosList();
 
-      const deleteSel = document.getElementById("deleteRumahSelect");
-      if (deleteSel) deleteSel.innerHTML = optionsHtml;
+    const auto = getDemografiAuto();
+    document.getElementById("autoRumahAktif").textContent = auto.rumahAktif;
+    document.getElementById("autoRumahKosong").textContent = auto.rumahKosong;
+    document.getElementById("autoTotalKK").textContent = auto.totalKK;
 
-      if (wRumahEl && prevWarga && appData.warga.some(w => w.rumah === prevWarga)) {
-        wRumahEl.value = prevWarga;
-      }
-      populateWargaAdmin();
-      renderAdminBansosList();
+    const d = appData.demografi;
+    document.getElementById("inDemoPeriode").value = d.periode;
+    document.getElementById("inDemoJiwa").value = d.totalJiwa;
+    document.getElementById("inDemoLaki").value = d.lakiLaki;
+    document.getElementById("inDemoPerempuan").value = d.perempuan;
+    document.getElementById("inDemoBalita").value = d.balita;
+    document.getElementById("inDemoLansia").value = d.lansia;
+    document.getElementById("inDemoKontrak").value = d.kkKontrak;
+    updateLPHint();
 
-      const auto = getDemografiAuto();
-      setText("autoRumahAktif", auto.rumahAktif);
-      setText("autoRumahKosong", auto.rumahKosong);
-      setText("autoTotalKK", auto.totalKK);
+    const id = appData.identitas;
+    document.getElementById("inIdRtRw").value = id.rtRw;
+    document.getElementById("inIdWilayah").value = id.wilayah;
+    document.getElementById("inIdPosyandu").value = id.posyanduNama;
+    document.getElementById("inIdIuranBersih").value = id.iuranKebersihan;
+    document.getElementById("inIdIuranAman").value = id.iuranKeamanan;
+    document.getElementById("inIdWaKetua").value = id.waKetua;
+    document.getElementById("inIdWaBendahara").value = id.waBendahara;
 
-      const d = appData.demografi;
-      setVal("inDemoPeriode", d.periode);
-      setVal("inDemoJiwa", d.totalJiwa);
-      setVal("inDemoLaki", d.lakiLaki);
-      setVal("inDemoPerempuan", d.perempuan);
-      setVal("inDemoBalita", d.balita);
-      setVal("inDemoLansia", d.lansia);
-      setVal("inDemoKontrak", d.kkKontrak);
-      updateLPHint();
-
-      // Identitas RT
-      const id = appData.identitas;
-      setVal("inIdRtRw", id.rtRw);
-      setVal("inIdWilayah", id.wilayah);
-      setVal("inIdPosyandu", id.posyanduNama);
-      setVal("inIdWaKetua", id.waKetua);
-      setVal("inIdWaBendahara", id.waBendahara);
-
-      renderAdminUsersList();
-      renderAdminKontakList();
-    } catch (err) {
-      console.error("Error in fillAdminForms:", err);
-    }
+    renderAdminUsersList();
   }
 
-  function addKontakDarurat() {
-    if (!currentUser || currentUser.role !== "admin") return alert("Hanya Admin Utama.");
-    const nama = document.getElementById("newKontakNama").value.trim();
-    const nomor = document.getElementById("newKontakNomor").value.trim();
-    if (!nama || !nomor) return alert("Nama dan nomor kontak wajib diisi.");
-    if (!appData.kontakDarurat) appData.kontakDarurat = [];
-    appData.kontakDarurat.push({ id: Date.now(), nama, nomor, tipe: "telepon", warna: "accent" });
-    document.getElementById("newKontakNama").value = "";
-    document.getElementById("newKontakNomor").value = "";
-    saveStorage();
-    renderAdminKontakList();
-    toast("Kontak darurat ditambahkan!");
-  }
-
-  function deleteKontakDarurat(id) {
-    if (!currentUser || currentUser.role !== "admin") return;
-    if (!confirm("Hapus kontak darurat ini?")) return;
-    appData.kontakDarurat = appData.kontakDarurat.filter(k => k.id !== id);
-    saveStorage();
-    renderAdminKontakList();
-    toast("Kontak darurat dihapus.");
-  }
-
-  function renderAdminKontakList() {
-    const el = document.getElementById("adminKontakList");
-    if (!el) return;
-    const kontaks = appData.kontakDarurat || [];
-    if (kontaks.length === 0) {
-      el.innerHTML = `<p style="font-size:11px;color:#94a3b8;">Belum ada kontak darurat.</p>`;
-      return;
-    }
-    el.innerHTML = kontaks.map(k => `
-      <div class="list-admin-item">
-        <div>
-          <strong>${esc(k.nama)}</strong><br/>
-          <span style="color:#94a3b8;font-size:10px;">No: ${esc(k.nomor)}</span>
-        </div>
-        <button class="btn-del" onclick="deleteKontakDarurat(${k.id})">Hapus</button>
-      </div>
-    `).join("");
-  }
-
-  function populateWargaAdmin() {
-    const r = document.getElementById("inWargaRumah").value;
-    const w = appData.warga.find(x => x.rumah === r);
-    const kkSel = document.getElementById("inSelectKK");
-    if (!w) return;
-    document.getElementById("inWargaRutin").value = w.rutin;
-    if (w.kks.length === 0) {
-      kkSel.innerHTML = `<option value="-">Tidak ada KK aktif</option>`;
-    } else {
-      kkSel.innerHTML = w.kks.map((kk, idx) => `<option value="${idx}">${esc(kk.kode)} - ${esc(kk.nama)} (${rp(kk.masuk)})</option>`).join("");
-    }
-  }
-
-  // ADMIN ACTIONS
+  // ===== TAB 1: INFO, POSYANDU & KERJA BAKTI =====
   function saveInfoPosyandu() {
     appData.urgentTitle = document.getElementById("inUrgentTitle").value;
     appData.urgentBody = document.getElementById("inUrgentBody").value;
     appData.posyanduDate = document.getElementById("inPosyanduDate").value;
     appData.posyanduLoc = document.getElementById("inPosyanduLoc").value;
+    appData.kerjaBaktiTitle = document.getElementById("inKerjaBaktiTitle").value;
     appData.kerjaBaktiDate = document.getElementById("inKerjaBaktiDate").value;
     appData.kerjaBaktiLoc = document.getElementById("inKerjaBaktiLoc").value;
     saveStorage();
-    toast("Info, Jadwal Posyandu & Kerja Bakti diperbarui!");
+    toast("Info Penting, Posyandu & Kerja Bakti diperbarui!");
+  }
+
+  // ===== TAB 2: MUTASI KAS =====
+  function addMutasi(posKey, jenis, nominal, ket) {
+    if (!nominal || nominal <= 0) return;
+    appData.mutasi.unshift({
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      tgl: todayTextID(),
+      posKey,
+      pos: POS_LABELS[posKey] || posKey,
+      jenis,
+      nominal: Math.round(nominal),
+      ket: ket || "Transaksi Kas RT"
+    });
   }
 
   function saveKasMutasi() {
@@ -1399,73 +2113,288 @@
     if (!nominal || nominal <= 0) return alert("Masukkan nominal yang valid.");
 
     const delta = jenis === "masuk" ? nominal : -nominal;
-    let posLabel = "Pemakaman";
     if (posKey === "pemakaman") {
       appData.saldoPemakaman = Math.max(0, appData.saldoPemakaman + delta);
     } else {
       appData.kas[posKey].saldo = Math.max(0, appData.kas[posKey].saldo + delta);
-      posLabel = appData.kas[posKey].nama;
     }
-
-    appData.mutasi.unshift({ tgl: appData.lastUpdate, pos: posLabel, jenis, nominal, ket });
+    addMutasi(posKey, jenis, nominal, ket);
     document.getElementById("inKasNominal").value = "";
     document.getElementById("inKasKet").value = "";
     saveStorage();
     toast("Saldo & mutasi kas berhasil dicatat!");
   }
 
-  function saveWargaIuran() {
-    const rumah = document.getElementById("inWargaRumah").value;
-    const rutin = document.getElementById("inWargaRutin").value;
-    const addKursi = Number(document.getElementById("inAddKursi").value) || 0;
-    const kkIdx = Number(document.getElementById("inSelectKK").value);
-    const addPemakaman = Number(document.getElementById("inAddPemakaman").value) || 0;
+  // ===== TAB 3A: INPUT MASSAL BULANAN =====
+  function loadBulkDraft() {
+    const yr = Number(document.getElementById("bulkYear").value) || selectedCekYear;
+    const mo = Number(document.getElementById("bulkMonth").value);
+    const mIdx = Number.isNaN(mo) ? selectedCekMonth : mo;
+    bulkDraft = {};
+    appData.warga.forEach(w => {
+      if (w.kategori === "reguler") {
+        bulkDraft[w.rumah] = getMonthStatus(w, yr, mIdx) === "lunas";
+      }
+    });
+    renderBulkList();
+  }
 
+  function setBulkFilter(mode) {
+    bulkFilterMode = mode;
+    document.getElementById("bulkFilterAllBtn").style.background = mode === "all" ? "#2563eb" : "#334155";
+    document.getElementById("bulkFilterBelumBtn").style.background = mode === "belum" ? "#2563eb" : "#334155";
+    renderBulkList();
+  }
+
+  function toggleBulkItem(rumah, checked) {
+    bulkDraft[rumah] = checked;
+    renderBulkList();
+  }
+
+  function bulkCheckAll(val) {
+    Object.keys(bulkDraft).forEach(k => bulkDraft[k] = val);
+    renderBulkList();
+  }
+
+  function getBulkDelta() {
+    const yr = Number(document.getElementById("bulkYear").value) || selectedCekYear;
+    const mIdx = Number(document.getElementById("bulkMonth").value);
+    let deltaPaid = 0, lunas = 0, belum = 0;
+    appData.warga.forEach(w => {
+      if (w.kategori !== "reguler") return;
+      const oldPaid = getMonthStatus(w, yr, mIdx) === "lunas";
+      const newPaid = !!bulkDraft[w.rumah];
+      if (newPaid) lunas++; else belum++;
+      if (!oldPaid && newPaid) deltaPaid++;
+      if (oldPaid && !newPaid) deltaPaid--;
+    });
+    return { deltaPaid, lunas, belum };
+  }
+
+  function updateBulkPreview() {
+    const { deltaPaid, lunas, belum } = getBulkDelta();
+    document.getElementById("bulkSummary").textContent = `Lunas: ${lunas} • Belum: ${belum}`;
+    const prevEl = document.getElementById("bulkSyncPreview");
+    const sync = document.getElementById("bulkSyncKas").checked;
+    if (!sync || deltaPaid === 0) { prevEl.textContent = ""; return; }
+    const b = Math.abs(deltaPaid) * (appData.identitas.iuranKebersihan || 25000);
+    const a = Math.abs(deltaPaid) * (appData.identitas.iuranKeamanan || 30000);
+    const sign = deltaPaid > 0 ? "+" : "-";
+    prevEl.textContent = `(${sign}${rp(b)} Kebersihan, ${sign}${rp(a)} Keamanan)`;
+  }
+
+  function renderBulkList() {
+    const box = document.getElementById("bulkList");
+    const reguler = appData.warga.filter(w => w.kategori === "reguler");
+    if (reguler.length === 0) {
+      box.innerHTML = `<p style="font-size:11px;color:#94a3b8;padding:6px;">Belum ada rumah reguler terdaftar.</p>`;
+      updateBulkPreview();
+      return;
+    }
+    const filtered = reguler.filter(w => bulkFilterMode === "all" || !bulkDraft[w.rumah]);
+    if (filtered.length === 0) {
+      box.innerHTML = `<p style="font-size:11px;color:#34d399;padding:8px;">✓ Semua rumah sudah dicentang Lunas!</p>`;
+      updateBulkPreview();
+      return;
+    }
+    box.innerHTML = filtered.map(w => {
+      const checked = !!bulkDraft[w.rumah];
+      return `
+        <label class="bulk-row ${checked ? "paid" : ""}">
+          <div class="bulk-row-left">
+            <input type="checkbox" data-rumah="${esc(w.rumah)}" ${checked ? "checked" : ""} onchange="toggleBulkItem(this.dataset.rumah, this.checked)" />
+            <div style="min-width:0;">
+              <strong style="font-size:12px;color:#fff;">${esc(w.rumah)}</strong>
+              <span style="font-size:11px;color:#cbd5e1;"> • ${esc(w.inisial)}</span>
+            </div>
+          </div>
+          <span style="font-size:10px;font-weight:800;color:${checked ? "#34d399" : "#fca5a5"};flex-shrink:0;">
+            ${checked ? "LUNAS" : "BELUM"}
+          </span>
+        </label>
+      `;
+    }).join("");
+    updateBulkPreview();
+  }
+
+  function saveBulkIuran() {
+    const yr = Number(document.getElementById("bulkYear").value) || selectedCekYear;
+    const mIdx = Number(document.getElementById("bulkMonth").value);
+    const key = ymKey(yr, mIdx);
+    const { deltaPaid } = getBulkDelta();
+
+    appData.warga.forEach(w => {
+      if (w.kategori !== "reguler") return;
+      if (!w.bulanan) w.bulanan = {};
+      w.bulanan[key] = !!bulkDraft[w.rumah];
+      if (yr === selectedCekYear && mIdx === selectedCekMonth) {
+        w.rutin = w.bulanan[key] ? "Lunas" : "Belum";
+      }
+    });
+
+    const sync = document.getElementById("bulkSyncKas").checked;
+    if (sync && deltaPaid !== 0) {
+      const bNom = Math.abs(deltaPaid) * (appData.identitas.iuranKebersihan || 25000);
+      const aNom = Math.abs(deltaPaid) * (appData.identitas.iuranKeamanan || 30000);
+      const jenis = deltaPaid > 0 ? "masuk" : "keluar";
+      const label = `${deltaPaid > 0 ? "Setoran massal" : "Koreksi batal lunas"} ${Math.abs(deltaPaid)} rmh (${BULAN_SHORT[mIdx]} ${yr})`;
+      if (bNom > 0) {
+        appData.kas.kebersihan.saldo = Math.max(0, appData.kas.kebersihan.saldo + (deltaPaid > 0 ? bNom : -bNom));
+        addMutasi("kebersihan", jenis, bNom, label);
+      }
+      if (aNom > 0) {
+        appData.kas.keamanan.saldo = Math.max(0, appData.kas.keamanan.saldo + (deltaPaid > 0 ? aNom : -aNom));
+        addMutasi("keamanan", jenis, aNom, label);
+      }
+    }
+
+    selectedCekYear = yr;
+    selectedCekMonth = mIdx;
+    document.getElementById("cekYearSel").value = String(yr);
+    document.getElementById("cekMonthSel").value = String(mIdx);
+    document.getElementById("matrixYearSel").value = String(yr);
+    saveStorage();
+    toast(`Status iuran ${BULAN_NAMES[mIdx]} ${yr} berhasil disimpan!`);
+  }
+
+  // ===== TAB 3B: CICILAN KURSI & PEMAKAMAN =====
+  function populateWargaAdmin() {
+    const r = document.getElementById("inWargaRumah").value;
+    const w = appData.warga.find(x => x.rumah === r);
+    const kkSel = document.getElementById("inSelectKK");
+    if (!w) return;
+
+    const ks = getKursiStatus(w);
+    document.getElementById("inKursiStatusBox").innerHTML = `
+      <div class="row-between">
+        <strong>Status: ${esc(ks.label)}</strong>
+        <span style="color:#34d399;font-weight:800;">${w.kursiTarget > 0 ? fmtPct(w.kursi, w.kursiTarget) : "Subsidi"}</span>
+      </div>
+      <div style="color:#cbd5e1;margin-top:2px;">
+        ${w.kursiTarget > 0 ? `Terkumpul: ${rp(w.kursi)} / ${rp(w.kursiTarget)} (Sisa: ${rp(Math.max(0, w.kursiTarget - w.kursi))})` : "Bebas iuran aset kursi"}
+      </div>
+      ${w.kursiTarget > 0 ? `<div class="prog-bar dark"><div class="prog-fill bright" style="width:${ks.pct}%"></div></div>` : ""}
+    `;
+    document.getElementById("inKursiStatusSel").value = "auto";
+
+    if (w.kks.length === 0) {
+      kkSel.innerHTML = `<option value="-">Tidak ada KK aktif</option>`;
+    } else {
+      kkSel.innerHTML = w.kks.map((kk, idx) => `<option value="${idx}">${esc(kk.kode)} - ${esc(kk.nama)}</option>`).join("");
+    }
+    renderAdminKKStatus();
+  }
+
+  function renderAdminKKStatus() {
+    const r = document.getElementById("inWargaRumah").value;
+    const w = appData.warga.find(x => x.rumah === r);
+    const idx = Number(document.getElementById("inSelectKK").value);
+    const box = document.getElementById("inKKStatusBox");
+    if (!w || !w.kks[idx]) { box.innerHTML = `<span style="color:#94a3b8;">Tidak ada KK aktif di rumah ini.</span>`; return; }
+    const kk = w.kks[idx];
+    if (kk.target <= 0) { box.innerHTML = `<strong>${esc(kk.kode)}: Bebas Iuran / Subsidi</strong>`; return; }
+    const sisa = Math.max(0, kk.target - kk.masuk);
+    const pct = Math.min(100, Math.round((kk.masuk / kk.target) * 100));
+    box.innerHTML = `
+      <div class="row-between">
+        <strong>${esc(kk.kode)}: ${sisa === 0 ? "Lunas" : (kk.masuk > 0 ? "Mencicil" : "Belum Bayar")}</strong>
+        <span style="color:#34d399;font-weight:800;">${fmtPct(kk.masuk, kk.target)}</span>
+      </div>
+      <div style="color:#cbd5e1;margin-top:2px;">Terkumpul: ${rp(kk.masuk)} / ${rp(kk.target)} (Sisa: ${rp(sisa)})</div>
+      <div class="prog-bar dark"><div class="prog-fill bright" style="width:${pct}%"></div></div>
+    `;
+  }
+
+  function setPreset(id, val) { document.getElementById(id).value = val; }
+  function setPresetSisaKursi() {
+    const w = appData.warga.find(x => x.rumah === document.getElementById("inWargaRumah").value);
+    if (!w) return;
+    document.getElementById("inAddKursi").value = Math.max(0, w.kursiTarget - w.kursi);
+  }
+  function setPresetSisaKK() {
+    const w = appData.warga.find(x => x.rumah === document.getElementById("inWargaRumah").value);
+    const idx = Number(document.getElementById("inSelectKK").value);
+    if (!w || !w.kks[idx]) return;
+    document.getElementById("inAddPemakaman").value = Math.max(0, w.kks[idx].target - w.kks[idx].masuk);
+  }
+
+  function saveWargaCicilan() {
+    const rumah = document.getElementById("inWargaRumah").value;
     const w = appData.warga.find(x => x.rumah === rumah);
     if (!w) return;
 
-    w.rutin = rutin;
-    if (addKursi > 0 && w.kursiTarget > 0) {
-      w.kursi = Math.min(w.kursiTarget, w.kursi + addKursi);
-      appData.kas.aset.saldo += addKursi;
-      appData.mutasi.unshift({ tgl: appData.lastUpdate, pos: "Dana Aset", jenis: "masuk", nominal: addKursi, ket: `Cicilan kursi Rumah ${rumah}` });
+    const statusOverride = document.getElementById("inKursiStatusSel").value;
+    let addKursi = Math.max(0, Number(document.getElementById("inAddKursi").value) || 0);
+    const kkIdx = Number(document.getElementById("inSelectKK").value);
+    const addPemakaman = Math.max(0, Number(document.getElementById("inAddPemakaman").value) || 0);
+    const syncKas = document.getElementById("cicilSyncKas").checked;
+
+    let kursiApplied = 0;
+    if (statusOverride === "subsidi") {
+      w.kursiTarget = 0; w.kursi = 0;
+    } else if (statusOverride === "belum") {
+      if (w.kursiTarget === 0) w.kursiTarget = 200000;
+      w.kursi = 0;
+    } else if (statusOverride === "lunas") {
+      if (w.kursiTarget === 0) w.kursiTarget = 200000;
+      kursiApplied = Math.max(0, w.kursiTarget - w.kursi);
+      w.kursi = w.kursiTarget;
+    } else if (addKursi > 0 && w.kursiTarget > 0) {
+      kursiApplied = Math.min(w.kursiTarget - w.kursi, addKursi);
+      w.kursi += kursiApplied;
     }
+    if (syncKas && kursiApplied > 0) {
+      appData.kas.aset.saldo += kursiApplied;
+      addMutasi("aset", "masuk", kursiApplied, `Setoran aset kursi ${w.rumah} (${w.inisial})`);
+    }
+
     if (addPemakaman > 0 && w.kks[kkIdx] && w.kks[kkIdx].target > 0) {
-      w.kks[kkIdx].masuk = Math.min(w.kks[kkIdx].target, w.kks[kkIdx].masuk + addPemakaman);
-      appData.saldoPemakaman += addPemakaman;
-      appData.mutasi.unshift({ tgl: appData.lastUpdate, pos: "Dana Pemakaman", jenis: "masuk", nominal: addPemakaman, ket: `Setoran pemakaman ${w.kks[kkIdx].kode} (${w.kks[kkIdx].nama}) Rumah ${rumah}` });
+      const kk = w.kks[kkIdx];
+      const applied = Math.min(kk.target - kk.masuk, addPemakaman);
+      if (applied > 0) {
+        kk.masuk += applied;
+        if (syncKas) {
+          appData.saldoPemakaman += applied;
+          addMutasi("pemakaman", "masuk", applied, `Cicilan pemakaman ${w.rumah} (${kk.kode} - ${kk.nama})`);
+        }
+      }
     }
 
     document.getElementById("inAddKursi").value = 0;
     document.getElementById("inAddPemakaman").value = 0;
     saveStorage();
     quickHouse(rumah);
-    toast(`Pembayaran rumah ${rumah} disimpan!`);
+    toast(`Setoran rumah ${rumah} tersimpan!`);
   }
 
+  // ===== TAB 4: TAMBAH, EDIT & HAPUS RUMAH / KK =====
   function addNewHouse() {
     const kode = document.getElementById("newRumahKode").value.trim().toUpperCase();
     const inisial = document.getElementById("newRumahInisial").value.trim();
     const kat = document.getElementById("newRumahKategori").value;
-    const kursiAwal = Number(document.getElementById("newRumahKursiAwal").value) || 0;
-    const pemakamanAwal = Number(document.getElementById("newRumahPemakamanAwal").value) || 0;
+    const kursiAwal = Math.max(0, Number(document.getElementById("newRumahKursiAwal").value) || 0);
+    const pemakamanAwal = Math.max(0, Number(document.getElementById("newRumahPemakamanAwal").value) || 0);
 
     if (!kode || !inisial) return alert("Nomor rumah dan inisial wajib diisi.");
     if (appData.warga.some(w => w.rumah.toUpperCase() === kode)) {
-      return alert(`Nomor rumah ${kode} sudah ada! Gunakan menu "+ KK di Rumah Ada".`);
+      return alert(`Nomor rumah ${kode} sudah ada! Gunakan menu "+ KK" atau "Edit / Hapus".`);
     }
 
-    let rutin = "Belum", kursiTarget = 200000, targetKK = 2000000;
-    if (kat === "subsidi") { rutin = "Bebas Iuran"; kursiTarget = 0; targetKK = 0; }
-    if (kat === "kosong") { rutin = "Rumah Kosong"; kursiTarget = 200000; targetKK = 0; }
+    const kursiTarget = kat === "subsidi" ? 0 : 200000;
+    const targetKK = kat === "subsidi" ? 0 : 2000000;
+    const rutin = kat === "subsidi" ? "Bebas Iuran" : kat === "kosong" ? "Rumah Kosong" : "Belum";
+    const initKursi = Math.min(kursiTarget, kursiAwal);
+    const initMakam = kat === "kosong" ? 0 : Math.min(targetKK, pemakamanAwal);
 
     appData.warga.push({
       rumah: kode,
       inisial,
+      kategori: kat,
       rutin,
-      kursi: Math.min(kursiTarget, kursiAwal),
+      bulanan: {},
+      kursi: initKursi,
       kursiTarget,
-      kks: kat === "kosong" ? [] : [{ kode: "KK-1", nama: inisial, masuk: Math.min(targetKK, pemakamanAwal), target: targetKK }]
+      kks: kat === "kosong" ? [] : [{ kode: "KK-1", nama: inisial, masuk: initMakam, target: targetKK }]
     });
 
     document.getElementById("newRumahKode").value = "";
@@ -1480,176 +2409,158 @@
   function addKKToHouse() {
     const kodeRumah = document.getElementById("existRumahSelect").value;
     const namaKK = document.getElementById("newKKNama").value.trim();
-    const saldoAwal = Number(document.getElementById("newKKAwal").value) || 0;
-
+    const saldoAwal = Math.max(0, Number(document.getElementById("newKKAwal").value) || 0);
     if (!namaKK) return alert("Nama / inisial KK baru wajib diisi.");
     const w = appData.warga.find(x => x.rumah === kodeRumah);
     if (!w) return;
 
     const nextNum = w.kks.length + 1;
-    w.kks.push({
-      kode: `KK-${nextNum}`,
-      nama: namaKK,
-      masuk: Math.min(2000000, saldoAwal),
-      target: 2000000
-    });
-
+    w.kks.push({ kode: `KK-${nextNum}`, nama: namaKK, masuk: Math.min(2000000, saldoAwal), target: 2000000 });
     const baseName = w.inisial.replace(/\s*\(\d+\s*KK\)/i, "");
-    w.inisial = `${baseName} (${w.kks.length} KK)`;
-    if (w.rutin === "Rumah Kosong") w.rutin = "Belum";
+    w.inisial = w.kks.length > 1 ? `${baseName} (${w.kks.length} KK)` : baseName;
+    if (w.kategori === "kosong") { w.kategori = "reguler"; w.rutin = "Belum"; }
 
     document.getElementById("newKKNama").value = "";
     document.getElementById("newKKAwal").value = 0;
     saveStorage();
     quickHouse(kodeRumah);
-    toast(`KK-${nextNum} ditambahkan!`);
+    toast(`KK-${nextNum} ditambahkan ke ${kodeRumah}!`);
   }
 
-  function deleteHouse() {
-    const kodeRumah = document.getElementById("deleteRumahSelect").value;
-    if (!kodeRumah) return alert("Pilih nomor rumah yang ingin dihapus.");
-    if (!confirm(`Yakin ingin menghapus rumah ${kodeRumah} dari data warga? Tindakan ini tidak dapat dibatalkan.`)) return;
+  function populateEditUnitForm() {
+    const sel = document.getElementById("editRumahSelect");
+    const w = appData.warga.find(x => x.rumah === sel.value);
+    const kkList = document.getElementById("editKKList");
+    if (!w) {
+      document.getElementById("editRumahKode").value = "";
+      document.getElementById("editRumahInisial").value = "";
+      kkList.innerHTML = `<p style="font-size:11px;color:#94a3b8;">Pilih rumah terlebih dahulu.</p>`;
+      return;
+    }
+    document.getElementById("editRumahKode").value = w.rumah;
+    document.getElementById("editRumahInisial").value = w.inisial;
+    document.getElementById("editRumahKategori").value = w.kategori;
+    document.getElementById("editRumahKursi").value = w.kursi;
+    document.getElementById("editRumahKursiTarget").value = w.kursiTarget;
 
-    appData.warga = appData.warga.filter(w => w.rumah !== kodeRumah);
+    if (w.kks.length === 0) {
+      kkList.innerHTML = `<p style="font-size:11px;color:#94a3b8;">Tidak ada data KK di rumah ini.</p>`;
+    } else {
+      kkList.innerHTML = w.kks.map((kk, idx) => `
+        <div class="status-info-dark" style="margin-top:8px;">
+          <div class="row-between" style="margin-bottom:4px;">
+            <strong>${esc(kk.kode)}</strong>
+            <button type="button" class="btn-del" onclick="deleteKKItem(${idx})">Hapus KK</button>
+          </div>
+          <label style="margin-top:2px;">Nama / Inisial KK</label>
+          <input type="text" id="editKKNama_${idx}" value="${esc(kk.nama)}" />
+          <div class="form-row-2">
+            <div>
+              <label>Terkumpul (Rp)</label>
+              <input type="number" id="editKKMasuk_${idx}" value="${kk.masuk}" min="0" />
+            </div>
+            <div>
+              <label>Target (Rp)</label>
+              <input type="number" id="editKKTarget_${idx}" value="${kk.target}" min="0" />
+            </div>
+          </div>
+          <button type="button" class="btn-save" style="margin-top:8px;padding:7px;" onclick="saveKKItem(${idx})">Simpan ${esc(kk.kode)}</button>
+        </div>
+      `).join("");
+    }
+  }
+
+  function saveEditHouse() {
+    const oldKode = document.getElementById("editRumahSelect").value;
+    const w = appData.warga.find(x => x.rumah === oldKode);
+    if (!w) return;
+    const newKode = document.getElementById("editRumahKode").value.trim().toUpperCase();
+    const newInisial = document.getElementById("editRumahInisial").value.trim();
+    const newKat = document.getElementById("editRumahKategori").value;
+    const newKursi = Math.max(0, Number(document.getElementById("editRumahKursi").value) || 0);
+    const newKursiTarget = Math.max(0, Number(document.getElementById("editRumahKursiTarget").value) || 0);
+
+    if (!newKode || !newInisial) return alert("Nomor rumah dan nama wajib diisi.");
+    if (newKode !== oldKode && appData.warga.some(x => x.rumah.toUpperCase() === newKode)) {
+      return alert(`Nomor rumah ${newKode} sudah digunakan!`);
+    }
+
+    w.rumah = newKode;
+    w.inisial = newInisial;
+    w.kategori = newKat;
+    w.kursiTarget = newKursiTarget;
+    w.kursi = newKursiTarget > 0 ? Math.min(newKursiTarget, newKursi) : 0;
+    if (newKat === "subsidi") w.rutin = "Bebas Iuran";
+    else if (newKat === "kosong") w.rutin = "Rumah Kosong";
+    else w.rutin = getMonthStatus(w, selectedCekYear, selectedCekMonth) === "lunas" ? "Lunas" : "Belum";
+
     saveStorage();
-    fillAdminForms();
-    renderAll();
-    toast(`Rumah ${kodeRumah} berhasil dihapus dari data warga!`);
+    document.getElementById("editRumahSelect").value = newKode;
+    toast(`Data rumah ${newKode} diperbarui!`);
   }
 
+  function deleteSelectedHouse() {
+    const kode = document.getElementById("editRumahSelect").value;
+    const w = appData.warga.find(x => x.rumah === kode);
+    if (!w) return;
+    if (!confirm(`Hapus rumah ${kode} (${w.inisial}) beserta ${w.kks.length} data KK-nya?\n\nCatatan: Riwayat mutasi kas tetap aman.`)) return;
+    appData.warga = appData.warga.filter(x => x.rumah !== kode);
+    saveStorage();
+    toast(`Rumah ${kode} dihapus.`);
+  }
+
+  function saveKKItem(idx) {
+    const kode = document.getElementById("editRumahSelect").value;
+    const w = appData.warga.find(x => x.rumah === kode);
+    if (!w || !w.kks[idx]) return;
+    const nama = document.getElementById(`editKKNama_${idx}`).value.trim();
+    const target = Math.max(0, Number(document.getElementById(`editKKTarget_${idx}`).value) || 0);
+    const masuk = Math.max(0, Number(document.getElementById(`editKKMasuk_${idx}`).value) || 0);
+    if (!nama) return alert("Nama KK wajib diisi.");
+    w.kks[idx].nama = nama;
+    w.kks[idx].target = target;
+    w.kks[idx].masuk = target > 0 ? Math.min(target, masuk) : 0;
+    saveStorage();
+    toast(`${w.kks[idx].kode} di ${kode} diperbarui!`);
+  }
+
+  function deleteKKItem(idx) {
+    const kode = document.getElementById("editRumahSelect").value;
+    const w = appData.warga.find(x => x.rumah === kode);
+    if (!w || !w.kks[idx]) return;
+    const kk = w.kks[idx];
+    if (!confirm(`Hapus ${kk.kode} (${kk.nama}) dari rumah ${kode}?`)) return;
+    w.kks.splice(idx, 1);
+    w.kks.forEach((item, i) => item.kode = `KK-${i + 1}`);
+    const baseName = w.inisial.replace(/\s*\(\d+\s*KK\)/i, "");
+    w.inisial = w.kks.length > 1 ? `${baseName} (${w.kks.length} KK)` : baseName;
+    saveStorage();
+    toast(`Data KK di rumah ${kode} dihapus.`);
+  }
+
+  // ===== TAB 5: BANSOS =====
   function saveBansosInfo() {
     appData.bansosProg = document.getElementById("inBansosProg").value;
     appData.bansosJadwal = document.getElementById("inBansosJadwal").value;
     saveStorage();
     toast("Info program Bansos diperbarui!");
   }
-
   function addBansosRecipient() {
     const rumah = document.getElementById("newBansosRumah").value.trim().toUpperCase();
     const nama = document.getElementById("newBansosNama").value.trim();
     const program = document.getElementById("newBansosJenis").value.trim() || "Bantuan Pemerintah";
     if (!rumah || !nama) return alert("Nomor rumah dan nama penerima wajib diisi.");
-
     appData.bansosRecipients.push({ id: Date.now(), rumah, nama, program });
     document.getElementById("newBansosRumah").value = "";
     document.getElementById("newBansosNama").value = "";
     saveStorage();
     toast(`${nama} ditambahkan ke daftar Bansos!`);
   }
-
   function deleteBansosRecipient(id) {
     appData.bansosRecipients = appData.bansosRecipients.filter(b => b.id !== id);
     saveStorage();
     toast("Penerima dihapus dari daftar tahap ini.");
   }
-
-  function savePendudukData() {
-    appData.demografi = {
-      periode: document.getElementById("inDemoPeriode").value.trim() || appData.lastUpdate,
-      totalJiwa: Math.max(0, Number(document.getElementById("inDemoJiwa").value) || 0),
-      lakiLaki: Math.max(0, Number(document.getElementById("inDemoLaki").value) || 0),
-      perempuan: Math.max(0, Number(document.getElementById("inDemoPerempuan").value) || 0),
-      balita: Math.max(0, Number(document.getElementById("inDemoBalita").value) || 0),
-      lansia: Math.max(0, Number(document.getElementById("inDemoLansia").value) || 0),
-      kkKontrak: Math.max(0, Number(document.getElementById("inDemoKontrak").value) || 0)
-    };
-    saveStorage();
-    toast("Statistik penduduk berhasil diperbarui!");
-  }
-
-  // TAB 7: USER PENGURUS
-  function addAdminUser() {
-    if (!currentUser || currentUser.role !== "admin") return alert("Hanya Admin Utama yang dapat menambah user.");
-    const nama = document.getElementById("newUserNama").value.trim();
-    const username = document.getElementById("newUserUsername").value.trim().toLowerCase();
-    const pass = document.getElementById("newUserPass").value;
-    const role = document.getElementById("newUserRole").value;
-
-    if (!nama || !username || !pass) return alert("Nama, username, dan password wajib diisi.");
-    if (/\s/.test(username) || username.length < 3) return alert("Username minimal 3 karakter tanpa spasi.");
-    if (pass.length < 4) return alert("Password minimal 4 karakter.");
-    if (appData.users.some(u => u.username.toLowerCase() === username)) {
-      return alert(`Username "${username}" sudah dipakai.`);
-    }
-
-    appData.users.push({ id: Date.now(), username, nama, role, pass });
-    document.getElementById("newUserNama").value = "";
-    document.getElementById("newUserUsername").value = "";
-    document.getElementById("newUserPass").value = "";
-    saveStorage();
-    toast(`Akun pengurus "${username}" berhasil ditambahkan!`);
-  }
-
-  function resetUserPass(id) {
-    if (!currentUser || currentUser.role !== "admin") return;
-    const target = appData.users.find(u => u.id === id);
-    if (!target) return;
-    const newPass = prompt(`Masukkan password baru untuk "${target.username}" (min. 4 karakter):`);
-    if (newPass === null) return;
-    if (newPass.trim().length < 4) return alert("Password minimal 4 karakter.");
-    target.pass = newPass.trim();
-    saveStorage();
-    toast(`Password "${target.username}" diperbarui!`);
-  }
-
-  function deleteAdminUser(id) {
-    if (!currentUser || currentUser.role !== "admin") return;
-    const target = appData.users.find(u => u.id === id);
-    if (!target) return;
-    if (target.id === currentUser.id) return alert("Anda tidak dapat menghapus akun yang sedang dipakai login.");
-    const adminCount = appData.users.filter(u => u.role === "admin").length;
-    if (target.role === "admin" && adminCount <= 1) return alert("Minimal harus tersisa 1 akun Admin Utama.");
-    if (!confirm(`Hapus akun pengurus "${target.username}" (${target.nama})?`)) return;
-
-    appData.users = appData.users.filter(u => u.id !== id);
-    saveStorage();
-    toast(`Akun "${target.username}" dihapus.`);
-  }
-
-  function renderAdminUsersList() {
-    const el = document.getElementById("adminUsersList");
-    document.getElementById("adminUserCount").textContent = appData.users.length;
-    el.innerHTML = appData.users.map(u => {
-      const isSelf = currentUser && u.id === currentUser.id;
-      const roleLabel = u.role === "admin"
-        ? `<span class="role-pill role-admin">Admin Utama</span>`
-        : `<span class="role-pill role-pengurus">Pengurus</span>`;
-      return `
-        <div class="list-admin-item">
-          <div style="min-width:0;">
-            <strong>${esc(u.nama)}</strong>${roleLabel}<br/>
-            <span style="color:#94a3b8;font-size:10px;">Username: ${esc(u.username)}${isSelf ? " • (Sedang login)" : ""}</span>
-          </div>
-          <div style="display:flex;gap:4px;shrink:0;">
-            <button class="btn-mini" onclick="resetUserPass(${u.id})">Sandi</button>
-            ${!isSelf ? `<button class="btn-del" onclick="deleteAdminUser(${u.id})">Hapus</button>` : ""}
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  // TAB 8: IDENTITAS RT & KONTAK
-  function saveIdentitasRT() {
-    if (!currentUser || currentUser.role !== "admin") return alert("Hanya Admin Utama yang dapat mengubah identitas RT.");
-    const rtRw = document.getElementById("inIdRtRw").value.trim();
-    const wilayah = document.getElementById("inIdWilayah").value.trim();
-    const posyanduNama = document.getElementById("inIdPosyandu").value.trim();
-    const waKetua = document.getElementById("inIdWaKetua").value.trim();
-    const waBendahara = document.getElementById("inIdWaBendahara").value.trim();
-
-    if (!rtRw || !wilayah) return alert("Nama RT/RW dan Alamat Wilayah wajib diisi.");
-    appData.identitas = {
-      rtRw,
-      wilayah,
-      posyanduNama: posyanduNama || "Posyandu Melati (Balita & Lansia)",
-      waKetua: normalizeWa(waKetua),
-      waBendahara: normalizeWa(waBendahara)
-    };
-    saveStorage();
-    toast("Identitas RT & kontak berhasil diperbarui!");
-  }
-
   function renderAdminBansosList() {
     const listEl = document.getElementById("adminBansosList");
     document.getElementById("adminBansosCount").textContent = appData.bansosRecipients.length;
@@ -1668,20 +2579,963 @@
     `).join("");
   }
 
+  // ===== TAB 6: PENDUDUK =====
+  function savePendudukData() {
+    appData.demografi = {
+      periode: document.getElementById("inDemoPeriode").value.trim() || appData.lastUpdate,
+      totalJiwa: Math.max(0, Number(document.getElementById("inDemoJiwa").value) || 0),
+      lakiLaki: Math.max(0, Number(document.getElementById("inDemoLaki").value) || 0),
+      perempuan: Math.max(0, Number(document.getElementById("inDemoPerempuan").value) || 0),
+      balita: Math.max(0, Number(document.getElementById("inDemoBalita").value) || 0),
+      lansia: Math.max(0, Number(document.getElementById("inDemoLansia").value) || 0),
+      kkKontrak: Math.max(0, Number(document.getElementById("inDemoKontrak").value) || 0)
+    };
+    saveStorage();
+    toast("Statistik penduduk berhasil diperbarui!");
+  }
+
+  // ===== TAB 7: USER PENGURUS =====
+  function addAdminUser() {
+    if (!currentUser || currentUser.role !== "admin") return alert("Hanya Admin Utama yang dapat menambah user.");
+    const nama = document.getElementById("newUserNama").value.trim();
+    const username = document.getElementById("newUserUsername").value.trim().toLowerCase();
+    const pass = document.getElementById("newUserPass").value.trim();
+    const role = document.getElementById("newUserRole").value;
+    if (!nama || !username || !pass) return alert("Nama, username, dan password wajib diisi.");
+    if (/\s/.test(username) || username.length < 3) return alert("Username minimal 3 karakter tanpa spasi.");
+    if (pass.length < 4) return alert("Password minimal 4 karakter.");
+    if (appData.users.some(u => u.username.toLowerCase() === username)) return alert(`Username "${username}" sudah dipakai.`);
+
+    appData.users.push({ id: Date.now(), username, nama, role, pass });
+    document.getElementById("newUserNama").value = "";
+    document.getElementById("newUserUsername").value = "";
+    document.getElementById("newUserPass").value = "";
+    saveStorage();
+    toast(`Akun pengurus "${username}" berhasil ditambahkan!`);
+  }
+  function resetUserPass(id) {
+    if (!currentUser || currentUser.role !== "admin") return;
+    const target = appData.users.find(u => u.id === id);
+    if (!target) return;
+    const newPass = prompt(`Masukkan password baru untuk "${target.username}" (min. 4 karakter):`);
+    if (newPass === null) return;
+    if (newPass.trim().length < 4) return alert("Password minimal 4 karakter.");
+    target.pass = newPass.trim();
+    saveStorage();
+    toast(`Password "${target.username}" diperbarui!`);
+  }
+  function deleteAdminUser(id) {
+    if (!currentUser || currentUser.role !== "admin") return;
+    const target = appData.users.find(u => u.id === id);
+    if (!target) return;
+    if (target.id === currentUser.id) return alert("Anda tidak dapat menghapus akun yang sedang dipakai login.");
+    if (target.role === "admin" && appData.users.filter(u => u.role === "admin").length <= 1) {
+      return alert("Minimal harus tersisa 1 akun Admin Utama.");
+    }
+    if (!confirm(`Hapus akun pengurus "${target.username}" (${target.nama})?`)) return;
+    appData.users = appData.users.filter(u => u.id !== id);
+    saveStorage();
+    toast(`Akun "${target.username}" dihapus.`);
+  }
+  function renderAdminUsersList() {
+    const el = document.getElementById("adminUsersList");
+    document.getElementById("adminUserCount").textContent = appData.users.length;
+    el.innerHTML = appData.users.map(u => {
+      const isSelf = currentUser && u.id === currentUser.id;
+      const roleLabel = u.role === "admin"
+        ? `<span class="role-pill role-admin">Admin Utama</span>`
+        : `<span class="role-pill role-pengurus">Pengurus</span>`;
+      return `
+        <div class="list-admin-item">
+          <div style="min-width:0;">
+            <strong>${esc(u.nama)}</strong>${roleLabel}<br/>
+            <span style="color:#94a3b8;font-size:10px;">Username: ${esc(u.username)}${isSelf ? " • (Sedang login)" : ""}</span>
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0;">
+            <button class="btn-mini" onclick="resetUserPass(${u.id})">Sandi</button>
+            ${!isSelf ? `<button class="btn-del" onclick="deleteAdminUser(${u.id})">Hapus</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // ===== TAB 8: IDENTITAS RT & NOMINAL =====
+  function saveIdentitasRT() {
+    if (!currentUser || currentUser.role !== "admin") return alert("Hanya Admin Utama yang dapat mengubah identitas RT.");
+    const rtRw = document.getElementById("inIdRtRw").value.trim();
+    const wilayah = document.getElementById("inIdWilayah").value.trim();
+    const posyanduNama = document.getElementById("inIdPosyandu").value.trim();
+    const iuranKebersihan = Math.max(0, Number(document.getElementById("inIdIuranBersih").value) || 0);
+    const iuranKeamanan = Math.max(0, Number(document.getElementById("inIdIuranAman").value) || 0);
+    const waKetua = document.getElementById("inIdWaKetua").value.trim();
+    const waBendahara = document.getElementById("inIdWaBendahara").value.trim();
+    if (!rtRw || !wilayah) return alert("Nama RT/RW dan Alamat Wilayah wajib diisi.");
+    appData.identitas = {
+      rtRw,
+      wilayah,
+      posyanduNama: posyanduNama || "Posyandu Melati (Balita & Lansia)",
+      iuranKebersihan,
+      iuranKeamanan,
+      waKetua: normalizeWa(waKetua),
+      waBendahara: normalizeWa(waBendahara)
+    };
+    appData.kas.kebersihan.ket = `Iuran ${rp(iuranKebersihan)}/rmh`;
+    appData.kas.keamanan.ket = `Iuran ${rp(iuranKeamanan)}/rmh`;
+    saveStorage();
+    toast("Identitas RT, tarif iuran & kontak diperbarui!");
+  }
+
   function resetDemoData() {
     if (!currentUser || currentUser.role !== "admin") return;
-    if (confirm("Kembalikan semua data (termasuk akun pengurus & identitas RT) ke bawaan awal?")) {
-      localStorage.removeItem(STORAGE_KEY);
+    if (confirm("Kembalikan semua data ke contoh awal RT 04 / RW 04?")) {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       appData = clone(DEFAULT_DATA);
       currentUser = appData.users[0];
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: currentUser.id, username: currentUser.username, role: currentUser.role }));
-      renderAll();
+      saveSession(currentUser);
+      saveStorage();
       syncAdminState();
-      toast("Data demo direset ke RT 04 / RW 04!");
+      toast("Data demo direset!");
     }
   }
 
-  // RENDER PUBLIC UI
+  // ===== TAB 9: EKSPOR & IMPOR DATA (CSV & JSON) =====
+  function getCsvDelim() {
+    const el = document.getElementById("csvDelimSel");
+    return (el && el.value === ";") ? ";" : ",";
+  }
+
+  function csvEscape(val, delim) {
+    const s = String(val ?? "");
+    if (s.includes(delim) || s.includes('"') || s.includes("\n") || s.includes("\r")) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+
+  function buildCSV(headers, rows, delim) {
+    const d = delim || getCsvDelim();
+    const lines = [headers.map(h => csvEscape(h, d)).join(d)];
+    rows.forEach(r => lines.push(r.map(v => csvEscape(v, d)).join(d)));
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  function detectCSVDelimiter(text) {
+    const firstLine = (text.split(/\r?\n/).find(l => l.trim().length > 0)) || "";
+    const counts = { ",": 0, ";": 0, "\t": 0 };
+    let inQ = false;
+    for (let i = 0; i < firstLine.length; i++) {
+      const ch = firstLine[i];
+      if (ch === '"') inQ = !inQ;
+      else if (!inQ && counts[ch] !== undefined) counts[ch]++;
+    }
+    if (counts[";"] > counts[","] && counts[";"] >= counts["\t"]) return ";";
+    if (counts["\t"] > counts[","] && counts["\t"] > counts[";"]) return "\t";
+    return ",";
+  }
+
+  function parseCSV(rawText) {
+    const text = String(rawText || "").replace(/^\uFEFF/, "");
+    const delim = detectCSVDelimiter(text);
+    const rows = [];
+    let row = [];
+    let field = "";
+    let inQ = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+      if (inQ) {
+        if (ch === '"' && next === '"') { field += '"'; i++; }
+        else if (ch === '"') { inQ = false; }
+        else { field += ch; }
+      } else {
+        if (ch === '"') { inQ = true; }
+        else if (ch === delim) { row.push(field); field = ""; }
+        else if (ch === "\r" && next === "\n") { row.push(field); rows.push(row); row = []; field = ""; i++; }
+        else if (ch === "\n" || ch === "\r") { row.push(field); rows.push(row); row = []; field = ""; }
+        else { field += ch; }
+      }
+    }
+    row.push(field);
+    rows.push(row);
+
+    const nonEmpty = rows.filter(r => r.some(c => String(c || "").trim() !== ""));
+    if (nonEmpty.length < 2) return [];
+    const headers = nonEmpty[0].map(h => String(h || "").trim().toLowerCase().replace(/[\s\-]+/g, "_"));
+    return nonEmpty.slice(1).map(cols => {
+      const obj = {};
+      headers.forEach((h, idx) => { if (h) obj[h] = String(cols[idx] ?? "").trim(); });
+      return obj;
+    });
+  }
+
+  function parseRpNumber(val) {
+    if (typeof val === "number") return Number.isFinite(val) ? Math.max(0, Math.round(val)) : 0;
+    let s = String(val ?? "").trim().replace(/rp/gi, "").replace(/\s/g, "");
+    if (!s) return 0;
+    if (/^\d{1,3}(\.\d{3})+(,\d{1,2})$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(,\d{3})+(\.\d{1,2})$/.test(s)) s = s.replace(/,/g, "");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s) || /^\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/[.,]/g, "");
+    else if (/^\d+[.,]\d{1,2}$/.test(s)) s = s.replace(",", ".");
+    else s = s.replace(/[^\d]/g, "");
+    const n = parseFloat(s);
+    return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
+  }
+
+  function downloadFile(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+  }
+
+  function readSelectedFile(inputId, onSuccess, statusId) {
+    const inp = document.getElementById(inputId);
+    const file = inp && inp.files && inp.files[0];
+    if (!file) {
+      setIOStatus(statusId, "Pilih file terlebih dahulu sebelum menekan tombol Impor.", false);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        onSuccess(String(ev.target.result || ""), file.name);
+      } catch (err) {
+        setIOStatus(statusId, `Gagal memproses file: ${err.message || err}`, false);
+      } finally {
+        inp.value = "";
+      }
+    };
+    reader.onerror = () => {
+      setIOStatus(statusId, "Gagal membaca file dari perangkat.", false);
+      inp.value = "";
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  function setIOStatus(elId, msg, isOk) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.className = "io-status " + (isOk ? "ok" : "err");
+    el.textContent = msg;
+  }
+
+  // --- 9A. Ekspor & Impor Data Warga (Rumah, KK & Iuran) ---
+  const WARGA_CSV_HEADERS = [
+    "no_rumah","inisial_rumah","kategori","kursi_terkumpul","kursi_target",
+    "kode_kk","nama_kk","pemakaman_terkumpul","pemakaman_target","bulan_lunas"
+  ];
+
+  function exportWargaCSV() {
+    const rows = [];
+    appData.warga.forEach(w => {
+      const paidMonths = Object.entries(w.bulanan || {})
+        .filter(([, v]) => !!v)
+        .map(([k]) => k)
+        .sort()
+        .join("|");
+      if (w.kks.length === 0) {
+        rows.push([w.rumah, w.inisial, w.kategori, w.kursi, w.kursiTarget, "", "", 0, 0, paidMonths]);
+      } else {
+        w.kks.forEach((kk, idx) => {
+          rows.push([
+            w.rumah, w.inisial, w.kategori, w.kursi, w.kursiTarget,
+            kk.kode || `KK-${idx + 1}`, kk.nama, kk.masuk, kk.target,
+            idx === 0 ? paidMonths : ""
+          ]);
+        });
+      }
+    });
+    const fn = `data-warga-${todayStamp()}.csv`;
+    downloadFile(buildCSV(WARGA_CSV_HEADERS, rows), fn, "text/csv;charset=utf-8;");
+    setIOStatus("ioWargaStatus", `✓ Berhasil mengekspor ${appData.warga.length} rumah (${rows.length} baris) ke ${fn}`, true);
+    toast("File CSV Data Warga diunduh!");
+  }
+
+  function exportWargaJSON() {
+    const payload = {
+      tipe: "data_warga_portal_rt",
+      versi: "1.6",
+      exportedAt: new Date().toISOString(),
+      warga: appData.warga
+    };
+    const fn = `data-warga-${todayStamp()}.json`;
+    downloadFile(JSON.stringify(payload, null, 2), fn, "application/json;charset=utf-8;");
+    setIOStatus("ioWargaStatus", `✓ Berhasil mengekspor ${appData.warga.length} rumah ke ${fn}`, true);
+    toast("File JSON Data Warga diunduh!");
+  }
+
+  function downloadTemplateWargaCSV() {
+    const sample = [
+      ["E-01", "Bpk. H.D.", "reguler", 100000, 200000, "KK-1", "Bpk. H.D.", 1000000, 2000000, "2026-10|2026-11"],
+      ["E-02", "Bpk. S.M. (2 KK)", "reguler", 200000, 200000, "KK-1", "Bpk. S.M.", 2000000, 2000000, "2026-10|2026-11|2026-12"],
+      ["E-02", "Bpk. S.M. (2 KK)", "reguler", 200000, 200000, "KK-2", "Bpk. R.A.", 500000, 2000000, ""]
+    ];
+    downloadFile(buildCSV(WARGA_CSV_HEADERS, sample), "template-data-warga-rt04.csv", "text/csv;charset=utf-8;");
+    toast("Template CSV Data Warga diunduh!");
+  }
+
+  function importWargaFile() {
+    readSelectedFile("wargaFileInput", (text, filename) => {
+      const mode = document.getElementById("wargaImportMode").value;
+      let parsedHouses = [];
+
+      if (filename.toLowerCase().endsWith(".json") || text.trim().startsWith("{") || text.trim().startsWith("[")) {
+        const obj = JSON.parse(text);
+        const arr = Array.isArray(obj) ? obj : (Array.isArray(obj.warga) ? obj.warga : null);
+        if (!arr) throw new Error("Format JSON tidak memiliki daftar 'warga'.");
+        parsedHouses = arr.map(normalizeHouse).filter(w => w.rumah);
+      } else {
+        const records = parseCSV(text);
+        if (records.length === 0) throw new Error("File CSV kosong atau tidak sesuai template.");
+        const map = new Map();
+        records.forEach(r => {
+          const rumah = String(r.no_rumah || r.rumah || "").trim().toUpperCase();
+          if (!rumah) return;
+          const kat = normalizeKategori(r.kategori);
+          if (!map.has(rumah)) {
+            const kursiTargetVal = r.kursi_target !== undefined && r.kursi_target !== ""
+              ? parseRpNumber(r.kursi_target)
+              : (kat === "subsidi" ? 0 : 200000);
+            map.set(rumah, {
+              rumah,
+              inisial: r.inisial_rumah || r.inisial || r.nama_kk || rumah,
+              kategori: kat,
+              bulanan: {},
+              kursi: parseRpNumber(r.kursi_terkumpul ?? r.kursi),
+              kursiTarget: kursiTargetVal,
+              kks: []
+            });
+          }
+          const h = map.get(rumah);
+          const bulanRaw = String(r.bulan_lunas || "").trim();
+          if (bulanRaw) {
+            bulanRaw.split(/[|,;\s]+/).forEach(tok => {
+              if (/^\d{4}-\d{2}$/.test(tok)) h.bulanan[tok] = true;
+            });
+          }
+          const stNow = String(r.status_bulan_ini || r.rutin || "").toLowerCase();
+          if (stNow === "lunas" && h.kategori === "reguler") {
+            h.bulanan[ymKey(selectedCekYear, selectedCekMonth)] = true;
+          }
+          const namaKK = String(r.nama_kk || "").trim();
+          if (namaKK) {
+            const kodeKK = String(r.kode_kk || "").trim() || `KK-${h.kks.length + 1}`;
+            const targetKK = r.pemakaman_target !== undefined && r.pemakaman_target !== ""
+              ? parseRpNumber(r.pemakaman_target)
+              : (kat === "subsidi" ? 0 : 2000000);
+            const masukKK = parseRpNumber(r.pemakaman_terkumpul ?? r.pemakaman_masuk);
+            const existingIdx = h.kks.findIndex(k => k.kode === kodeKK);
+            const kkObj = { kode: kodeKK, nama: namaKK, masuk: targetKK > 0 ? Math.min(targetKK, masukKK) : 0, target: targetKK };
+            if (existingIdx >= 0) h.kks[existingIdx] = kkObj;
+            else h.kks.push(kkObj);
+          }
+        });
+        parsedHouses = Array.from(map.values()).map(h => {
+          if (h.kategori !== "kosong" && h.kks.length === 0) {
+            h.kks.push({ kode: "KK-1", nama: h.inisial, masuk: 0, target: h.kategori === "subsidi" ? 0 : 2000000 });
+          }
+          if (h.kursiTarget > 0) h.kursi = Math.min(h.kursiTarget, h.kursi);
+          else h.kursi = 0;
+          return normalizeHouse(h);
+        });
+      }
+
+      if (parsedHouses.length === 0) throw new Error("Tidak ada data rumah valid yang terbaca.");
+      const totalKKParsed = parsedHouses.reduce((s, w) => s + w.kks.length, 0);
+      const modeText = mode === "replace" ? "MENGGANTI SELURUH data rumah lama" : "MENGGABUNG / MEMPERBARUI data rumah";
+      if (!confirm(`Ditemukan ${parsedHouses.length} rumah (${totalKKParsed} KK) dari "${filename}".\nLanjutkan dengan mode ${modeText}?`)) return;
+
+      if (mode === "replace") {
+        appData.warga = parsedHouses;
+      } else {
+        let added = 0, updated = 0;
+        parsedHouses.forEach(ph => {
+          const idx = appData.warga.findIndex(w => w.rumah.toUpperCase() === ph.rumah.toUpperCase());
+          if (idx >= 0) { appData.warga[idx] = ph; updated++; }
+          else { appData.warga.push(ph); added++; }
+        });
+        setIOStatus("ioWargaStatus", `✓ Impor selesai (${filename}): ${added} rumah baru ditambah, ${updated} rumah diperbarui.`, true);
+        saveStorage();
+        toast(`Data warga digabung (${parsedHouses.length} rumah)!`);
+        return;
+      }
+
+      saveStorage();
+      setIOStatus("ioWargaStatus", `✓ Impor selesai (${filename}): seluruh daftar diganti menjadi ${parsedHouses.length} rumah (${totalKKParsed} KK).`, true);
+      toast(`Data warga diganti (${parsedHouses.length} rumah)!`);
+    }, "ioWargaStatus");
+  }
+
+  // --- 9B. Ekspor & Impor Statistik Penduduk (Demografi) ---
+  const PENDUDUK_CSV_HEADERS = [
+    "periode","total_jiwa","laki_laki","perempuan","balita","lansia","kk_kontrak",
+    "rumah_terisi_otomatis","rumah_kosong_otomatis","total_kk_otomatis"
+  ];
+
+  function exportPendudukCSV() {
+    const d = appData.demografi;
+    const auto = getDemografiAuto();
+    const rows = [[d.periode, d.totalJiwa, d.lakiLaki, d.perempuan, d.balita, d.lansia, d.kkKontrak, auto.rumahAktif, auto.rumahKosong, auto.totalKK]];
+    const fn = `statistik-penduduk-${todayStamp()}.csv`;
+    downloadFile(buildCSV(PENDUDUK_CSV_HEADERS, rows), fn, "text/csv;charset=utf-8;");
+    setIOStatus("ioPendudukStatus", `✓ Statistik penduduk diekspor ke ${fn}`, true);
+    toast("File CSV Statistik Penduduk diunduh!");
+  }
+
+  function exportPendudukJSON() {
+    const payload = {
+      tipe: "statistik_penduduk_portal_rt",
+      versi: "1.6",
+      exportedAt: new Date().toISOString(),
+      demografi: appData.demografi,
+      rekapOtomatis: getDemografiAuto()
+    };
+    const fn = `statistik-penduduk-${todayStamp()}.json`;
+    downloadFile(JSON.stringify(payload, null, 2), fn, "application/json;charset=utf-8;");
+    setIOStatus("ioPendudukStatus", `✓ Statistik penduduk diekspor ke ${fn}`, true);
+    toast("File JSON Statistik Penduduk diunduh!");
+  }
+
+  function downloadTemplatePendudukCSV() {
+    const sample = [["Desember 2026", 120, 62, 58, 12, 18, 5, "", "", ""]];
+    downloadFile(buildCSV(PENDUDUK_CSV_HEADERS, sample), "template-statistik-penduduk-rt04.csv", "text/csv;charset=utf-8;");
+    toast("Template CSV Statistik Penduduk diunduh!");
+  }
+
+  function importPendudukFile() {
+    readSelectedFile("pendudukFileInput", (text, filename) => {
+      let d = null;
+      if (filename.toLowerCase().endsWith(".json") || text.trim().startsWith("{")) {
+        const obj = JSON.parse(text);
+        d = obj.demografi || obj;
+      } else {
+        const records = parseCSV(text);
+        if (records.length === 0) throw new Error("File CSV kosong atau header tidak valid.");
+        const r = records[0];
+        d = {
+          periode: r.periode || appData.demografi.periode,
+          totalJiwa: parseRpNumber(r.total_jiwa),
+          lakiLaki: parseRpNumber(r.laki_laki),
+          perempuan: parseRpNumber(r.perempuan),
+          balita: parseRpNumber(r.balita),
+          lansia: parseRpNumber(r.lansia),
+          kkKontrak: parseRpNumber(r.kk_kontrak)
+        };
+      }
+      if (!d || d.totalJiwa === undefined) throw new Error("Kolom total_jiwa tidak ditemukan.");
+      const nextDemo = {
+        periode: String(d.periode || todayTextID()).trim(),
+        totalJiwa: parseRpNumber(d.totalJiwa),
+        lakiLaki: parseRpNumber(d.lakiLaki),
+        perempuan: parseRpNumber(d.perempuan),
+        balita: parseRpNumber(d.balita),
+        lansia: parseRpNumber(d.lansia),
+        kkKontrak: parseRpNumber(d.kkKontrak)
+      };
+      if (!confirm(`Perbarui statistik penduduk dari "${filename}"?\nPeriode: ${nextDemo.periode}\nTotal Jiwa: ${nextDemo.totalJiwa} (${nextDemo.lakiLaki} L / ${nextDemo.perempuan} P)\nBalita: ${nextDemo.balita} • Lansia: ${nextDemo.lansia} • KK Kontrak: ${nextDemo.kkKontrak}`)) return;
+
+      appData.demografi = nextDemo;
+      saveStorage();
+      setIOStatus("ioPendudukStatus", `✓ Statistik penduduk diperbarui dari ${filename} (${nextDemo.totalJiwa} jiwa).`, true);
+      toast("Statistik penduduk berhasil diimpor!");
+    }, "ioPendudukStatus");
+  }
+
+  // --- 9C. Ekspor & Impor Mutasi Transaksi Kas ---
+  const MUTASI_CSV_HEADERS = ["id","tanggal","pos_kode","pos_nama","jenis","nominal","keterangan"];
+
+  function exportMutasiCSV(filterKey) {
+    const fk = (typeof filterKey === "string" && filterKey) ? filterKey : "all";
+    const list = appData.mutasi.filter(m => fk === "all" || inferPosKey(m) === fk);
+    const rows = list.map(m => {
+      const pk = inferPosKey(m) || "operasional";
+      return [m.id, m.tgl, pk, POS_LABELS[pk] || m.pos, m.jenis, m.nominal, m.ket];
+    });
+    const suffix = fk === "all" ? "semua" : fk;
+    const fn = `mutasi-kas-${suffix}-${todayStamp()}.csv`;
+    downloadFile(buildCSV(MUTASI_CSV_HEADERS, rows), fn, "text/csv;charset=utf-8;");
+    setIOStatus("ioMutasiStatus", `✓ Berhasil mengekspor ${rows.length} transaksi (${suffix}) ke ${fn}`, true);
+    toast(`CSV Mutasi (${rows.length} baris) diunduh!`);
+  }
+
+  function exportMutasiJSON() {
+    const payload = {
+      tipe: "mutasi_kas_portal_rt",
+      versi: "1.6",
+      exportedAt: new Date().toISOString(),
+      saldoKas: appData.kas,
+      saldoPemakaman: appData.saldoPemakaman,
+      mutasi: appData.mutasi
+    };
+    const fn = `mutasi-kas-${todayStamp()}.json`;
+    downloadFile(JSON.stringify(payload, null, 2), fn, "application/json;charset=utf-8;");
+    setIOStatus("ioMutasiStatus", `✓ Berhasil mengekspor ${appData.mutasi.length} transaksi ke ${fn}`, true);
+    toast("File JSON Mutasi Kas diunduh!");
+  }
+
+  function downloadTemplateMutasiCSV() {
+    const sample = [
+      ["", "18 Des 2026", "kebersihan", "Kas Kebersihan", "masuk", 250000, "Setoran iuran sampah 10 rumah"],
+      ["", "18 Des 2026", "operasional", "Operasional RT", "keluar", 75000, "Beli lampu LED jalan gang A"]
+    ];
+    downloadFile(buildCSV(MUTASI_CSV_HEADERS, sample), "template-mutasi-kas-rt04.csv", "text/csv;charset=utf-8;");
+    toast("Template CSV Mutasi diunduh!");
+  }
+
+  function normalizeJenis(raw) {
+    const s = String(raw || "").trim().toLowerCase();
+    if (s === "masuk" || s === "pemasukan" || s === "in" || s === "+" || s === "kredit") return "masuk";
+    if (s === "keluar" || s === "pengeluaran" || s === "out" || s === "-" || s === "debit") return "keluar";
+    return null;
+  }
+
+  function importMutasiFile() {
+    readSelectedFile("mutasiFileInput", (text, filename) => {
+      const mode = document.getElementById("mutasiImportMode").value;
+      const syncSaldo = document.getElementById("mutasiSyncSaldo").checked;
+      let rawList = [];
+
+      if (filename.toLowerCase().endsWith(".json") || text.trim().startsWith("{") || text.trim().startsWith("[")) {
+        const obj = JSON.parse(text);
+        rawList = Array.isArray(obj) ? obj : (Array.isArray(obj.mutasi) ? obj.mutasi : null);
+        if (!rawList) throw new Error("Format JSON tidak memiliki daftar 'mutasi'.");
+      } else {
+        rawList = parseCSV(text);
+        if (rawList.length === 0) throw new Error("File CSV kosong atau header tidak valid.");
+      }
+
+      const validItems = [];
+      let skippedInvalid = 0;
+      const seed = Date.now();
+      rawList.forEach((r, idx) => {
+        const pk = inferPosKey(r);
+        const jenis = normalizeJenis(r.jenis);
+        const nominal = parseRpNumber(r.nominal);
+        if (!pk || !jenis || nominal <= 0) { skippedInvalid++; return; }
+        const rawId = r.id !== undefined && String(r.id).trim() !== "" ? String(r.id).trim() : "";
+        validItems.push({
+          rawId,
+          id: rawId ? (isNaN(Number(rawId)) ? rawId : Number(rawId)) : (seed + idx),
+          tgl: String(r.tgl || r.tanggal || todayTextID()).trim(),
+          posKey: pk,
+          pos: POS_LABELS[pk],
+          jenis,
+          nominal,
+          ket: String(r.ket || r.keterangan || "Transaksi Kas RT").trim()
+        });
+      });
+
+      if (validItems.length === 0) {
+        throw new Error(`Tidak ada baris transaksi valid (${skippedInvalid} baris dilewati). Cek kolom pos_kode, jenis (masuk/keluar), dan nominal.`);
+      }
+
+      const existingIds = new Set(appData.mutasi.map(m => String(m.id)));
+      const existingPrints = new Set(appData.mutasi.map(m => `${m.tgl}|${inferPosKey(m)}|${m.jenis}|${m.nominal}|${m.ket}`));
+
+      let toApply = validItems;
+      let skippedDup = 0;
+      if (mode === "merge") {
+        toApply = validItems.filter(it => {
+          const print = `${it.tgl}|${it.posKey}|${it.jenis}|${it.nominal}|${it.ket}`;
+          if ((it.rawId && existingIds.has(it.rawId)) || (!it.rawId && existingPrints.has(print))) {
+            skippedDup++;
+            return false;
+          }
+          return true;
+        });
+        if (toApply.length === 0) {
+          setIOStatus("ioMutasiStatus", `Semua baris (${skippedDup}) sudah ada di riwayat mutasi. Tidak ada data baru yang ditambahkan.`, true);
+          return;
+        }
+      }
+
+      const saldoNote = syncSaldo
+        ? (mode === "replace"
+            ? "\n⚠ PERHATIAN: Saldo 5 pos kas akan DIHITUNG ULANG dari nol berdasarkan file ini!"
+            : "\n• Saldo kas akan ikut ditambah/dikurangi dari transaksi baru.")
+        : "\n• Saldo kas saat ini TIDAK diubah (hanya memperbarui riwayat).";
+
+      if (!confirm(`Siap mengimpor ${toApply.length} transaksi dari "${filename}" (${mode === "replace" ? "GANTI SEMUA" : "GABUNG"}).${skippedDup ? `\nDuplikat dilewati: ${skippedDup}` : ""}${skippedInvalid ? `\nBaris tidak valid dilewati: ${skippedInvalid}` : ""}${saldoNote}\n\nLanjutkan?`)) return;
+
+      const cleanItems = toApply.map(({ rawId, ...rest }) => rest);
+      if (mode === "replace") {
+        appData.mutasi = cleanItems;
+        if (syncSaldo) {
+          Object.keys(appData.kas).forEach(k => appData.kas[k].saldo = 0);
+          appData.saldoPemakaman = 0;
+          cleanItems.forEach(m => {
+            const d = m.jenis === "masuk" ? m.nominal : -m.nominal;
+            if (m.posKey === "pemakaman") appData.saldoPemakaman = Math.max(0, appData.saldoPemakaman + d);
+            else appData.kas[m.posKey].saldo = Math.max(0, appData.kas[m.posKey].saldo + d);
+          });
+        }
+      } else {
+        appData.mutasi = [...cleanItems, ...appData.mutasi];
+        if (syncSaldo) {
+          cleanItems.forEach(m => {
+            const d = m.jenis === "masuk" ? m.nominal : -m.nominal;
+            if (m.posKey === "pemakaman") appData.saldoPemakaman = Math.max(0, appData.saldoPemakaman + d);
+            else appData.kas[m.posKey].saldo = Math.max(0, appData.kas[m.posKey].saldo + d);
+          });
+        }
+      }
+
+      saveStorage();
+      setIOStatus("ioMutasiStatus", `✓ Impor mutasi berhasil: ${cleanItems.length} transaksi diproses (${skippedDup} duplikat, ${skippedInvalid} tidak valid dilewati).`, true);
+      toast(`${cleanItems.length} transaksi mutasi diimpor!`);
+    }, "ioMutasiStatus");
+  }
+
+  // --- 9D. Backup / Restore Penuh (JSON) ---
+  function exportFullBackupJSON() {
+    const fn = `backup-lengkap-portal-rt04-${todayStamp()}.json`;
+    downloadFile(JSON.stringify(appData, null, 2), fn, "application/json;charset=utf-8;");
+    setIOStatus("ioBackupStatus", `✓ Backup lengkap berhasil diunduh ke ${fn}`, true);
+    toast("Backup lengkap JSON diunduh!");
+  }
+
+  function importFullBackupFile() {
+    readSelectedFile("backupFileInput", (text, filename) => {
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== "object" || (!parsed.warga && !parsed.kas && !parsed.mutasi)) {
+        throw new Error("File JSON bukan backup lengkap Portal RT yang valid.");
+      }
+      const includeUsers = document.getElementById("backupIncludeUsers").checked;
+      const jmlWarga = Array.isArray(parsed.warga) ? parsed.warga.length : 0;
+      const jmlMutasi = Array.isArray(parsed.mutasi) ? parsed.mutasi.length : 0;
+      if (!confirm(`Pulihkan seluruh portal dari "${filename}"?\n• Rumah: ${jmlWarga}\n• Mutasi: ${jmlMutasi}\n• Akun Pengurus: ${includeUsers ? "Ikut dipulihkan" : "Tetap pakai akun saat ini"}\n\nData saat ini akan tertimpa.`)) return;
+
+      const prevUsers = clone(appData.users);
+      const prevCurr = currentUser ? clone(currentUser) : null;
+      const restored = {
+        ...clone(DEFAULT_DATA),
+        ...parsed,
+        identitas: { ...DEFAULT_DATA.identitas, ...(parsed.identitas || {}) },
+        demografi: { ...DEFAULT_DATA.demografi, ...(parsed.demografi || {}) },
+        kas: {
+          kebersihan: { ...DEFAULT_DATA.kas.kebersihan, ...((parsed.kas || {}).kebersihan || {}) },
+          keamanan: { ...DEFAULT_DATA.kas.keamanan, ...((parsed.kas || {}).keamanan || {}) },
+          operasional: { ...DEFAULT_DATA.kas.operasional, ...((parsed.kas || {}).operasional || {}) },
+          aset: { ...DEFAULT_DATA.kas.aset, ...((parsed.kas || {}).aset || {}) }
+        },
+        users: (includeUsers && Array.isArray(parsed.users) && parsed.users.length > 0) ? parsed.users : prevUsers,
+        mutasi: Array.isArray(parsed.mutasi) ? parsed.mutasi.map((m, idx) => ({
+          ...m,
+          id: m.id || (Date.now() + idx),
+          posKey: inferPosKey(m) || "operasional"
+        })) : [],
+        warga: Array.isArray(parsed.warga) ? parsed.warga.map(normalizeHouse) : [],
+        bansosRecipients: Array.isArray(parsed.bansosRecipients) ? parsed.bansosRecipients : []
+      };
+
+      appData = restored;
+      if (prevCurr) {
+        const stillExists = appData.users.find(u => u.username.toLowerCase() === prevCurr.username.toLowerCase());
+        currentUser = stillExists || appData.users[0];
+        if (currentUser) saveSession(currentUser);
+      }
+      saveStorage();
+      syncAdminState();
+      setIOStatus("ioBackupStatus", `✓ Backup lengkap berhasil dipulihkan dari ${filename} (${jmlWarga} rumah, ${jmlMutasi} mutasi).`, true);
+      toast("Backup lengkap berhasil dipulihkan!");
+    }, "ioBackupStatus");
+  }
+
+  // ===== MODAL MUTASI FILTER PER POS =====
+  function openMutasiModal(filterKey) {
+    currentMutasiFilter = filterKey || "all";
+    renderMutasiModal();
+    openModal("modalMutasi");
+  }
+  function setMutasiFilter(key) {
+    currentMutasiFilter = key;
+    renderMutasiModal();
+  }
+  function renderMutasiModal() {
+    const filters = [
+      { key: "all", label: "Semua" },
+      { key: "kebersihan", label: "Kebersihan" },
+      { key: "keamanan", label: "Keamanan" },
+      { key: "operasional", label: "Operasional" },
+      { key: "aset", label: "Aset Kursi" },
+      { key: "pemakaman", label: "Pemakaman" }
+    ];
+    const titleObj = filters.find(f => f.key === currentMutasiFilter);
+    document.getElementById("mutasiTitle").textContent = currentMutasiFilter === "all"
+      ? "Riwayat Mutasi Kas RT"
+      : `Mutasi ${titleObj ? titleObj.label : ""}`;
+
+    document.getElementById("mutasiFilterChips").innerHTML = filters.map(f => `
+      <button class="chip ${currentMutasiFilter === f.key ? "active" : ""}" onclick="setMutasiFilter('${f.key}')">${f.label}</button>
+    `).join("");
+
+    const list = appData.mutasi.filter(m => currentMutasiFilter === "all" || inferPosKey(m) === currentMutasiFilter);
+    const totalMasuk = list.filter(m => m.jenis === "masuk").reduce((s, m) => s + Number(m.nominal || 0), 0);
+    const totalKeluar = list.filter(m => m.jenis === "keluar").reduce((s, m) => s + Number(m.nominal || 0), 0);
+
+    document.getElementById("mutasiSummary").innerHTML = `
+      <div class="row-between">
+        <span>Total Masuk: <strong style="color:#059669;">+${rp(totalMasuk)}</strong></span>
+        <span>Total Keluar: <strong style="color:#dc2626;">-${rp(totalKeluar)}</strong></span>
+      </div>
+    `;
+
+    document.getElementById("mutasiList").innerHTML = list.length === 0
+      ? `<p class="sub" style="text-align:center;padding:14px 0;">Belum ada riwayat mutasi pada pos ini.</p>`
+      : list.map(m => `
+        <div style="padding:10px;border:1px solid var(--border);border-radius:12px;font-size:12px;">
+          <div class="row-between">
+            <strong>${esc(POS_LABELS[inferPosKey(m)] || m.pos)}</strong>
+            <span style="font-weight:800;color:${m.jenis === 'masuk' ? '#059669' : '#dc2626'};">
+              ${m.jenis === 'masuk' ? '+' : '-'}${rp(m.nominal)}
+            </span>
+          </div>
+          <div class="sub">${esc(m.tgl)} • ${esc(m.ket)}</div>
+        </div>
+      `).join("");
+  }
+
+  // ===== RENDER PUBLIC UI =====
+  function onCekPeriodChange() {
+    selectedCekMonth = Number(document.getElementById("cekMonthSel").value);
+    selectedCekYear = Number(document.getElementById("cekYearSel").value);
+    document.getElementById("matrixYearSel").value = String(selectedCekYear);
+    renderCekSection();
+  }
+  function syncMatrixYear() {
+    selectedCekYear = Number(document.getElementById("matrixYearSel").value);
+    document.getElementById("cekYearSel").value = String(selectedCekYear);
+    renderCekSection();
+  }
+
+  function renderCekSection() {
+    const unpaid = appData.warga.filter(w => getMonthStatus(w, selectedCekYear, selectedCekMonth) === "belum");
+    document.getElementById("badgeUnpaidCount").textContent = unpaid.length;
+    const totalUnpaidKK = unpaid.reduce((s, w) => s + Math.max(1, w.kks.length), 0);
+    const bar = document.getElementById("unpaidAlertBar");
+    const mName = BULAN_NAMES[selectedCekMonth];
+    if (unpaid.length > 0) {
+      bar.className = "unpaid-strip warn";
+      bar.innerHTML = `<span>⚠ ${unpaid.length} Rumah (${totalUnpaidKK} KK) belum lunas ${mName} ${selectedCekYear}</span><span>Lihat →</span>`;
+    } else {
+      bar.className = "unpaid-strip ok";
+      bar.innerHTML = `<span>✓ Seluruh rumah lunas iuran ${mName} ${selectedCekYear}!</span><span>Cek →</span>`;
+    }
+
+    document.getElementById("houseQuickChips").innerHTML = appData.warga.slice(0, 6).map(w => `
+      <button class="chip" data-rumah="${esc(w.rumah)}" onclick="quickHouse(this.dataset.rumah)">${esc(w.rumah)}</button>
+    `).join("");
+
+    renderHouseSearch(document.getElementById("searchHouseInput").value);
+    renderUnpaidList();
+    renderMatrix();
+  }
+
+  function quickHouse(code) {
+    switchCekTab("cekPaneSearch", document.getElementById("btnCekTabSearch"));
+    document.getElementById("searchHouseInput").value = code;
+    renderHouseSearch(code);
+  }
+
+  function quickMarkPaid(rumah) {
+    if (!currentUser) return toast("Khusus Pengurus / Admin.");
+    const w = appData.warga.find(x => x.rumah === rumah);
+    if (!w || w.kategori !== "reguler") return;
+    if (!w.bulanan) w.bulanan = {};
+    const key = ymKey(selectedCekYear, selectedCekMonth);
+    if (w.bulanan[key]) return;
+    w.bulanan[key] = true;
+    w.rutin = "Lunas";
+    const bNom = appData.identitas.iuranKebersihan || 25000;
+    const aNom = appData.identitas.iuranKeamanan || 30000;
+    if (bNom > 0) {
+      appData.kas.kebersihan.saldo += bNom;
+      addMutasi("kebersihan", "masuk", bNom, `Iuran kebersihan ${w.rumah} (${BULAN_SHORT[selectedCekMonth]} ${selectedCekYear})`);
+    }
+    if (aNom > 0) {
+      appData.kas.keamanan.saldo += aNom;
+      addMutasi("keamanan", "masuk", aNom, `Iuran keamanan ${w.rumah} (${BULAN_SHORT[selectedCekMonth]} ${selectedCekYear})`);
+    }
+    saveStorage();
+    toast(`${rumah} ditandai Lunas ${BULAN_SHORT[selectedCekMonth]} ${selectedCekYear}!`);
+  }
+
+  function toggleMatrixCell(rumah, year, monthIdx) {
+    if (!currentUser) return;
+    const w = appData.warga.find(x => x.rumah === rumah);
+    if (!w || w.kategori !== "reguler") return;
+    if (!w.bulanan) w.bulanan = {};
+    const key = ymKey(year, monthIdx);
+    const nextVal = !w.bulanan[key];
+    w.bulanan[key] = nextVal;
+    if (year === selectedCekYear && monthIdx === selectedCekMonth) {
+      w.rutin = nextVal ? "Lunas" : "Belum";
+    }
+    saveStorage();
+    toast(`${rumah} • ${BULAN_SHORT[monthIdx]} ${year} → ${nextVal ? "Lunas ✓" : "Belum ✗"}`);
+  }
+
+  function renderUnpaidList() {
+    const box = document.getElementById("unpaidListBox");
+    const unpaid = appData.warga.filter(w => getMonthStatus(w, selectedCekYear, selectedCekMonth) === "belum");
+    const tarif = (appData.identitas.iuranKebersihan || 25000) + (appData.identitas.iuranKeamanan || 30000);
+    const mName = `${BULAN_NAMES[selectedCekMonth]} ${selectedCekYear}`;
+
+    if (unpaid.length === 0) {
+      box.innerHTML = `
+        <div style="background:var(--primary-light);border:1px solid #a7f3d0;padding:14px;border-radius:12px;text-align:center;font-size:12px;color:#065f46;font-weight:700;">
+          ✓ Alhamdulillah, seluruh rumah sudah melunasi iuran rutin ${mName}.
+        </div>`;
+      return;
+    }
+    const totalPotensi = unpaid.length * tarif;
+    box.innerHTML = `
+      <div style="background:#fef2f2;border:1px solid #fecaca;padding:9px 11px;border-radius:10px;font-size:11px;color:#991b1b;">
+        <strong>Rekap ${mName}:</strong> ${unpaid.length} rumah belum bayar (Estimasi tagihan: <strong>${rp(totalPotensi)}</strong>)
+      </div>
+      ${unpaid.map(w => {
+        const kkNames = w.kks.length > 0 ? w.kks.map(k => esc(k.nama)).join(", ") : esc(w.inisial);
+        return `
+          <div class="unpaid-card">
+            <div class="row-between">
+              <div>
+                <strong>Blok ${esc(w.rumah)}</strong> • ${esc(w.inisial)}<br/>
+                <span class="sub" style="font-size:11px;">KK: ${kkNames} • Tagihan ${rp(tarif)}</span>
+              </div>
+              <div style="display:flex;gap:5px;flex-shrink:0;">
+                <button class="btn-sm" data-rumah="${esc(w.rumah)}" onclick="quickHouse(this.dataset.rumah)">Detail</button>
+                ${currentUser ? `<button class="btn-primary" style="padding:6px 9px;font-size:11px;" data-rumah="${esc(w.rumah)}" onclick="quickMarkPaid(this.dataset.rumah)">Lunas</button>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    `;
+  }
+
+  function renderMatrix() {
+    const yr = Number(document.getElementById("matrixYearSel").value) || selectedCekYear;
+    const isAdm = !!currentUser;
+    const headerMonths = BULAN_1.map((b, i) => `<th title="${BULAN_NAMES[i]}">${b}</th>`).join("");
+    const rows = appData.warga.map(w => {
+      let paidCount = 0, wajib = w.kategori === "reguler";
+      const cells = BULAN_1.map((_, mIdx) => {
+        const st = getMonthStatus(w, yr, mIdx);
+        if (st === "lunas") {
+          paidCount++;
+          return `<td class="cell-ok ${isAdm ? "cell-clickable" : ""}" data-rumah="${esc(w.rumah)}" ${isAdm ? `onclick="toggleMatrixCell(this.dataset.rumah, ${yr}, ${mIdx})"` : ""} title="${BULAN_NAMES[mIdx]}: Lunas">✓</td>`;
+        }
+        if (st === "belum") {
+          return `<td class="cell-no ${isAdm ? "cell-clickable" : ""}" data-rumah="${esc(w.rumah)}" ${isAdm ? `onclick="toggleMatrixCell(this.dataset.rumah, ${yr}, ${mIdx})"` : ""} title="${BULAN_NAMES[mIdx]}: Belum Lunas">✗</td>`;
+        }
+        return `<td class="cell-na" title="${w.kategori === "subsidi" ? "Bebas Iuran" : "Rumah Kosong"}">–</td>`;
+      }).join("");
+      return `
+        <tr>
+          <td class="col-sticky">${esc(w.rumah)} <span style="font-weight:400;color:#64748b;font-size:10px;">${esc(w.inisial.slice(0, 10))}</span></td>
+          ${cells}
+          <td style="font-weight:700;color:${wajib ? "var(--text)" : "#94a3b8"};">${wajib ? `${paidCount}/12` : "–"}</td>
+        </tr>
+      `;
+    }).join("");
+
+    document.getElementById("matrixWrap").innerHTML = `
+      <table class="matrix-table">
+        <thead>
+          <tr>
+            <th class="col-sticky">Rumah</th>
+            ${headerMonths}
+            <th>Tot</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function renderHouseSearch(val) {
+    const box = document.getElementById("houseResult");
+    const q = String(val || "").trim().toUpperCase();
+    if (!q) {
+      box.innerHTML = `<span class="sub">Masukkan nomor blok/rumah di atas untuk melihat rincian iuran bulanan, kursi &amp; pemakaman.</span>`;
+      return;
+    }
+    const w = appData.warga.find(x => x.rumah.toUpperCase() === q);
+    if (!w) {
+      box.innerHTML = `<span style="color:var(--danger);font-weight:700;">Nomor rumah "${esc(q)}" tidak ditemukan.</span>`;
+      return;
+    }
+
+    const st = getMonthStatus(w, selectedCekYear, selectedCekMonth);
+    const badge = st === "lunas"
+      ? `<span class="badge-ok">✓ Lunas</span>`
+      : st === "belum"
+        ? `<span class="badge-no">✗ Belum Lunas</span>`
+        : `<span class="badge-warn">${w.kategori === "subsidi" ? "Bebas Iuran" : "Rumah Kosong"}</span>`;
+
+    const miniGrid = w.kategori === "reguler" ? `
+      <div class="mini-months">
+        ${BULAN_SHORT.map((bm, i) => {
+          const ms = getMonthStatus(w, selectedCekYear, i);
+          return `<div class="mini-m ${ms === "lunas" ? "cell-ok" : "cell-no"}">${bm} ${ms === "lunas" ? "✓" : "✗"}</div>`;
+        }).join("")}
+      </div>
+    ` : "";
+
+    const ks = getKursiStatus(w);
+    const kkHtml = w.kks.length === 0
+      ? `<div class="sub" style="margin-top:4px;">Tidak ada kepesertaan KK aktif.</div>`
+      : w.kks.map(kk => {
+          const pct = kk.target > 0 ? Math.min(100, Math.round((kk.masuk / kk.target) * 100)) : 100;
+          const sisa = Math.max(0, kk.target - kk.masuk);
+          return `
+            <div style="background:#fff;border:1px solid var(--border);padding:10px;border-radius:10px;margin-top:6px;">
+              <div class="row-between">
+                <strong>${esc(kk.kode)}: ${esc(kk.nama)}</strong>
+                <span style="font-weight:700;">${kk.target === 0 ? "Bebas Iuran" : (sisa === 0 ? "✓ Lunas (100%)" : `${fmtPct(kk.masuk, kk.target)} • Sisa ${rp(sisa)}`)}</span>
+              </div>
+              ${kk.target > 0 ? `
+                <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+                <div class="sub">Terkumpul: ${rp(kk.masuk)} / ${rp(kk.target)}</div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+
+    const tarif = (appData.identitas.iuranKebersihan || 25000) + (appData.identitas.iuranKeamanan || 30000);
+    box.innerHTML = `
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong>Blok ${esc(w.rumah)} (${esc(w.inisial)})</strong>
+        ${badge}
+      </div>
+      <div style="margin-bottom:10px;">
+        <div class="sub"><strong>Iuran Rutin ${BULAN_NAMES[selectedCekMonth]} ${selectedCekYear} (${rp(tarif)}):</strong> ${st === "lunas" ? "Lunas" : st === "belum" ? "Belum Lunas" : w.rutin}</div>
+        ${miniGrid}
+      </div>
+      <div style="margin-bottom:10px;">
+        <div class="row-between">
+          <strong>Dana Aset Kursi</strong>
+          <span class="${ks.cls}">${esc(ks.label)} ${w.kursiTarget > 0 ? `(${fmtPct(w.kursi, w.kursiTarget)})` : ""}</span>
+        </div>
+        ${w.kursiTarget > 0 ? `
+          <div class="prog-bar"><div class="prog-fill" style="width:${ks.pct}%"></div></div>
+          <div class="sub">Terkumpul: ${rp(w.kursi)} / ${rp(w.kursiTarget)}</div>
+        ` : ""}
+      </div>
+      <div>
+        <strong>Dana Pemakaman (Rp 2 Juta / KK)</strong>
+        ${kkHtml}
+      </div>
+    `;
+  }
+
   function renderPenduduk() {
     const auto = getDemografiAuto();
     const d = appData.demografi;
@@ -1702,7 +3556,6 @@
     document.getElementById("viewDomisiliKontrak").textContent = `${kontrak} KK`;
     document.getElementById("viewDomisiliBarTetap").style.width = `${pctTetap}%`;
     document.getElementById("viewDomisiliBarKontrak").style.width = `${100 - pctTetap}%`;
-
     document.getElementById("viewDomisiliNote").textContent = kontrak > auto.totalKK
       ? "Catatan: Angka KK Kontrak melebihi total KK terdaftar; silakan cek Tab 4 atau Tab 6."
       : `Data per ${d.periode} • Statistik agregat tanpa menampilkan nama/NIK individu demi menjaga privasi warga.`;
@@ -1710,6 +3563,8 @@
 
   function renderAll() {
     const id = appData.identitas;
+    const totals = getHouseTotals();
+
     document.title = `Portal Warga ${id.rtRw}`;
     document.getElementById("hdrRt").textContent = id.rtRw;
     document.getElementById("hdrWilayah").textContent = id.wilayah;
@@ -1720,170 +3575,65 @@
     document.getElementById("viewPosyanduNama").textContent = id.posyanduNama;
     document.getElementById("viewPosyanduDate").textContent = "🗓️ " + appData.posyanduDate;
     document.getElementById("viewPosyanduLoc").textContent = "📍 " + appData.posyanduLoc;
-    document.getElementById("viewKerjaBaktiDate").textContent = "🗓️ " + (appData.kerjaBaktiDate || "Minggu, 27 Desember 2026 • 07.00 – 10.00 WIB");
-    document.getElementById("viewKerjaBaktiLoc").textContent = "📍 " + (appData.kerjaBaktiLoc || "Titik Kumpul: Pos Ronda Utama • Agenda: Pembersihan saluran air & pemotongan rumput liar.");
+    document.getElementById("viewKerjaBaktiTitle").textContent = appData.kerjaBaktiTitle;
+    document.getElementById("viewKerjaBaktiDate").textContent = "🗓️ " + appData.kerjaBaktiDate;
+    document.getElementById("viewKerjaBaktiLoc").textContent = "📍 " + appData.kerjaBaktiLoc;
 
-    const kontaks = appData.kontakDarurat || [
-      { id: 1, nama: "Ambulans / PSC", nomor: "119", warna: "danger" },
-      { id: 2, nama: "Polsek / Keamanan", nomor: "110", warna: "accent" }
-    ];
-    document.getElementById("viewKontakGrid").innerHTML = `
-      <a href="https://wa.me/${normalizeWa(id.waKetua)}" target="_blank" class="kas-item" style="text-decoration:none;color:inherit;">
-        <div class="lbl">Ketua ${rtShort()}</div>
-        <div class="val" style="font-size:13px;color:var(--primary);">Chat WhatsApp →</div>
-      </a>
-      <a href="https://wa.me/${normalizeWa(id.waBendahara)}" target="_blank" class="kas-item" style="text-decoration:none;color:inherit;">
-        <div class="lbl">Bendahara RT</div>
-        <div class="val" style="font-size:13px;color:var(--primary);">Konfirmasi Iuran →</div>
-      </a>
-    ` + kontaks.map(k => `
-      <a href="tel:${esc(k.nomor)}" class="kas-item" style="text-decoration:none;color:inherit;">
-        <div class="lbl">${esc(k.nama)}</div>
-        <div class="val" style="font-size:13px;color:var(--${k.warna || 'accent'});">Panggil ${esc(k.nomor)} →</div>
-      </a>
-    `).join("");
+    document.getElementById("lblKontakRt").textContent = `Ketua ${rtShort()}`;
+    document.getElementById("linkWaKetua").href = `https://wa.me/${normalizeWa(id.waKetua)}`;
+    document.getElementById("linkWaBendahara").href = `https://wa.me/${normalizeWa(id.waBendahara)}`;
 
-    document.getElementById("viewKasGrid").innerHTML = Object.values(appData.kas).map(k => `
-      <div class="kas-item">
-        <div class="lbl">${esc(k.nama)}</div>
-        <div class="val">${rp(k.saldo)}</div>
-        <div class="note">${esc(k.ket)}</div>
-      </div>
-    `).join("");
+    const kasGrid = document.getElementById("viewKasGrid");
+    kasGrid.innerHTML = Object.entries(appData.kas).map(([key, k]) => {
+      let extra = "";
+      if (key === "aset" && totals.kursiTarget > 0) {
+        const pct = Math.min(100, Math.round((k.saldo / totals.kursiTarget) * 100));
+        extra = `
+          <div class="prog-bar" style="margin:5px 0 3px;"><div class="prog-fill" style="width:${pct}%"></div></div>
+          <div style="font-size:10px;color:var(--muted);font-weight:700;">
+            ${fmtPct(k.saldo, totals.kursiTarget)} dr target ${rp(totals.kursiTarget)} (${totals.kursiLunasCount}/${totals.kursiWajibCount} lunas)
+          </div>
+        `;
+      }
+      return `
+        <div class="kas-item">
+          <div class="lbl">${esc(k.nama)}</div>
+          <div class="val">${rp(k.saldo)}</div>
+          <div class="note">${esc(k.ket)}</div>
+          ${extra}
+        </div>
+      `;
+    }).join("");
 
+    const makamPctText = fmtPct(appData.saldoPemakaman, totals.makamTarget);
+    const makamPctWidth = totals.makamTarget > 0 ? Math.min(100, Math.round((appData.saldoPemakaman / totals.makamTarget) * 100)) : 0;
     document.getElementById("viewSaldoPemakaman").textContent = rp(appData.saldoPemakaman);
+    document.getElementById("viewPemakamanPctBadge").textContent = totals.makamTarget > 0 ? `${makamPctText} Terkumpul` : "0%";
+    document.getElementById("viewPemakamanBar").style.width = `${makamPctWidth}%`;
+    document.getElementById("viewPemakamanProgText").textContent = totals.makamTarget > 0
+      ? `Target ${rp(totals.makamTarget)} (${totals.makamWajibCount} KK wajib • ${totals.makamLunasCount} KK lunas). Terkumpul tercatat per KK: ${rp(totals.makamTerkumpul)} (${fmtPct(totals.makamTerkumpul, totals.makamTarget)}).`
+      : `Target Rp 2.000.000 / KK (dapat dicicil). Tersimpan terpisah untuk santunan & pemulasaraan.`;
+
     document.getElementById("viewBansosKuota").textContent = `Terdata: ${appData.bansosRecipients.length} KPM`;
     document.getElementById("viewBansosProg").textContent = appData.bansosProg;
     document.getElementById("viewBansosJadwal").textContent = appData.bansosJadwal;
 
-    document.getElementById("houseQuickChips").innerHTML = appData.warga.slice(0, 6).map(w => `
-      <button class="chip" onclick="quickHouse('${esc(w.rumah)}')">${esc(w.rumah)}</button>
-    `).join("");
-
-    document.getElementById("mutasiList").innerHTML = appData.mutasi.map(m => `
-      <div style="padding:10px;border:1px solid var(--border);border-radius:12px;font-size:12px;">
-        <div class="row-between">
-          <strong>${esc(m.pos)}</strong>
-          <span style="font-weight:800;color:${m.jenis === 'masuk' ? '#059669' : '#dc2626'};">
-            ${m.jenis === 'masuk' ? '+' : '-'}${rp(m.nominal)}
-          </span>
-        </div>
-        <div class="sub">${esc(m.tgl)} • ${esc(m.ket)}</div>
-      </div>
-    `).join("");
-
+    renderCekSection();
     renderPenduduk();
-    renderBelumLunasList();
-  }
-
-  function renderBelumLunasList() {
-    const el = document.getElementById("listBelumLunas");
-    const countEl = document.getElementById("countBelumLunas");
-    if (!el) return;
-
-    // Filter warga yang status rutinnya bukan "Lunas" (misal "Belum" atau lainnya)
-    const belum = appData.warga.filter(w => w.rutin !== "Lunas");
-    countEl.textContent = `${belum.length} warga`;
-
-    if (belum.length === 0) {
-      el.innerHTML = `<div style="color:#059669;font-weight:700;font-size:12px;padding:8px;">🎉 Luar biasa! Seluruh warga sudah melunasi iuran bulanan periode ini.</div>`;
-      return;
-    }
-
-    el.innerHTML = belum.map(w => `
-      <div style="background:#fff;border:1px solid var(--border);padding:10px;border-radius:10px;margin-bottom:6px;font-size:12px;">
-        <div class="row-between">
-          <div>
-            <strong>Blok ${esc(w.rumah)}</strong> — <span style="color:#475569;">${esc(w.inisial)}</span>
-          </div>
-          <span class="badge-no">${esc(w.rutin)}</span>
-        </div>
-        <div class="sub" style="margin-top:4px;">Kebersihan (25rb) &amp; Keamanan (30rb) • Belum Lunas</div>
-      </div>
-    `).join("");
-  }
-
-  function quickHouse(code) {
-    document.getElementById("searchHouseInput").value = code;
-    renderHouseSearch(code);
-  }
-
-  function renderHouseSearch(val) {
-    const box = document.getElementById("houseResult");
-    const q = val.trim().toUpperCase();
-    if (!q) {
-      box.innerHTML = `<span class="sub">Masukkan nomor blok/rumah atau nama warga di atas untuk melihat rincian.</span>`;
-      return;
-    }
-    // Search by rumah OR by nama/angota KK
-    const w = appData.warga.find(x =>
-      x.rumah.toUpperCase() === q ||
-      x.inisial.toUpperCase().includes(q) ||
-      x.kks.some(kk => kk.nama.toUpperCase().includes(q))
-    );
-    if (!w) {
-      box.innerHTML = `<span style="color:var(--danger);font-weight:700;">Data untuk "${esc(q)}" tidak ditemukan (coba No. Rumah atau Nama Warga).</span>`;
-      return;
-    }
-
-    const badge = w.rutin === "Lunas" ? `<span class="badge-ok">✓ Lunas</span>` : `<span class="badge-no">${esc(w.rutin)}</span>`;
-    const kursiPct = w.kursiTarget > 0 ? Math.round((w.kursi / w.kursiTarget) * 100) : 100;
-
-    const kkHtml = w.kks.length === 0
-      ? `<div class="sub" style="margin-top:4px;">Tidak ada kepesertaan KK aktif.</div>`
-      : w.kks.map(kk => {
-          const pct = kk.target > 0 ? Math.round((kk.masuk / kk.target) * 100) : 100;
-          const sisa = Math.max(0, kk.target - kk.masuk);
-          return `
-            <div style="background:#fff;border:1px solid var(--border);padding:10px;border-radius:10px;margin-top:6px;">
-              <div class="row-between">
-                <strong>${esc(kk.kode)}: ${esc(kk.nama)}</strong>
-                <span>${kk.target === 0 ? 'Bebas Iuran' : (sisa === 0 ? '✓ Lunas 2 Jt' : 'Sisa ' + rp(sisa))}</span>
-              </div>
-              ${kk.target > 0 ? `
-                <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
-                <div class="sub">Terkumpul: ${rp(kk.masuk)} / ${rp(kk.target)}</div>
-              ` : ''}
-            </div>
-          `;
-        }).join("");
-
-    box.innerHTML = `
-      <div class="row-between" style="margin-bottom:8px;">
-        <strong>Blok ${esc(w.rumah)} (${esc(w.inisial)})</strong>
-        ${badge}
-      </div>
-      <div style="margin-bottom:10px;">
-        <div class="sub"><strong>Iuran Bulanan (Kebersihan 25rb + Keamanan 30rb):</strong> ${esc(w.rutin)}</div>
-      </div>
-      <div style="margin-bottom:10px;">
-        <div class="row-between">
-          <strong>Dana Aset Kursi (Per Rumah)</strong>
-          <span>${w.kursiTarget > 0 ? rp(w.kursi) + ' / ' + rp(w.kursiTarget) : 'Subsidi'}</span>
-        </div>
-        ${w.kursiTarget > 0 ? `<div class="prog-bar"><div class="prog-fill" style="width:${kursiPct}%"></div></div>` : ''}
-      </div>
-      <div>
-        <strong>Dana Pemakaman (Rp 2 Juta / KK)</strong>
-        ${kkHtml}
-      </div>
-    `;
+    if (document.getElementById("modalMutasi").classList.contains("show")) renderMutasiModal();
   }
 
   function quickBansos(val) {
     document.getElementById("searchBansosInput").value = val;
     renderBansosSearch(val);
   }
-
   function renderBansosSearch(val) {
     const box = document.getElementById("bansosResult");
-    const q = val.trim().toLowerCase();
+    const q = String(val || "").trim().toLowerCase();
     if (q.length < 2) { box.innerHTML = ""; return; }
-
     const matches = appData.bansosRecipients.filter(b =>
       b.rumah.toLowerCase() === q || b.nama.toLowerCase().includes(q)
     );
-
     if (matches.length > 0) {
       box.innerHTML = matches.map(m => `
         <div style="background:#ecfdf5;border:1px solid #6ee7b7;padding:10px;border-radius:10px;font-size:12px;margin-bottom:6px;">
@@ -1893,76 +3643,51 @@
         </div>
       `).join("");
     } else {
-      box.innerHTML = `
-        <div style="background:#f1f5f9;border:1px solid var(--border);padding:10px;border-radius:10px;font-size:12px;">
-          Belum terdaftar dalam daftar penyaluran tahap ini.
-        </div>`;
+      box.innerHTML = `<div style="background:#f1f5f9;border:1px solid var(--border);padding:10px;border-radius:10px;font-size:12px;">Belum terdaftar dalam daftar penyaluran tahap ini.</div>`;
     }
   }
 
   function copyText(type) {
+    if (!currentUser) {
+      toast("Tombol pengingat WA hanya untuk Pengurus / Admin.");
+      return;
+    }
     const id = appData.identitas;
     let text = "";
     if (type === "urgent") {
       text = `*INFO PENTING ${id.rtRw}*\n${id.wilayah}\n\n*${appData.urgentTitle}*\n${appData.urgentBody}`;
     } else if (type === "posyandu") {
       text = `*PENGINGAT ${id.posyanduNama.toUpperCase()} - ${id.rtRw}*\n🗓️ ${appData.posyanduDate}\n📍 ${appData.posyanduLoc}`;
-    } else if (type === "kerjabakti") {
-      text = `*PENGINGAT KERJA BAKTI WARGA - ${id.rtRw}*\n${id.wilayah}\n\n🗓️ ${appData.kerjaBaktiDate || 'Minggu, 27 Desember 2026 • 07.00 – 10.00 WIB'}\n📍 ${appData.kerjaBaktiLoc || 'Titik Kumpul: Pos Ronda Utama • Agenda: Pembersihan saluran air & pemotongan rumput liar.'}\n\nMari bersama-sama menjaga kebersihan dan kesehatan lingkungan RT kita tercinta! 🧹✨`;
-    }
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text);
     } else {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
+      text = `*PENGINGAT KERJA BAKTI - ${id.rtRw}*\n*${appData.kerjaBaktiTitle}*\n🗓️ ${appData.kerjaBaktiDate}\n📍 ${appData.kerjaBaktiLoc}`;
     }
-    toast("Teks pengumuman disalin, siap tempel di WA!");
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+    toast("Teks pengingat WA disalin, siap tempel di grup!");
   }
 
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  // INIT
+  populatePeriodSelectors();
   renderAll();
   syncAdminState();
-
-  // Highlight active nav item on scroll and auto-center
-  const sections = document.querySelectorAll("main section[id]");
-  const navLinks = document.querySelectorAll("nav a");
-
-  window.addEventListener("scroll", () => {
-    let current = "";
-    const scrollPos = window.scrollY + window.innerHeight / 2;
-    sections.forEach(sec => {
-      const secTop = sec.offsetTop;
-      const secHeight = sec.offsetHeight;
-      if (scrollPos >= secTop && scrollPos < secTop + secHeight) {
-        current = sec.getAttribute("id");
-      }
-    });
-
-    // Fallback if scrolled to bottom
-    if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 50) {
-      current = "sec-kontak";
-    }
-
-    navLinks.forEach(link => {
-      link.classList.remove("active");
-      if (link.getAttribute("href") === "#" + current) {
-        link.classList.add("active");
-        link.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-      }
-    });
-  }, { passive: true });
-
-  // Also highlight on click
-  navLinks.forEach(link => {
-    link.addEventListener("click", function() {
-      navLinks.forEach(l => l.classList.remove("active"));
-      this.classList.add("active");
-      this.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-    });
-  });
+  if (!storageAvailable) {
+    toast("Catatan: localStorage browser diblokir, data & sesi login mungkin tidak tersimpan.");
+  }
 </script>
 </body>
 </html>
