@@ -797,7 +797,7 @@
         <option value="kebersihan">Kas Kebersihan</option>
         <option value="keamanan">Kas Keamanan</option>
         <option value="operasional">Kas Operasional RT</option>
-        <option value="aset">Dana Aset Kursi</option>
+ <!-- <option value="aset">Dana Aset Kursi</option> -->
         <option value="pemakaman">Dana Pemakaman (2jt/KK)</option>
       </select>
       <label>Jenis Transaksi</label>
@@ -844,7 +844,7 @@
         <button type="button" id="btnCancelPosKas" class="btn-shortcut" style="display:none;" onclick="resetPosKasForm()">Batal Edit</button>
         <div id="adminPosKasList" style="margin-top:8px;"></div>
         <p style="font-size:10px;color:#94a3b8;margin-top:6px;">
-          *Pos Kebersihan, Keamanan, Aset Kursi &amp; Pemakaman bisa diedit nama/saldo/keterangannya, tetapi dilindungi dari hapus agar iuran otomatis tidak error. Pos Operasional &amp; pos baru bebas ditambah, diedit, atau dihapus.
+          *Pos Kebersihan, Keamanan &amp; Pemakaman bisa diedit nama/saldo/keterangannya, tetapi dilindungi dari hapus agar iuran otomatis tidak error. Pos Operasional &amp; pos baru bebas ditambah, diedit, atau dihapus.
         </p>
       </div>
       <button type="button" class="btn-shortcut" onclick="openDataIOTab('ioPaneMutasi')">📤 Ekspor / Impor Riwayat Mutasi Transaksi →</button>
@@ -1400,7 +1400,7 @@
       <div class="row-between">
         <div>
           <h2>Transparansi 5 Pos Kas RT</h2>
-          <p class="sub">Pemisahan dana rutin, aset &amp; dana duka</p>
+			<p class="sub">Pemisahan dana rutin &amp; dana duka</p>
         </div>
         <button class="btn-sm" onclick="openMutasiModal('all')">Lihat Mutasi</button>
       </div>
@@ -1686,14 +1686,14 @@
       kebersihan: { nama: "Kas Kebersihan", saldo: 1450000, ket: "Iuran Rp 25rb/rmh" },
       keamanan: { nama: "Kas Keamanan", saldo: 2180000, ket: "Iuran Rp 30rb/rmh" },
       operasional: { nama: "Operasional RT", saldo: 925000, ket: "ATK, lampu & umum" },
-      aset: { nama: "Dana Aset Kursi", saldo: 460000, ket: "Target Rp 200rb/rmh" }
+ // aset: { nama: "Dana Aset Kursi", saldo: 460000, ket: "Target Rp 200rb/rmh" }
     },
     saldoPemakaman: 5800000,
     mutasi: [
       { id: 1, tgl: "15 Des 2026", posKey: "kebersihan", pos: "Kas Kebersihan", jenis: "keluar", nominal: 1100000, ket: "Upah petugas sampah Des 2026" },
       { id: 2, tgl: "14 Des 2026", posKey: "keamanan", pos: "Kas Keamanan", jenis: "keluar", nominal: 2400000, ket: "Gaji 2 satpam lingkungan" },
       { id: 3, tgl: "12 Des 2026", posKey: "pemakaman", pos: "Pemakaman", jenis: "masuk", nominal: 400000, ket: "Cicilan dana pemakaman B-04 (KK-2)" },
-      { id: 4, tgl: "10 Des 2026", posKey: "aset", pos: "Dana Aset Kursi", jenis: "masuk", nominal: 50000, ket: "Cicilan kursi B-04 & C-02" },
+     // { id: 4, tgl: "10 Des 2026", posKey: "aset", pos: "Dana Aset Kursi", jenis: "masuk", nominal: 50000, ket: "Cicilan kursi B-04 & C-02" },
       { id: 5, tgl: "05 Des 2026", posKey: "pemakaman", pos: "Pemakaman", jenis: "masuk", nominal: 200000, ket: "Cicilan dana pemakaman C-02 (KK-1)" }
     ],
     bansosProg: "Bantuan Pangan Beras 30 Kg (Alokasi Tahap IV) • Kuota RT: 18 KPM",
@@ -1767,7 +1767,7 @@
     const p = String(m.pos || m.pos_kode || m.pos_nama || "").toLowerCase();
     if (p.includes("bersih") || p.includes("sampah")) return "kebersihan";
     if (p.includes("aman") || p.includes("satpam") || p.includes("ronda")) return "keamanan";
-    if (p.includes("aset") || p.includes("kursi")) return "aset";
+//    if (p.includes("aset") || p.includes("kursi")) return "aset";
     if (p.includes("makam") || p.includes("duka")) return "pemakaman";
     if (p.includes("operasional") || p.includes("umum") || p.includes("rt")) return "operasional";
     return null;
@@ -2454,7 +2454,7 @@
       kursiApplied = Math.min(w.kursiTarget - w.kursi, addKursi);
       w.kursi += kursiApplied;
     }
-    if (syncKas && kursiApplied > 0) {
+//    if (syncKas && kursiApplied > 0) {
       appData.kas.aset.saldo += kursiApplied;
       addMutasi("aset", "masuk", kursiApplied, `Setoran aset kursi ${w.rumah} (${w.inisial})`);
     }
@@ -3434,7 +3434,7 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
       { key: "kebersihan", label: "Kebersihan" },
       { key: "keamanan", label: "Keamanan" },
       { key: "operasional", label: "Operasional" },
-      { key: "aset", label: "Aset Kursi" },
+//      { key: "aset", label: "Aset Kursi" },
       { key: "pemakaman", label: "Pemakaman" }
     ];
     const titleObj = filters.find(f => f.key === currentMutasiFilter);
@@ -3859,7 +3859,7 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
     toast("Catatan: localStorage browser diblokir, data & sesi login mungkin tidak tersimpan.");
   }
 // ===== FITUR TAMBAHAN: KELOLA POS KAS, EDIT/HAPUS MUTASI, KONTAK DARURAT, EXCEL .XLSX & PDF =====
-  const CORE_POS_KEYS = ["kebersihan", "keamanan", "aset", "pemakaman"];
+ const CORE_POS_KEYS = ["kebersihan", "keamanan", "pemakaman"];
 
   function slugifyPosKey(nama) {
     let base = String(nama || "").toLowerCase().trim()
@@ -3871,7 +3871,7 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
 
   function ensureCorePos() {
     if (!appData.kas || typeof appData.kas !== "object") appData.kas = clone(DEFAULT_DATA.kas);
-    ["kebersihan", "keamanan", "aset"].forEach(k => {
+   ["kebersihan", "keamanan"].forEach(k => {
       if (!appData.kas[k]) appData.kas[k] = clone(DEFAULT_DATA.kas[k]);
     });
   }
@@ -6134,8 +6134,8 @@ rows.push(`
     moveDynIuranBelowPemakaman();
     setTimeout(moveDynIuranBelowPemakaman, 200);
   })();
-  // ===== PISAHKAN IURAN TAMBAHAN & PINDAHKAN DANA ASET KURSI =====
-  (function initSeparateDynIuranAndKursi() {
+ // ===== PISAHKAN IURAN TAMBAHAN + SEMBUNYIKAN INPUT KURSI LAMA (BERSIH) =====
+  (function initSeparateDynIuranOnly() {
     function normTxt(s) {
       return String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
     }
@@ -6152,44 +6152,29 @@ rows.push(`
     }
 
     function findDynIuranSection() {
-      const byAuto = document.getElementById("sec-dyn-iuran-auto");
       const cards = Array.from(document.querySelectorAll("section, div.card"));
-      const found = cards.find(el => {
-        if (el === byAuto || el.querySelector(".admin-form")) return false;
+      return cards.find(el => {
+        if (el.querySelector(".admin-form")) return false;
         const h = el.querySelector("h2, h3");
         return h && /^progres\s+iuran\s+tambahan$/i.test((h.textContent || "").trim());
-      });
-      if (found) {
-        if (byAuto) byAuto.remove();
-        return found;
-      }
-      return byAuto || null;
+      }) || null;
     }
 
-    function ensureDynSectionAfterKas(kasSec) {
-      let dynSec = findDynIuranSection();
-      if (!dynSec) {
-        dynSec = document.createElement("section");
-        dynSec.id = "sec-dyn-iuran-auto";
-        dynSec.className = "card";
-        dynSec.innerHTML = '<h2>Progres Iuran Tambahan</h2><div class="kas-grid"></div>';
-        if (kasSec && kasSec.parentNode) {
-          kasSec.parentNode.insertBefore(dynSec, kasSec.nextSibling);
-        }
-      }
-      if (!dynSec.querySelector(".kas-grid")) {
-        const g = document.createElement("div");
-        g.className = "kas-grid";
-        dynSec.appendChild(g);
-      }
-      return dynSec;
+    function findCekIuranSection() {
+      const cards = Array.from(document.querySelectorAll("section, div.card"));
+      return cards.find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const id = (el.id || "").toLowerCase();
+        if (id === "sec-kas" || id === "sec-struktur" || id === "sec-kontak" || id === "sec-dyn-iuran-auto") return false;
+        const h = el.querySelector("h2, h3");
+        const hTxt = h ? (h.textContent || "").trim() : "";
+        return /cek\s*iuran/i.test(hTxt) || /masukkan nomor blok\/rumah/i.test(el.textContent || "");
+      }) || null;
     }
 
     function getCardTitle(card) {
       if (!card) return "";
-      const children = Array.from(card.children);
-      for (const ch of children) {
-        if (ch.dataset && ch.dataset.rt04KursiCtrl === "1") continue;
+      for (const ch of Array.from(card.children)) {
         const txt = (ch.textContent || "").replace(/\s+/g, " ").trim();
         if (txt && txt.length < 70 && !/^rp\b/i.test(txt)) return txt;
       }
@@ -6199,16 +6184,13 @@ rows.push(`
 
     function collectDynIuranTitles(dynGrid) {
       const titles = new Set();
-
       if (dynGrid) {
         Array.from(dynGrid.children).forEach(card => {
-          if (card.dataset && card.dataset.rt04KursiClone === "1") return;
           if (getComputedStyle(card).display === "none") return;
           const t = normTxt(getCardTitle(card));
           if (t) titles.add(t);
         });
       }
-
       if (typeof appData !== "undefined" && appData && Array.isArray(appData.iuranTambahan)) {
         appData.iuranTambahan.forEach(it => {
           if (!it || typeof it !== "object") return;
@@ -6222,41 +6204,13 @@ rows.push(`
           }
         });
       }
-
       return titles;
-    }
-
-    function isKursiCard(card) {
-      const t = normTxt(getCardTitle(card));
-      return /dana\s*aset\s*kursi|^aset\s*kursi\b/i.test(t);
-    }
-
-    function isLoggedIn() {
-      return typeof currentUser !== "undefined" && !!currentUser;
-    }
-
-    function setKursiArchived(flag) {
-      if (!isLoggedIn()) return;
-      if (typeof appData === "undefined" || !appData) return;
-      if (flag) {
-        if (!confirm("Hapus Dana Aset Kursi dari tampilan warga?\n\nRiwayat mutasi lama di Tab 2 tetap aman, dan Anda bisa memulihkannya kembali dari mode pengurus.")) {
-          return;
-        }
-      }
-      appData.kursiArchived = !!flag;
-      if (typeof saveStorage === "function") saveStorage();
-      syncKasAndDynIuran();
-      if (typeof toast === "function") {
-        toast(flag ? "Dana Aset Kursi dihapus dari tampilan." : "Dana Aset Kursi dipulihkan!");
-      }
     }
 
     function updatePosKasCount(kasSec, kasGrid) {
       if (!kasSec || !kasGrid) return;
       const visibleGridCount = Array.from(kasGrid.children).filter(card => {
-        if (card.dataset && (card.dataset.rt04HiddenByDyn === "1" || card.dataset.rt04KursiSrc === "1")) {
-          return false;
-        }
+        if (card.dataset && card.dataset.rt04HiddenByDyn === "1") return false;
         return getComputedStyle(card).display !== "none";
       }).length;
       const hasPemakaman = /saldo\s+dana\s+pemakaman/i.test(kasSec.textContent || "");
@@ -6283,134 +6237,161 @@ rows.push(`
       }
     }
 
-    function syncRestoreBar(kasSec, dynSec, archived) {
+    function hideFieldGroup(id, resetZero) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (resetZero) el.value = "0";
+      const parent = el.parentElement;
+      if (parent && parent.tagName === "DIV" && parent.querySelectorAll("input, select, textarea").length === 1) {
+        if (/kursi/i.test(parent.textContent || "")) {
+          parent.style.display = "none";
+          const grand = parent.parentElement;
+          if (grand && grand.classList && grand.classList.contains("form-row-2")) {
+            const anyVisible = Array.from(grand.children).some(ch => ch.style.display !== "none");
+            if (!anyVisible) grand.style.display = "none";
+          }
+          return;
+        }
+      }
+      const prev = el.previousElementSibling;
+      if (prev && prev.tagName === "LABEL" && /kursi/i.test(prev.textContent || "")) {
+        prev.style.display = "none";
+      }
+      el.style.display = "none";
+    }
+
+    function cleanKursiCopy(root) {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const val = node.nodeValue || "";
+        if (/bulanan,\s*kursi\s*&\s*pemakaman/i.test(val)) {
+          node.nodeValue = val.replace(/bulanan,\s*kursi\s*&\s*pemakaman/gi, "bulanan & pemakaman");
+        }
+      }
+    }
+
+    function hideCekIuranKursiBlocks(cekSec) {
+      if (!cekSec) return;
+      Array.from(cekSec.querySelectorAll("strong")).forEach(st => {
+        if (!/^dana\s*aset\s*kursi$/i.test((st.textContent || "").trim())) return;
+        let target = st.parentElement;
+        if (!target) return;
+        if (target.parentElement && target.parentElement.tagName === "DIV" && !target.parentElement.classList.contains("card")) {
+          const up = target.parentElement;
+          const upTxt = up.textContent || "";
+          if (/terkumpul|bebas|subsidi|kursi/i.test(upTxt) && !/pemakaman|bulanan|kebersihan|keamanan/i.test(upTxt)) {
+            target = up;
+          }
+        }
+        if (!/pemakaman|bulanan|kebersihan|keamanan/i.test(target.textContent || "")) {
+          target.style.display = "none";
+        }
+      });
+      cleanKursiCopy(cekSec);
+    }
+
+    function observeCekIuran(cekSec) {
+      if (!cekSec || cekSec.dataset.rt04CekObs === "1") return;
+      cekSec.dataset.rt04CekObs = "1";
+      const obs = new MutationObserver(() => hideCekIuranKursiBlocks(cekSec));
+      obs.observe(cekSec, { childList: true, subtree: true });
+    }
+
+    function hideLegacyKursiUI() {
+      // Hapus sisa bar pemulihan / clone dari skrip lama jika ada
       const oldRestore = document.getElementById("rt04RestoreKursiBar");
       if (oldRestore) oldRestore.remove();
-      if (!archived || !isLoggedIn()) return;
+      document.querySelectorAll('[data-rt04-kursi-clone="1"]').forEach(el => el.remove());
 
-      const bar = document.createElement("div");
-      bar.id = "rt04RestoreKursiBar";
-      bar.style.cssText = "margin-top:8px;padding:8px 10px;border:1px dashed var(--border,#cbd5e1);border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted,#64748b);";
-      bar.innerHTML = "<span>Dana Aset Kursi sedang disembunyikan.</span>";
+      // Sembunyikan blok Setoran Kursi di Tab 3B (tanpa menyentuh Pemakaman)
+      const box = document.getElementById("inKursiStatusBox");
+      if (box) {
+        let target = box.parentElement;
+        while (target && target.parentElement) {
+          const p = target.parentElement;
+          if (
+            p.classList.contains("admin-form") ||
+            p.querySelector("#inMakamStatusBox, #inAddMakam, button[onclick*='saveWargaCicilan']")
+          ) break;
+          if (p.tagName === "DIV" && p.querySelector("#inKursiStatusSel") && p.querySelector("#inAddKursi")) {
+            target = p;
+            break;
+          }
+          target = p;
+        }
+        if (target && !target.querySelector("#inMakamStatusBox, #inAddMakam, button[onclick*='saveWargaCicilan']")) {
+          target.style.display = "none";
+        }
+      }
+      const selKursi = document.getElementById("inKursiStatusSel");
+      if (selKursi) selKursi.value = "auto";
+      const inpKursi = document.getElementById("inAddKursi");
+      if (inpKursi) inpKursi.value = "0";
+      const btnCicil = document.querySelector("button[onclick*='saveWargaCicilan']");
+      if (btnCicil && /kursi/i.test(btnCicil.textContent || "")) {
+        btnCicil.textContent = "Simpan Setoran Pemakaman";
+      }
 
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = "Pulihkan Dana Aset Kursi";
-      btn.style.cssText = "padding:4px 10px;border-radius:6px;border:1px solid var(--border,#cbd5e1);background:transparent;color:var(--primary,#059669);font-weight:700;font-size:11px;cursor:pointer;";
-      btn.onclick = function() { setKursiArchived(false); };
-      bar.appendChild(btn);
+      // Sembunyikan input kursi di Tab 4 (nilai edit rumah tidak di-nolkan agar arsip lama aman)
+      hideFieldGroup("newRumahKursiAwal", true);
+      hideFieldGroup("editRumahKursi", false);
+      hideFieldGroup("editRumahKursiTarget", false);
+      document.querySelectorAll('option[value="reguler"]').forEach(opt => {
+        if (/kursi/i.test(opt.textContent || "")) {
+          opt.textContent = opt.textContent.replace(/bulanan,\s*kursi\s*&\s*pemakaman/gi, "bulanan & pemakaman");
+        }
+      });
 
-      if (dynSec && getComputedStyle(dynSec).display !== "none") {
-        dynSec.appendChild(bar);
-      } else if (kasSec) {
-        kasSec.appendChild(bar);
+      // Sembunyikan rincian Dana Aset Kursi lama di kartu Cek Iuran
+      const cekSec = findCekIuranSection();
+      if (cekSec) {
+        hideCekIuranKursiBlocks(cekSec);
+        observeCekIuran(cekSec);
       }
     }
 
     function syncKasAndDynIuran() {
       const kasSec = findKasSection();
-      if (!kasSec) return;
-      const kasGrid = kasSec.querySelector(".kas-grid");
-      if (!kasGrid) return;
+      if (kasSec) {
+        const kasGrid = kasSec.querySelector(".kas-grid");
+        if (kasGrid) {
+          const dynSec = findDynIuranSection();
+          const dynGrid = dynSec ? dynSec.querySelector(".kas-grid") : null;
+          const dynTitles = collectDynIuranTitles(dynGrid);
 
-      let dynSec = findDynIuranSection();
-      let dynGrid = dynSec ? dynSec.querySelector(".kas-grid") : null;
+          Array.from(kasGrid.children).forEach(card => {
+            delete card.dataset.rt04HiddenByDyn;
+            const title = normTxt(getCardTitle(card));
+            if (title && dynTitles.has(title)) {
+              card.style.display = "none";
+              card.dataset.rt04HiddenByDyn = "1";
+            } else {
+              card.style.display = "";
+            }
+          });
 
-      document.querySelectorAll('[data-rt04-kursi-clone="1"]').forEach(el => el.remove());
+          if (dynSec && dynGrid) {
+            const realDynCount = Array.from(dynGrid.children).filter(c => getComputedStyle(c).display !== "none").length;
+            dynSec.style.display = realDynCount > 0 ? "" : "none";
+          }
 
-      const dynTitles = collectDynIuranTitles(dynGrid);
-      const archived = (typeof appData !== "undefined" && appData && appData.kursiArchived === true);
-      let kursiSrcCard = null;
-
-      Array.from(kasGrid.children).forEach(card => {
-        delete card.dataset.rt04HiddenByDyn;
-        delete card.dataset.rt04KursiSrc;
-
-        if (isKursiCard(card)) {
-          kursiSrcCard = card;
-          card.style.display = "none";
-          card.dataset.rt04KursiSrc = "1";
-          return;
+          updatePosKasCount(kasSec, kasGrid);
         }
-
-        const title = normTxt(getCardTitle(card));
-        if (title && dynTitles.has(title)) {
-          card.style.display = "none";
-          card.dataset.rt04HiddenByDyn = "1";
-        } else {
-          card.style.display = "";
-        }
-      });
-
-      const realDynCount = dynGrid
-        ? Array.from(dynGrid.children).filter(c => getComputedStyle(c).display !== "none").length
-        : 0;
-
-      if (kursiSrcCard && !archived) {
-        dynSec = ensureDynSectionAfterKas(kasSec);
-        dynGrid = dynSec.querySelector(".kas-grid");
-        dynSec.style.display = "";
-
-        const clone = kursiSrcCard.cloneNode(true);
-        clone.style.display = "";
-        clone.removeAttribute("id");
-        clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
-        delete clone.dataset.rt04KursiSrc;
-        clone.dataset.rt04KursiClone = "1";
-
-        if (isLoggedIn()) {
-          const ctrl = document.createElement("div");
-          ctrl.dataset.rt04KursiCtrl = "1";
-          ctrl.style.cssText = "margin-top:8px;padding-top:6px;border-top:1px dashed var(--border,#cbd5e1);text-align:right;";
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.textContent = "Hapus (Target Tercapai)";
-          delBtn.style.cssText = "padding:3px 8px;border-radius:6px;border:1px solid #ef4444;background:transparent;color:#ef4444;font-size:10.5px;font-weight:700;cursor:pointer;";
-          delBtn.onclick = function() { setKursiArchived(true); };
-          ctrl.appendChild(delBtn);
-          clone.appendChild(ctrl);
-        }
-
-        dynGrid.insertBefore(clone, dynGrid.firstChild);
-      } else if (dynSec) {
-        dynSec.style.display = realDynCount > 0 ? "" : "none";
       }
-
-      updatePosKasCount(kasSec, kasGrid);
-      syncRestoreBar(kasSec, dynSec, archived);
+      hideLegacyKursiUI();
     }
 
-    if (typeof renderPublicDynIuran === "function") {
-      const _origDynSep = renderPublicDynIuran;
-      renderPublicDynIuran = function() {
-        _origDynSep.apply(this, arguments);
-        syncKasAndDynIuran();
-      };
-    }
-
-    if (typeof renderAll === "function") {
-      const _origAllSep = renderAll;
-      renderAll = function() {
-        _origAllSep.apply(this, arguments);
-        syncKasAndDynIuran();
-      };
-    }
-
-    if (typeof renderPublicStruktur === "function") {
-      const _origStrSep = renderPublicStruktur;
-      renderPublicStruktur = function() {
-        _origStrSep.apply(this, arguments);
-        syncKasAndDynIuran();
-      };
-    }
-
-    if (typeof fillAdminForms === "function") {
-      const _origFillSep = fillAdminForms;
-      fillAdminForms = function() {
-        _origFillSep.apply(this, arguments);
-        syncKasAndDynIuran();
-      };
-    }
+    ["renderPublicDynIuran", "renderAll", "renderPublicStruktur", "fillAdminForms"].forEach(fnName => {
+      if (typeof window[fnName] === "function") {
+        const orig = window[fnName];
+        window[fnName] = function() {
+          orig.apply(this, arguments);
+          syncKasAndDynIuran();
+        };
+      }
+    });
 
     syncKasAndDynIuran();
     setTimeout(syncKasAndDynIuran, 250);
