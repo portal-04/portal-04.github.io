@@ -6031,6 +6031,109 @@ rows.push(`
     refreshNavEnhancement();
     setTimeout(refreshNavEnhancement, 150);
   })();
+  // ===== PINDAHKAN PROGRES IURAN TAMBAHAN KE BAWAH PROGRES PEMAKAMAN =====
+  (function initMoveDynIuranBelowPemakaman() {
+    function findDynIuranSection() {
+      const candidates = Array.from(document.querySelectorAll("section, div.card"));
+      return candidates.find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const h = el.querySelector("h2, h3");
+        return h && /^progres\s+iuran\s+tambahan$/i.test((h.textContent || "").trim());
+      }) || null;
+    }
+
+    function isPublicContentCard(el, dynSec) {
+      if (!el || el === dynSec) return false;
+      const tag = (el.tagName || "").toLowerCase();
+      if (tag === "header" || tag === "nav" || tag === "footer" || tag === "script" || tag === "style") return false;
+      const id = (el.id || "").toLowerCase();
+      if (id === "sec-struktur" || id === "sec-kontak" || id === "cloudsyncbar") return false;
+      if (/admin|login|modal|toast/.test(id)) return false;
+      if (el.classList && el.classList.contains("admin-form")) return false;
+      if (el.querySelector && el.querySelector(".admin-form")) return false;
+      return true;
+    }
+
+    function findPemakamanTarget(host, dynSec) {
+      const siblings = Array.from(host.children).filter(el => isPublicContentCard(el, dynSec));
+      let best = null;
+      let bestScore = 0;
+
+      for (const el of siblings) {
+        let score = 0;
+        const headings = Array.from(el.querySelectorAll("h1, h2, h3, h4"));
+        const headingTexts = headings.map(h => (h.textContent || "").trim());
+
+        if (headingTexts.some(t => /progres.*pemakaman|pemakaman.*progres/i.test(t))) {
+          score = 100;
+        } else {
+          const shortEls = Array.from(el.querySelectorAll("h1, h2, h3, h4, h5, strong, b, p, div, span"));
+          const hasProgresPemakaman = shortEls.some(node => {
+            if (node.children.length > 2) return false;
+            const txt = (node.textContent || "").trim();
+            return txt.length > 0 && txt.length < 80 && /progres.*pemakaman|pemakaman.*progres/i.test(txt);
+          });
+          if (hasProgresPemakaman) {
+            score = 80;
+          } else if (headingTexts.some(t => /pemakaman/i.test(t))) {
+            score = 60;
+          } else {
+            const hasPemakamanText = /pemakaman/i.test(el.textContent || "");
+            const hasProgressBar = !!el.querySelector('progress, [style*="width:"][style*="%"]');
+            const id = (el.id || "").toLowerCase();
+            if (hasPemakamanText && hasProgressBar && id !== "sec-penduduk" && id !== "sec-bansos") {
+              score = 40;
+            } else if (id === "sec-kas" || headingTexts.some(t => /transparansi.*kas|saldo\s*kas/i.test(t))) {
+              score = 20;
+            }
+          }
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          best = el;
+        }
+      }
+      return best;
+    }
+
+    function moveDynIuranBelowPemakaman() {
+      const dynSec = findDynIuranSection();
+      if (!dynSec || !dynSec.parentNode) return;
+      const host = dynSec.parentNode;
+      const target = findPemakamanTarget(host, dynSec);
+      if (!target || target === dynSec) return;
+      if (target.nextElementSibling === dynSec) return;
+      host.insertBefore(dynSec, target.nextSibling);
+    }
+
+    if (typeof renderPublicDynIuran === "function") {
+      const _origDynMove = renderPublicDynIuran;
+      renderPublicDynIuran = function() {
+        _origDynMove.apply(this, arguments);
+        moveDynIuranBelowPemakaman();
+      };
+    }
+
+    if (typeof renderPublicStruktur === "function") {
+      const _origStrMove = renderPublicStruktur;
+      renderPublicStruktur = function() {
+        _origStrMove.apply(this, arguments);
+        moveDynIuranBelowPemakaman();
+      };
+    }
+
+    if (typeof renderAll === "function") {
+      const _origAllMove = renderAll;
+      renderAll = function() {
+        _origAllMove.apply(this, arguments);
+        moveDynIuranBelowPemakaman();
+      };
+    }
+
+    moveDynIuranBelowPemakaman();
+    setTimeout(moveDynIuranBelowPemakaman, 200);
+  })();
 </script>
 </body>
 </html>
