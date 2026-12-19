@@ -1946,6 +1946,7 @@
     appData.lastUpdate = todayTextID();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      if (typeof syncSaveAppData === 'function') syncSaveAppData(appData);
     } catch (e) {
       storageAvailable = false;
       toast("Peringatan: Penyimpanan browser penuh atau diblokir.");
@@ -7205,6 +7206,76 @@ function renderPublicDynIuran() {
     setTimeout(applyKasBoxStyle, 250);
     setTimeout(applyKasBoxStyle, 1100);
   })();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://afhamcoslggmvmxzoebi.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmaGFtY29zbGdnbXZteHpvZWJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODU1NDQsImV4cCI6MjExMzI2MTU0NH0.73zbRNgGEQiA1arvJHm1gUzP4XQBNLLujQHhC3sA2Ec";
+  
+  let sbClient = null;
+  try {
+    if (window.supabase) {
+      sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      console.log('Supabase client initialized.');
+    }
+  } catch(e) { console.error('Supabase init failed:', e); }
+
+  async function syncLoadAppData() {
+    if (!sbClient) return null;
+    try {
+      const { data, error } = await sbClient
+        .from('portal_data')
+        .select('data')
+        .eq('key', 'main_data')
+        .single();
+      if (data && data.data) {
+        console.log('Loaded data from Supabase cloud.');
+        return data.data;
+      }
+    } catch(err) {
+      console.error('Fetch cloud data error:', err);
+    }
+    return null;
+  }
+
+  async function syncSaveAppData(appDataObj) {
+    if (!sbClient) return;
+    try {
+      const { error } = await sbClient
+        .from('portal_data')
+        .upsert({ key: 'main_data', data: appDataObj, updated_at: new Date() }, { onConflict: 'key' });
+      if (error) console.error('Cloud save error:', error);
+      else console.log('Saved data to Supabase cloud successfully.');
+    } catch(err) {
+      console.error('Cloud save error:', err);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    if (!sbClient) return;
+    const cloudData = await syncLoadAppData();
+    if (cloudData && typeof appData !== 'undefined') {
+      appData = cloudData;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e){}
+      if (typeof renderAll === 'function') renderAll();
+      if (typeof updateDashboard === 'function') updateDashboard();
+    }
+
+    sbClient
+      .channel('public:portal_data')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_data' }, payload => {
+        if (payload.new && payload.new.data) {
+          console.log('Realtime update received from another device.');
+          appData = payload.new.data;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e){}
+          if (typeof renderAll === 'function') renderAll();
+          if (typeof updateDashboard === 'function') updateDashboard();
+          if (typeof toast === 'function') toast('🔄 Data diperbarui secara real-time!');
+        }
+      })
+      .subscribe();
+  });
 </script>
 </body>
 </html>
