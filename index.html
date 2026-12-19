@@ -2454,7 +2454,7 @@
       kursiApplied = Math.min(w.kursiTarget - w.kursi, addKursi);
       w.kursi += kursiApplied;
     }
-//    if (syncKas && kursiApplied > 0) {
+if (syncKas && kursiApplied > 0 && appData.kas.aset) {
       appData.kas.aset.saldo += kursiApplied;
       addMutasi("aset", "masuk", kursiApplied, `Setoran aset kursi ${w.rumah} (${w.inisial})`);
     }
