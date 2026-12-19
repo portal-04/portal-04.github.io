@@ -5721,6 +5721,228 @@ rows.push(`
   renderPublicStruktur();
   mountStrukturAdminUI();
   if (currentUser) renderAdminStrukturList();
+  // ===== NAVIGASI ATAS: MENU STRUKTUR ORGANISASI + PERBAIKAN TOMBOL AKTIF =====
+  (function initNavEnhancement() {
+    let _activeCls = "active";
+    let _lastActiveId = "";
+    let _clickLockTarget = "";
+    let _clickLockUntil = 0;
+    let _rafPending = false;
+
+    function getNavElements() {
+      const sample = document.querySelector(
+        'a[href="#sec-kontak"], a[href="#sec-penduduk"], a[href="#sec-bansos"], a[href="#sec-kas"]'
+      );
+      if (!sample) return null;
+      let container = sample.parentElement;
+      if (!container || container.querySelectorAll('a[href^="#"]').length < 2) {
+        container = sample.closest("nav, header, ul, div") || sample.parentElement;
+      }
+      const items = Array.from(container.querySelectorAll('a[href^="#"]'));
+      if (items.length < 2) return null;
+      return { container, items };
+    }
+
+    function detectActiveClass(items) {
+      if (items.some(a => a.classList.contains("active"))) return "active";
+      const named = items
+        .flatMap(a => Array.from(a.classList))
+        .find(c => /active|current|selected/i.test(c));
+      if (named) return named;
+      const otherClasses = new Set(items.slice(1).flatMap(a => Array.from(a.classList)));
+      const firstOnly = Array.from(items[0].classList).find(c => !otherClasses.has(c));
+      return firstOnly || "active";
+    }
+
+    function detectBaseClasses(items) {
+      const ref = items.find(a => a.getAttribute("href") === "#sec-kontak") || items[items.length - 1];
+      if (!ref) return "";
+      return Array.from(ref.classList).filter(c => c !== _activeCls).join(" ");
+    }
+
+    function ensureStrukturNavLink(nav) {
+      const { container, items } = nav;
+      let link = container.querySelector('a[href="#sec-struktur"]');
+      if (!link) {
+        link = document.createElement("a");
+        link.href = "#sec-struktur";
+        link.textContent = "Struktur Organisasi";
+        link.className = detectBaseClasses(items);
+        const kontakLink = container.querySelector('a[href="#sec-kontak"]');
+        if (kontakLink) container.insertBefore(link, kontakLink);
+        else container.appendChild(link);
+      }
+      const secStr = document.getElementById("sec-struktur");
+      const isVisible = !!(secStr && secStr.style.display !== "none");
+      link.style.display = isVisible ? "" : "none";
+      return link;
+    }
+
+    function getScrollOffset(container) {
+      const sticky = container.closest("nav, header, .tabs, .nav-wrap") || container;
+      const h = sticky ? sticky.getBoundingClientRect().height : 56;
+      return Math.min(Math.max(h, 40), 120) + 18;
+    }
+
+    function scrollPillIntoView(container, el) {
+      if (!container || !el) return;
+      const cRect = container.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      if (eRect.left < cRect.left || eRect.right > cRect.right) {
+        const targetLeft =
+          container.scrollLeft + (eRect.left - cRect.left) - container.clientWidth / 2 + eRect.width / 2;
+        container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+      }
+    }
+
+    function setActiveNav(targetId, doScrollPill) {
+      const nav = getNavElements();
+      if (!nav) return;
+      const { container } = nav;
+      const allItems = Array.from(container.querySelectorAll('a[href^="#"]'));
+      let activeEl = null;
+
+      allItems.forEach(a => {
+        const id = (a.getAttribute("href") || "").slice(1);
+        const isMatch = id === targetId && a.style.display !== "none";
+        a.classList.toggle(_activeCls, isMatch);
+        if (isMatch) activeEl = a;
+      });
+
+      if (activeEl) {
+        _lastActiveId = targetId;
+        if (doScrollPill) scrollPillIntoView(container, activeEl);
+      }
+    }
+
+    function detectCurrentSectionId() {
+      const nav = getNavElements();
+      if (!nav) return "";
+      const { container } = nav;
+      const links = Array.from(container.querySelectorAll('a[href^="#"]'))
+        .filter(a => a.style.display !== "none");
+      const sections = links
+        .map(a => {
+          const id = (a.getAttribute("href") || "").slice(1);
+          const el = id ? document.getElementById(id) : null;
+          return el && getComputedStyle(el).display !== "none" ? { id, el } : null;
+        })
+        .filter(Boolean);
+
+      if (sections.length === 0) return "";
+
+      // Jika sudah digulir sampai paling bawah halaman, aktifkan menu terakhir (Kontak Darurat)
+      const scrollBottom = window.innerHeight + window.scrollY;
+      const docHeight = document.documentElement.scrollHeight;
+      if (window.scrollY > 20 && scrollBottom >= docHeight - 25) {
+        return sections[sections.length - 1].id;
+      }
+
+      const offset = getScrollOffset(container);
+      let current = sections[0].id;
+      for (const s of sections) {
+        if (s.el.getBoundingClientRect().top <= offset) {
+          current = s.id;
+        }
+      }
+      return current;
+    }
+
+    function syncActiveFromScroll() {
+      if (_clickLockTarget && Date.now() < _clickLockUntil) {
+        setActiveNav(_clickLockTarget, false);
+        return;
+      }
+      _clickLockTarget = "";
+      const curId = detectCurrentSectionId();
+      if (curId && curId !== _lastActiveId) {
+        setActiveNav(curId, true);
+      }
+    }
+
+    function bindNavEvents() {
+      const nav = getNavElements();
+      if (!nav) return;
+      const { container } = nav;
+      if (container.dataset.rt04NavBound === "1") return;
+      container.dataset.rt04NavBound = "1";
+
+      container.addEventListener("click", function(ev) {
+        if (!ev.target || !ev.target.closest) return;
+        const a = ev.target.closest('a[href^="#"]');
+        if (!a || !container.contains(a)) return;
+        const id = (a.getAttribute("href") || "").slice(1);
+        const targetEl = id ? document.getElementById(id) : null;
+        if (!targetEl) return;
+
+        ev.preventDefault();
+        _clickLockTarget = id;
+        _clickLockUntil = Date.now() + 900;
+
+        const offset = getScrollOffset(container);
+        const top = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - offset + 6);
+        window.scrollTo({ top, behavior: "smooth" });
+        try { history.replaceState(null, "", "#" + id); } catch (e) {}
+
+        setActiveNav(id, true);
+      });
+
+      window.addEventListener("scroll", function() {
+        if (_rafPending) return;
+        _rafPending = true;
+        requestAnimationFrame(() => {
+          _rafPending = false;
+          syncActiveFromScroll();
+        });
+      }, { passive: true });
+
+      window.addEventListener("hashchange", function() {
+        const hashId = (location.hash || "").slice(1);
+        if (hashId) {
+          _clickLockTarget = hashId;
+          _clickLockUntil = Date.now() + 600;
+          setActiveNav(hashId, true);
+        }
+      });
+    }
+
+    function refreshNavEnhancement() {
+      const nav = getNavElements();
+      if (!nav) return;
+      if (!nav.container.dataset.rt04NavDetected) {
+        _activeCls = detectActiveClass(nav.items);
+        nav.container.dataset.rt04NavDetected = "1";
+      }
+      ensureStrukturNavLink(nav);
+      bindNavEvents();
+
+      const offset = getScrollOffset(nav.container);
+      Array.from(nav.container.querySelectorAll('a[href^="#"]')).forEach(a => {
+        const id = (a.getAttribute("href") || "").slice(1);
+        const el = id ? document.getElementById(id) : null;
+        if (el) el.style.scrollMarginTop = offset + "px";
+      });
+
+      const hashId = (location.hash || "").slice(1);
+      const hasHash = Array.from(nav.container.querySelectorAll('a[href^="#"]'))
+        .some(a => (a.getAttribute("href") || "").slice(1) === hashId && a.style.display !== "none");
+      if (hasHash) setActiveNav(hashId, true);
+      else {
+        _lastActiveId = "";
+        syncActiveFromScroll();
+      }
+    }
+
+    if (typeof renderPublicStruktur === "function") {
+      const _origRenderPublicStrukturNav = renderPublicStruktur;
+      renderPublicStruktur = function() {
+        _origRenderPublicStrukturNav();
+        refreshNavEnhancement();
+      };
+    }
+
+    refreshNavEnhancement();
+  })();
 </script>
 </body>
 </html>
