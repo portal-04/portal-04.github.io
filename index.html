@@ -7093,6 +7093,118 @@ function renderPublicDynIuran() {
     setTimeout(applySeparation, 200);
     setTimeout(applySeparation, 1000);
   })();
+  // ===== BUNGKUS TRANSPARANSI POS KAS DALAM KOTAK (.card) + RAPIKAN GRID =====
+  (function initBoxKasSection() {
+    function findKasSection() {
+      const byId = document.getElementById("sec-kas");
+      if (byId) return byId;
+      return Array.from(document.querySelectorAll("section, div.card")).find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const h = el.querySelector("h2, h3");
+        return h && /transparansi\s+\d*\s*pos\s*kas/i.test((h.textContent || "").trim());
+      }) || null;
+    }
+
+    function findReferenceCard(kasSec) {
+      const dyn = document.getElementById("sec-iuran-tambahan");
+      if (dyn && dyn !== kasSec && dyn.classList.contains("card") && getComputedStyle(dyn).display !== "none") {
+        return dyn;
+      }
+      return Array.from(document.querySelectorAll("section.card, div.card")).find(el => {
+        return el !== kasSec && !el.querySelector(".admin-form") && !kasSec.contains(el) && getComputedStyle(el).display !== "none";
+      }) || null;
+    }
+
+    function isTransparentBg(bg) {
+      return !bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)";
+    }
+
+    function applyKasBoxStyle() {
+      const kasSec = findKasSection();
+      if (!kasSec) return;
+
+      kasSec.classList.add("card");
+
+      if (!kasSec.dataset.rt04BoxChecked) {
+        kasSec.dataset.rt04BoxChecked = "1";
+        const cs = getComputedStyle(kasSec);
+        const needsFallback =
+          isTransparentBg(cs.backgroundColor) ||
+          parseFloat(cs.borderTopWidth) === 0 ||
+          parseFloat(cs.paddingTop) < 8;
+
+        let st = document.getElementById("rt04KasBoxStyle");
+        if (!st) {
+          st = document.createElement("style");
+          st.id = "rt04KasBoxStyle";
+          document.head.appendChild(st);
+        }
+
+        if (needsFallback) {
+          const ref = findReferenceCard(kasSec);
+          const rcs = ref ? getComputedStyle(ref) : null;
+          const bg = rcs && !isTransparentBg(rcs.backgroundColor) ? rcs.backgroundColor : "var(--card, #ffffff)";
+          const bd = rcs && parseFloat(rcs.borderTopWidth) > 0
+            ? `${rcs.borderTopWidth} ${rcs.borderTopStyle} ${rcs.borderTopColor}`
+            : "1px solid var(--border, #e2e8f0)";
+          const br = rcs && parseFloat(rcs.borderTopLeftRadius) > 0 ? rcs.borderTopLeftRadius : "16px";
+          const pad = rcs && parseFloat(rcs.paddingTop) >= 8
+            ? `${rcs.paddingTop} ${rcs.paddingRight} ${rcs.paddingBottom} ${rcs.paddingLeft}`
+            : "16px";
+          const sh = rcs && rcs.boxShadow && rcs.boxShadow !== "none"
+            ? rcs.boxShadow
+            : "0 2px 10px rgba(15, 23, 42, 0.04)";
+          const mb = rcs ? rcs.marginBottom : "14px";
+
+          st.textContent = `
+            .rt04-kas-boxed {
+              box-sizing: border-box !important;
+              background: ${bg} !important;
+              border: ${bd} !important;
+              border-radius: ${br} !important;
+              padding: ${pad} !important;
+              box-shadow: ${sh} !important;
+              margin-bottom: ${mb} !important;
+            }
+            .rt04-kas-boxed > *:first-child { margin-top: 0 !important; }
+            .rt04-kas-boxed > *:last-child { margin-bottom: 0 !important; }
+          `;
+          kasSec.classList.add("rt04-kas-boxed");
+        } else {
+          st.textContent = `
+            .rt04-kas-trim > *:first-child { margin-top: 0; }
+            .rt04-kas-trim > *:last-child { margin-bottom: 0; }
+          `;
+          kasSec.classList.add("rt04-kas-trim");
+        }
+      }
+
+      const kasGrid = kasSec.querySelector(".kas-grid");
+      if (kasGrid) {
+        const visibleItems = Array.from(kasGrid.children).filter(card => {
+          return card.dataset.rt04DynHidden !== "1" && getComputedStyle(card).display !== "none";
+        });
+        visibleItems.forEach(card => card.style.removeProperty("grid-column"));
+        if (visibleItems.length > 1 && visibleItems.length % 2 === 1) {
+          visibleItems[visibleItems.length - 1].style.gridColumn = "1 / -1";
+        }
+      }
+    }
+
+    ["renderAll", "renderKas", "renderPublicDynIuran", "renderPublicStruktur"].forEach(fnName => {
+      if (typeof window[fnName] === "function") {
+        const orig = window[fnName];
+        window[fnName] = function() {
+          orig.apply(this, arguments);
+          applyKasBoxStyle();
+        };
+      }
+    });
+
+    applyKasBoxStyle();
+    setTimeout(applyKasBoxStyle, 250);
+    setTimeout(applyKasBoxStyle, 1100);
+  })();
 </script>
 </body>
 </html>
