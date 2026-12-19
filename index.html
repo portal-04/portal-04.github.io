@@ -1400,8 +1400,8 @@
     <section id="sec-kas">
       <div class="row-between">
         <div>
-          <h2>Transparansi Kas RT</h2>
-			<p class="sub">Laporan saldo rutin &amp; dana pemakaman</p>
+          <h2>Transparansi 5 Pos Kas RT</h2>
+			<p class="sub">Pemisahan dana rutin &amp; dana duka</p>
         </div>
         <button class="btn-sm" onclick="openMutasiModal('all')">Lihat Mutasi</button>
       </div>
@@ -1662,15 +1662,6 @@
 
   const DEFAULT_DATA = {
     lastUpdate: "18 Des 2026",
-    users: [
-      { id: 1, username: "admin", nama: "Ketua RT / Admin Utama", role: "admin", pass: "rt04oke" }
-    ],
-    users: [
-      { id: 1, username: "admin", nama: "Ketua RT / Admin Utama", role: "admin", pass: "rt04oke" }
-    ],
-    users: [
-      { id: 1, username: "admin", nama: "Ketua RT / Admin Utama", role: "admin", pass: "rt04oke" }
-    ],
     identitas: {
       rtRw: "RT 04 / RW 04",
       wilayah: "Link. Cikerut, Kelurahan Karang Asem, Kecamatan Cibeber",
@@ -1842,7 +1833,6 @@
     return {
       ...clone(DEFAULT_DATA),
       ...saved,
-      users: (Array.isArray(saved.users) && saved.users.length > 0) ? saved.users : clone(DEFAULT_DATA.users),
       identitas: { ...DEFAULT_DATA.identitas, ...(saved.identitas || {}) },
     demografi: { ...DEFAULT_DATA.demografi, ...(saved.demografi || {}) },
     kas: (saved.kas && typeof saved.kas === "object" && Object.keys(saved.kas).length > 0) ? saved.kas : clone(DEFAULT_DATA.kas),
@@ -7218,167 +7208,12 @@ function renderPublicDynIuran() {
     setTimeout(applyKasBoxStyle, 1100);
   })();
 </script>
-
+</body>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   const SUPABASE_URL = "https://afhamcoslggmvmxzoebi.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmaGFtY29zbGdnbXZteHpvZWJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODU1NDQsImV4cCI6MjExMzI2MTU0NH0.73zbRNgGEQiA1arvJHm1gUzP4XQBNLLujQHhC3sA2Ec";
-  
-  let sbClient = null;
-  try {
-    if (window.supabase) {
-      sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      console.log('Supabase client initialized.');
-    }
-  } catch(e) { console.error('Supabase init failed:', e); }
 
-  async function syncLoadAppData() {
-    if (!sbClient) return null;
-    try {
-      const { data, error } = await sbClient
-        .from('portal_data')
-        .select('data')
-        .eq('key', 'main_data')
-        .single();
-      if (data && data.data) {
-        console.log('Loaded data from Supabase cloud.');
-        return data.data;
-      }
-    } catch(err) {
-      console.error('Fetch cloud data error:', err);
-    }
-    return null;
-  }
-
-  async function syncSaveAppData(appDataObj) {
-    if (!sbClient) return;
-    try {
-      const { error } = await sbClient
-        .from('portal_data')
-        .upsert({ key: 'main_data', data: appDataObj, updated_at: new Date() }, { onConflict: 'key' });
-      if (error) console.error('Cloud save error:', error);
-      else console.log('Saved data to Supabase cloud successfully.');
-    } catch(err) {
-      console.error('Cloud save error:', err);
-    }
-  }
-
-  window.addEventListener('DOMContentLoaded', async () => {
-    if (!sbClient) return;
-    const cloudData = await syncLoadAppData();
-    if (cloudData && typeof appData !== 'undefined') {
-      appData = cloudData;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e){}
-      if (typeof renderAll === 'function') renderAll();
-      if (typeof updateDashboard === 'function') updateDashboard();
-    }
-
-    sbClient
-      .channel('public:portal_data')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_data' }, payload => {
-        if (payload.new && payload.new.data) {
-          console.log('Realtime update received from another device.');
-          appData = payload.new.data;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e){}
-          if (typeof renderAll === 'function') renderAll();
-          if (typeof updateDashboard === 'function') updateDashboard();
-          if (typeof toast === 'function') toast('🔄 Data diperbarui secara real-time!');
-        }
-      })
-      .subscribe();
-  });
-</script>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const SUPABASE_URL = "https://afhamcoslggmvmxzoebi.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmaGFtY29zbGdnbXZteHpvZWJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODU1NDQsImV4cCI6MjExMzI2MTU0NH0.73zbRNgGEQiA1arvJHm1gUzP4XQBNLLujQHhC3sA2Ec";
-  
-  let sbClient = null;
-  try {
-    if (window.supabase) {
-      sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      console.log('Supabase initialized.');
-    }
-  } catch(e) { console.error('Supabase init error:', e); }
-
-  async function syncLoadAppData() {
-    if (!sbClient) return null;
-    try {
-      const { data, error } = await sbClient
-        .from('portal_data')
-        .select('data')
-        .eq('key', 'main_data')
-        .single();
-      if (data && data.data) {
-        return data.data;
-      }
-    } catch(err) {
-      console.error('Load cloud error:', err);
-    }
-    return null;
-  }
-
-  async function syncSaveAppData(appDataObj) {
-    if (!sbClient) return;
-    try {
-      const { error } = await sbClient
-        .from('portal_data')
-        .upsert({ key: 'main_data', data: appDataObj, updated_at: new Date() }, { onConflict: 'key' });
-      if (error) console.error('Cloud save error:', error);
-      else console.log('Auto-synced to Supabase successfully.');
-    } catch(err) {
-      console.error('Cloud save error:', err);
-    }
-  }
-
-  window.addEventListener('DOMContentLoaded', async () => {
-    if (!sbClient) return;
-    
-    // Load from cloud first
-    const cloudData = await syncLoadAppData();
-    if (cloudData && typeof appData !== 'undefined') {
-      appData = cloudData;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e){}
-      if (typeof renderAll === 'function') renderAll();
-      if (typeof updateDashboard === 'function') updateDashboard();
-    } else if (typeof appData !== 'undefined' && appData) {
-      // If cloud is empty, seed it with current local appData
-      await syncSaveAppData(appData);
-    }
-
-    // Realtime listener
-    sbClient
-      .channel('public:portal_data')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_data' }, payload => {
-        if (payload.new && payload.new.data) {
-          appData = payload.new.data;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e){}
-          if (typeof renderAll === 'function') renderAll();
-          if (typeof updateDashboard === 'function') updateDashboard();
-          if (typeof toast === 'function') toast('🔄 Data tersinkron dari cloud!');
-        }
-      })
-      .subscribe();
-  });
-
-  window.manualCloudSync = async function() {
-    if (typeof syncSaveAppData === 'function' && typeof appData !== 'undefined') {
-      await syncSaveAppData(appData);
-      if (typeof toast === 'function') toast('☁️ Berhasil menyimpan ke Supabase Cloud!');
-      else alert('Berhasil menyimpan ke Supabase Cloud!');
-    } else {
-      alert('Fungsi cloud belum siap.');
-    }
-  };
-</script>
-
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const SUPABASE_URL = "https://afhamcoslggmvmxzoebi.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmaGFtY29zbGdnbXZteHpvZWJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODU1NDQsImV4cCI6MjExMzI2MTU0NH0.73zbRNgGEQiA1arvJHm1gUzP4XQBNLLujQHhC3sA2Ec";
-  
   let sbClient = null;
   try {
     if (window.supabase) {
@@ -7426,7 +7261,6 @@ function renderPublicDynIuran() {
   window.addEventListener('DOMContentLoaded', async () => {
     if (!sbClient) return;
     
-    // Load from cloud first
     const cloudData = await syncLoadAppData();
     if (cloudData && typeof appData !== 'undefined') {
       if (!cloudData.users || !Array.isArray(cloudData.users) || cloudData.users.length === 0) {
@@ -7440,94 +7274,6 @@ function renderPublicDynIuran() {
       await syncSaveAppData(appData);
     }
 
-    // Realtime listener
-    sbClient
-      .channel('public:portal_data')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_data' }, payload => {
-        if (payload.new && payload.new.data) {
-          let incoming = payload.new.data;
-          if (!incoming.users || !Array.isArray(incoming.users) || incoming.users.length === 0) {
-            incoming.users = clone(DEFAULT_DATA.users);
-          }
-          appData = incoming;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e){}
-          if (typeof renderAll === 'function') renderAll();
-          if (typeof updateDashboard === 'function') updateDashboard();
-          if (typeof toast === 'function') toast('🔄 Data tersinkron dari cloud!');
-        }
-      })
-      .subscribe();
-  });
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const SUPABASE_URL = "https://afhamcoslggmvmxzoebi.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmaGFtY29zbGdnbXZteHpvZWJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODU1NDQsImV4cCI6MjExMzI2MTU0NH0.73zbRNgGEQiA1arvJHm1gUzP4XQBNLLujQHhC3sA2Ec";
-
-  let sbClient = null;
-  try {
-    if (window.supabase) {
-      sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    }
-  } catch(e) { console.error('Supabase init error:', e); }
-
-  async function syncLoadAppData() {
-    if (!sbClient) return null;
-    try {
-      const { data, error } = await sbClient
-        .from('portal_data')
-        .select('data')
-        .eq('key', 'main_data')
-        .single();
-      if (data && data.data) {
-        return data.data;
-      }
-    } catch(err) {
-      console.error('Load cloud error:', err);
-    }
-    return null;
-  }
-
-  async function syncSaveAppData(appDataObj) {
-    if (!sbClient) return;
-    try {
-      const { error } = await sbClient
-        .from('portal_data')
-        .upsert({ key: 'main_data', data: appDataObj, updated_at: new Date() }, { onConflict: 'key' });
-      if (error) console.error('Cloud save error:', error);
-    } catch(err) {
-      console.error('Cloud save error:', err);
-    }
-  }
-
-  window.manualCloudSync = async function() {
-    if (typeof syncSaveAppData === 'function' && typeof appData !== 'undefined') {
-      await syncSaveAppData(appData);
-      if (typeof toast === 'function') toast('☁️ Berhasil menyimpan ke Supabase Cloud!');
-      else alert('Berhasil menyimpan ke Supabase Cloud!');
-    }
-  };
-
-  window.addEventListener('DOMContentLoaded', async () => {
-    if (!sbClient) return;
-    
-    // Load from cloud first
-    const cloudData = await syncLoadAppData();
-    if (cloudData && typeof appData !== 'undefined') {
-      // Ensure users array is never lost
-      if (!cloudData.users || !Array.isArray(cloudData.users) || cloudData.users.length === 0) {
-        cloudData.users = clone(DEFAULT_DATA.users);
-      }
-      appData = cloudData;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e){}
-      if (typeof renderAll === 'function') renderAll();
-      if (typeof updateDashboard === 'function') updateDashboard();
-    } else if (typeof appData !== 'undefined' && appData) {
-      // Seed cloud with current local data if cloud is empty
-      await syncSaveAppData(appData);
-    }
-
-    // Realtime listener for cross-device sync
     sbClient
       .channel('public:portal_data')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_data' }, payload => {
@@ -7547,4 +7293,3 @@ function renderPublicDynIuran() {
   });
 </script>
 </html>
-
