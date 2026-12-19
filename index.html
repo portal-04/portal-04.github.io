@@ -2678,6 +2678,8 @@ if (syncKas && kursiApplied > 0 && appData.kas.aset) {
     saveStorage();
     document.getElementById("editRumahSelect").value = newKode;
     populateEditUnitForm();
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof updateDashboard === 'function') updateDashboard();
     toast(`Data rumah ${newKode} & ${w.kks.length} KK berhasil disimpan!`);
   }
 
@@ -2688,6 +2690,8 @@ if (syncKas && kursiApplied > 0 && appData.kas.aset) {
     if (!confirm(`Hapus rumah ${kode} (${w.inisial}) beserta ${w.kks.length} data KK-nya?\n\nCatatan: Riwayat mutasi kas tetap aman.`)) return;
     appData.warga = appData.warga.filter(x => x.rumah !== kode);
     saveStorage();
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof updateDashboard === 'function') updateDashboard();
     toast(`Rumah ${kode} dihapus.`);
   }
 
