@@ -6841,6 +6841,198 @@ rows.push(`
     syncKasAndDynIuran();
     setTimeout(syncKasAndDynIuran, 250);
   })();
+  // ===== PEMISAHAN KHUSUS IURAN TAMBAHAN DARI TRANSPARANSI POS KAS =====
+  (function initForceSeparateDynIuran() {
+    let _busy = false;
+    let _obs = null;
+    let _observedGrid = null;
+    const CORE_SAFE_KEYS = new Set(["kebersihan", "keamanan", "operasional", "pemakaman"]);
+
+    const normTxt = s => String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
+
+    function findKasSection() {
+      const byId = document.getElementById("sec-kas");
+      if (byId) return byId;
+      return Array.from(document.querySelectorAll("section, div.card")).find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const h = el.querySelector("h2, h3");
+        return h && /transparansi\s+\d*\s*pos\s*kas/i.test((h.textContent || "").trim());
+      }) || null;
+    }
+
+    function findDynSection() {
+      const byId = document.getElementById("sec-iuran-tambahan");
+      if (byId) return byId;
+      return Array.from(document.querySelectorAll("section, div.card")).find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const h = el.querySelector("h2, h3");
+        return h && /^progres\s+iuran\s+tambahan$/i.test((h.textContent || "").trim());
+      }) || null;
+    }
+
+    function getCardLabel(card) {
+      if (!card) return "";
+      const lbl = card.querySelector(".lbl, .kas-lbl");
+      if (lbl) {
+        const t = (lbl.textContent || "").trim();
+        if (t && !/^rp\b/i.test(t)) return t;
+      }
+      for (const ch of Array.from(card.children)) {
+        const t = (ch.textContent || "").replace(/\s+/g, " ").trim();
+        if (t && t.length < 70 && !/^rp\b/i.test(t)) return t;
+      }
+      return "";
+    }
+
+    function collectDynIdentifiers(dynSec) {
+      const names = new Set();
+      const keys = new Set();
+
+      if (typeof getDynamicPosList === "function") {
+        try {
+          getDynamicPosList().forEach(p => {
+            if (!p) return;
+            if (p.key) keys.add(String(p.key));
+            if (p.nama) names.add(normTxt(p.nama));
+            if (p.key && typeof appData !== "undefined" && appData && appData.kas && appData.kas[p.key] && appData.kas[p.key].nama) {
+              names.add(normTxt(appData.kas[p.key].nama));
+            }
+          });
+        } catch (e) {}
+      }
+
+      if (typeof appData !== "undefined" && appData && appData.kas) {
+        Object.keys(appData.kas).forEach(k => {
+          if (CORE_SAFE_KEYS.has(k)) return;
+          const item = appData.kas[k];
+          if (item && (item.skema === "cicilan_rumah" || item.skema === "cicilan_kk" || item.skema === "bulanan")) {
+            keys.add(String(k));
+            if (item.nama) names.add(normTxt(item.nama));
+          }
+        });
+      }
+
+      if (dynSec) {
+        dynSec.querySelectorAll(".kas-grid .kas-item").forEach(card => {
+          const t = normTxt(getCardLabel(card));
+          if (t) names.add(t);
+        });
+      }
+
+      return { names, keys };
+    }
+
+    function updateKasCount(kasSec, kasGrid) {
+      if (!kasSec || !kasGrid) return;
+      const visibleCards = Array.from(kasGrid.children).filter(card => {
+        return card.dataset.rt04DynHidden !== "1" && getComputedStyle(card).display !== "none";
+      }).length;
+      const hasPemakaman = /saldo\s+dana\s+pemakaman/i.test(kasSec.textContent || "");
+      const total = visibleCards + (hasPemakaman ? 1 : 0);
+      if (total <= 0) return;
+
+      const h = kasSec.querySelector("h2, h3");
+      if (h) {
+        const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const next = (node.nodeValue || "").replace(
+            /(transparansi\s+)\d+(\s+pos\s*kas)/i,
+            "$1" + total + "$2"
+          );
+          if (next !== node.nodeValue) node.nodeValue = next;
+        }
+      }
+
+      const navLink = document.querySelector('a[href="#sec-kas"]');
+      if (navLink && /^\s*\d+\s+saldo\s*kas\s*$/i.test(navLink.textContent || "")) {
+        const want = total + " Saldo Kas";
+        if (navLink.textContent.trim() !== want) navLink.textContent = want;
+      }
+    }
+
+    function ensureSubtitle(dynSec) {
+      if (!dynSec || dynSec.querySelector('[data-rt04-dyn-sub="1"]')) return;
+      const h = dynSec.querySelector("h2, h3");
+      if (!h) return;
+      const p = document.createElement("p");
+      p.className = "sub";
+      p.dataset.rt04DynSub = "1";
+      p.style.marginTop = "2px";
+      p.style.marginBottom = "10px";
+      p.textContent = "Dipisahkan dari pos kas rutin & dana duka";
+      h.insertAdjacentElement("afterend", p);
+    }
+
+    function attachObserver(kasGrid) {
+      if (!kasGrid || kasGrid === _observedGrid) return;
+      if (_obs) _obs.disconnect();
+      _observedGrid = kasGrid;
+      _obs = new MutationObserver(() => {
+        if (!_busy) applySeparation();
+      });
+      _obs.observe(kasGrid, { childList: true });
+    }
+
+    function applySeparation() {
+      if (_busy) return;
+      _busy = true;
+      try {
+        const kasSec = findKasSection();
+        const dynSec = findDynSection();
+
+        if (kasSec && dynSec && kasSec.parentNode === dynSec.parentNode && kasSec.nextElementSibling !== dynSec) {
+          kasSec.parentNode.insertBefore(dynSec, kasSec.nextSibling);
+        }
+
+        if (dynSec) {
+          const hasDynItems = typeof getDynamicPosList === "function"
+            ? getDynamicPosList().length > 0
+            : dynSec.querySelectorAll(".kas-grid .kas-item").length > 0;
+          dynSec.style.display = hasDynItems ? "block" : "none";
+          if (hasDynItems) ensureSubtitle(dynSec);
+        }
+
+        if (kasSec) {
+          const kasGrid = kasSec.querySelector(".kas-grid");
+          if (kasGrid) {
+            const { names, keys } = collectDynIdentifiers(dynSec);
+            Array.from(kasGrid.children).forEach(card => {
+              const titleNorm = normTxt(getCardLabel(card));
+              const cardKey = (card.dataset && (card.dataset.posKey || card.dataset.key || card.dataset.pos)) || "";
+              const isDyn = (cardKey && keys.has(String(cardKey))) || (titleNorm && names.has(titleNorm));
+
+              if (isDyn) {
+                card.dataset.rt04DynHidden = "1";
+                card.style.setProperty("display", "none", "important");
+              } else {
+                delete card.dataset.rt04DynHidden;
+                if (card.style.display === "none") card.style.removeProperty("display");
+              }
+            });
+            updateKasCount(kasSec, kasGrid);
+            attachObserver(kasGrid);
+          }
+        }
+      } finally {
+        _busy = false;
+      }
+    }
+
+    ["renderPublicDynIuran", "renderAll", "renderKas", "renderPublicStruktur"].forEach(fnName => {
+      if (typeof window[fnName] === "function") {
+        const orig = window[fnName];
+        window[fnName] = function() {
+          orig.apply(this, arguments);
+          applySeparation();
+        };
+      }
+    });
+
+    applySeparation();
+    setTimeout(applySeparation, 200);
+    setTimeout(applySeparation, 1000);
+  })();
 </script>
 </body>
 </html>
