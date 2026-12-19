@@ -5732,7 +5732,67 @@ rows.push(`
       renderCekRumahDyn();
     }, 250);
   })();
+function renderPublicDynIuran() {
+    const secKontak = document.getElementById("sec-kontak");
+    if (!secKontak || !secKontak.parentNode) return;
+    let sec = document.getElementById("sec-iuran-tambahan");
+    const list = getDynamicPosList();
+    if (list.length === 0) {
+      if (sec) sec.style.display = "none";
+      return;
+    }
+    if (!sec) {
+      sec = document.createElement("section");
+      sec.id = "sec-iuran-tambahan";
+      sec.className = "card";
+      secKontak.parentNode.insertBefore(sec, secKontak);
+    }
+    sec.style.display = "block";
 
+    const aktifRumah = appData.warga.filter(w => w.kategori !== "kosong");
+    const curYm = `${selectedCekYear}-${String(selectedCekMonth + 1).padStart(2, "0")}`;
+
+    const cards = list.map(p => {
+      const bucket = ensureDynPosBucket(p.key);
+      let lunasCnt = 0;
+      let denom = 0;
+      let subLabel = "";
+
+      if (p.skema === "cicilan_rumah") {
+        denom = aktifRumah.length;
+        lunasCnt = aktifRumah.filter(w => p.target > 0 && (Number(bucket.rumah[w.rumah]) || 0) >= p.target).length;
+        subLabel = `Target ${rp(p.target)}/rumah`;
+      } else if (p.skema === "cicilan_kk") {
+        aktifRumah.forEach(w => {
+          const kks = (Array.isArray(w.kks) && w.kks.length > 0) ? w.kks : [{ kode: "KK-1" }];
+          kks.forEach((k, idx) => {
+            denom++;
+            const kd = k.kode || `KK-${idx + 1}`;
+            if (p.target > 0 && (Number((bucket.kk[w.rumah] || {})[kd]) || 0) >= p.target) lunasCnt++;
+          });
+        });
+        subLabel = `Target ${rp(p.target)}/KK`;
+      } else if (p.skema === "bulanan") {
+        denom = aktifRumah.length;
+        lunasCnt = aktifRumah.filter(w => !!(bucket.bulanan[w.rumah] && bucket.bulanan[w.rumah][curYm])).length;
+        subLabel = `${rp(p.target)}/bln • ${formatYmID(curYm)}`;
+      }
+      const pct = denom > 0 ? Math.min(100, Math.round((lunasCnt / denom) * 100)) : 0;
+      const unit = p.skema === "cicilan_kk" ? "KK" : "rumah";
+      return `
+        <div class="kas-item">
+          <div class="lbl">${esc(p.nama)}</div>
+          <div class="val" style="color:var(--primary);">${rp(p.saldo)}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;">${esc(subLabel)} • ${lunasCnt}/${denom} ${unit} lunas (${pct}%)</div>
+          <div style="height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:5px;">
+            <div style="width:${pct}%;height:100%;background:var(--primary);"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    sec.innerHTML = `<h2>Progres Iuran Tambahan</h2><div class="kas-grid">${cards}</div>`;
+  }
   const _origRenderAllV2 = renderAll;
   renderAll = function() {
     ensureIuranTambahan();
