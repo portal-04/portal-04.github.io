@@ -5224,67 +5224,514 @@ rows.push(`
     }
   }
 
-  function renderPublicDynIuran() {
-    const secKontak = document.getElementById("sec-kontak");
-    if (!secKontak || !secKontak.parentNode) return;
-    let sec = document.getElementById("sec-iuran-tambahan");
-    const list = getDynamicPosList();
-    if (list.length === 0) {
-      if (sec) sec.style.display = "none";
-      return;
-    }
-    if (!sec) {
-      sec = document.createElement("section");
-      sec.id = "sec-iuran-tambahan";
-      sec.className = "card";
-      secKontak.parentNode.insertBefore(sec, secKontak);
-    }
-    sec.style.display = "block";
+  // ===== RINCIAN BELUM BAYAR IURAN TAMBAHAN + INTEGRASI CEK RUMAH =====
+  (function initDynIuranDetail() {
+    let _modalPosKey = "";
+    let _modalFilter = "all";
 
-    const aktifRumah = appData.warga.filter(w => w.kategori !== "kosong");
-    const curYm = `${selectedCekYear}-${String(selectedCekMonth + 1).padStart(2, "0")}`;
+    const safeEsc = s => (typeof esc === "function" ? esc(s) : String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])));
+    const safeRp = n => (typeof rp === "function" ? rp(n) : "Rp " + Math.max(0, Number(n) || 0).toLocaleString("id-ID"));
+    const normTxt = s => String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
 
-    const cards = list.map(p => {
-      const bucket = ensureDynPosBucket(p.key);
-      let lunasCnt = 0;
-      let denom = 0;
-      let subLabel = "";
+    function getCurrentYm() {
+      const now = new Date();
+      const y = typeof selectedCekYear !== "undefined" ? selectedCekYear : now.getFullYear();
+      const m = typeof selectedCekMonth !== "undefined" ? selectedCekMonth : now.getMonth();
+      return `${y}-${String(m + 1).padStart(2, "0")}`;
+    }
+
+    function formatYmLabel(ym) {
+      if (typeof formatYmID === "function") return formatYmID(ym);
+      return ym;
+    }
+
+    function getActivePosList() {
+      return typeof getDynamicPosList === "function" ? getDynamicPosList() : [];
+    }
+
+    function buildPosInfo(p) {
+      const bucket = typeof ensureDynPosBucket === "function" ? ensureDynPosBucket(p.key) : {};
+      const aktifRumah = (typeof appData !== "undefined" && Array.isArray(appData.warga))
+        ? appData.warga.filter(w => w.kategori !== "kosong")
+        : [];
+      const curYm = getCurrentYm();
+      const target = Math.max(0, Number(p.target) || 0);
+      const rows = [];
+      let belum = 0;
+      let cicil = 0;
+      let lunas = 0;
+      let totalPaid = 0;
 
       if (p.skema === "cicilan_rumah") {
-        denom = aktifRumah.length;
-        lunasCnt = aktifRumah.filter(w => p.target > 0 && (Number(bucket.rumah[w.rumah]) || 0) >= p.target).length;
-        subLabel = `Target ${rp(p.target)}/rumah`;
+        aktifRumah.forEach(w => {
+          const paid = Math.max(0, Number((bucket.rumah || {})[w.rumah]) || 0);
+          totalPaid += paid;
+          let status = "belum";
+          if (target > 0 && paid >= target) status = "lunas";
+          else if (paid > 0) status = "cicil";
+          if (status === "lunas") lunas++;
+          else if (status === "cicil") cicil++;
+          else belum++;
+          const sisa = target > 0 ? Math.max(0, target - paid) : 0;
+          const pct = target > 0 ? Math.min(100, Math.round((paid / target) * 100)) : 0;
+          rows.push({ rumah: w.rumah, label: w.inisial || "", paid, target, sisa, pct, status, isKk: false, kd: "" });
+        });
       } else if (p.skema === "cicilan_kk") {
         aktifRumah.forEach(w => {
-          const kks = (Array.isArray(w.kks) && w.kks.length > 0) ? w.kks : [{ kode: "KK-1" }];
+          const kks = (Array.isArray(w.kks) && w.kks.length > 0) ? w.kks : [{ kode: "KK-1", nama: w.inisial || "" }];
           kks.forEach((k, idx) => {
-            denom++;
             const kd = k.kode || `KK-${idx + 1}`;
-            if (p.target > 0 && (Number((bucket.kk[w.rumah] || {})[kd]) || 0) >= p.target) lunasCnt++;
+            const paid = Math.max(0, Number(((bucket.kk || {})[w.rumah] || {})[kd]) || 0);
+            totalPaid += paid;
+            let status = "belum";
+            if (target > 0 && paid >= target) status = "lunas";
+            else if (paid > 0) status = "cicil";
+            if (status === "lunas") lunas++;
+            else if (status === "cicil") cicil++;
+            else belum++;
+            const sisa = target > 0 ? Math.max(0, target - paid) : 0;
+            const pct = target > 0 ? Math.min(100, Math.round((paid / target) * 100)) : 0;
+            rows.push({ rumah: w.rumah, label: k.nama || w.inisial || kd, paid, target, sisa, pct, status, isKk: true, kd });
           });
         });
-        subLabel = `Target ${rp(p.target)}/KK`;
       } else if (p.skema === "bulanan") {
-        denom = aktifRumah.length;
-        lunasCnt = aktifRumah.filter(w => !!(bucket.bulanan[w.rumah] && bucket.bulanan[w.rumah][curYm])).length;
-        subLabel = `${rp(p.target)}/bln • ${formatYmID(curYm)}`;
+        aktifRumah.forEach(w => {
+          const isPaid = !!((bucket.bulanan || {})[w.rumah] && bucket.bulanan[w.rumah][curYm]);
+          const status = isPaid ? "lunas" : "belum";
+          if (isPaid) {
+            lunas++;
+            totalPaid += target;
+          } else {
+            belum++;
+          }
+          rows.push({
+            rumah: w.rumah,
+            label: w.inisial || "",
+            paid: isPaid ? target : 0,
+            target,
+            sisa: isPaid ? 0 : target,
+            pct: isPaid ? 100 : 0,
+            status,
+            isKk: false,
+            kd: ""
+          });
+        });
       }
-      const pct = denom > 0 ? Math.min(100, Math.round((lunasCnt / denom) * 100)) : 0;
-      const unit = p.skema === "cicilan_kk" ? "KK" : "rumah";
-      return `
-        <div class="kas-item">
-          <div class="lbl">${esc(p.nama)}</div>
-          <div class="val" style="color:var(--primary);">${rp(p.saldo)}</div>
-          <div style="font-size:10px;color:var(--muted);margin-top:2px;">${esc(subLabel)} • ${lunasCnt}/${denom} ${unit} lunas (${pct}%)</div>
-          <div style="height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:5px;">
-            <div style="width:${pct}%;height:100%;background:var(--primary);"></div>
+
+      const rank = { belum: 0, cicil: 1, lunas: 2 };
+      rows.sort((a, b) => {
+        const diff = rank[a.status] - rank[b.status];
+        if (diff !== 0) return diff;
+        const rCmp = String(a.rumah || "").localeCompare(String(b.rumah || ""), "id", { numeric: true });
+        if (rCmp !== 0) return rCmp;
+        return String(a.kd || "").localeCompare(String(b.kd || ""), "id", { numeric: true });
+      });
+
+      return { rows, belum, cicil, lunas, totalPaid, curYm, target };
+    }
+
+    function injectCSS() {
+      if (document.getElementById("rt04DynDetailStyle")) return;
+      const st = document.createElement("style");
+      st.id = "rt04DynDetailStyle";
+      st.textContent = `
+        .rt04-dyn-extra { margin-top:8px; display:flex; flex-direction:column; gap:6px; }
+        .rt04-dyn-chips { display:flex; flex-wrap:wrap; gap:4px; }
+        .rt04-chip { font-size:10px; font-weight:700; padding:2px 7px; border-radius:99px; line-height:1.3; }
+        .rt04-chip.belum { background:#fee2e2; color:#b91c1c; }
+        .rt04-chip.cicil { background:#fef3c7; color:#b45309; }
+        .rt04-chip.lunas { background:#d1fae5; color:#047857; }
+        .rt04-dyn-btn { width:100%; padding:6px 10px; border-radius:8px; border:1px solid var(--border,#cbd5e1); background:#f8fafc; color:#0f172a; font-size:11px; font-weight:700; cursor:pointer; text-align:center; }
+        .rt04-dyn-btn:hover { background:#ecfdf5; border-color:#10b981; color:#047857; }
+        .rt04-modal-bg { position:fixed; inset:0; background:rgba(15,23,42,0.58); z-index:9999; display:none; align-items:center; justify-content:center; padding:14px; }
+        .rt04-modal-bg.open { display:flex; }
+        .rt04-modal-box { width:100%; max-width:460px; max-height:86vh; background:#ffffff; color:#0f172a; border-radius:16px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 45px rgba(15,23,42,0.28); }
+        .rt04-modal-hd { padding:14px 16px 10px; border-bottom:1px solid #e2e8f0; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+        .rt04-modal-title { font-size:15px; font-weight:800; line-height:1.25; }
+        .rt04-modal-sub { font-size:11.5px; color:#64748b; margin-top:2px; }
+        .rt04-modal-close { border:none; background:#f1f5f9; color:#334155; width:30px; height:30px; border-radius:8px; font-size:18px; line-height:1; cursor:pointer; flex-shrink:0; }
+        .rt04-modal-tools { padding:10px 16px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:8px; }
+        .rt04-modal-warn { font-size:11px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:7px 10px; border-radius:9px; line-height:1.35; }
+        .rt04-filter-row { display:flex; flex-wrap:wrap; gap:6px; }
+        .rt04-filter-btn { padding:4px 10px; border-radius:99px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:700; cursor:pointer; }
+        .rt04-filter-btn.active { background:#047857; border-color:#047857; color:#ffffff; }
+        .rt04-wa-copy { width:100%; padding:7px 10px; border-radius:9px; border:1px solid #16a34a; background:#f0fdf4; color:#15803d; font-size:11.5px; font-weight:700; cursor:pointer; }
+        .rt04-modal-body { padding:10px 16px 14px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+        .rt04-row-item { border:1px solid #e2e8f0; border-radius:10px; padding:9px 11px; display:flex; flex-direction:column; gap:4px; }
+        .rt04-row-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+        .rt04-row-name { font-size:12.5px; font-weight:700; color:#0f172a; }
+        .rt04-row-sub { font-size:11px; color:#64748b; }
+        .rt04-prog { height:6px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin-top:2px; }
+        .rt04-prog > div { height:100%; background:#059669; }
+        .rt04-cek-dyn { margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1; display:flex; flex-direction:column; gap:7px; }
+        .rt04-cek-dyn-hd { font-size:12.5px; font-weight:800; color:#0f172a; }
+        .rt04-cek-dyn-item { border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; display:flex; flex-direction:column; gap:4px; background:#f8fafc; }
+      `;
+      document.head.appendChild(st);
+    }
+
+    function ensureModal() {
+      let bg = document.getElementById("rt04DynModal");
+      if (bg) return bg;
+      bg = document.createElement("div");
+      bg.id = "rt04DynModal";
+      bg.className = "rt04-modal-bg";
+      bg.innerHTML = `
+        <div class="rt04-modal-box" role="dialog" aria-modal="true">
+          <div class="rt04-modal-hd">
+            <div>
+              <div class="rt04-modal-title" id="rt04DynModalTitle">Rincian Iuran</div>
+              <div class="rt04-modal-sub" id="rt04DynModalSub"></div>
+            </div>
+            <button type="button" class="rt04-modal-close" id="rt04DynModalClose" aria-label="Tutup">×</button>
           </div>
+          <div class="rt04-modal-tools" id="rt04DynModalTools"></div>
+          <div class="rt04-modal-body" id="rt04DynModalBody"></div>
         </div>
       `;
-    }).join("");
+      document.body.appendChild(bg);
 
-    sec.innerHTML = `<h2>Progres Iuran Tambahan</h2><div class="kas-grid">${cards}</div>`;
-  }
+      bg.addEventListener("click", function(ev) {
+        if (ev.target === bg) closeModal();
+      });
+      document.getElementById("rt04DynModalClose").addEventListener("click", closeModal);
+      document.addEventListener("keydown", function(ev) {
+        if (ev.key === "Escape" && bg.classList.contains("open")) closeModal();
+      });
+      return bg;
+    }
+
+    function closeModal() {
+      const bg = document.getElementById("rt04DynModal");
+      if (bg) bg.classList.remove("open");
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          if (typeof toast === "function") toast("Daftar pengingat WA berhasil disalin!");
+          else alert("Daftar pengingat WA berhasil disalin!");
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        if (typeof toast === "function") toast("Daftar pengingat WA berhasil disalin!");
+        else alert("Daftar pengingat WA berhasil disalin!");
+      } catch (e) {
+        alert("Gagal menyalin otomatis. Silakan salin manual.");
+      }
+      ta.remove();
+    }
+
+    function copyWaReminder(posKey) {
+      const p = getActivePosList().find(x => String(x.key) === String(posKey));
+      if (!p) return;
+      const info = buildPosInfo(p);
+      const pending = info.rows.filter(r => r.status !== "lunas");
+      const ymLabel = formatYmLabel(info.curYm);
+
+      if (pending.length === 0) {
+        if (typeof toast === "function") toast("Semua warga sudah lunas untuk pos ini!");
+        else alert("Semua warga sudah lunas untuk pos ini!");
+        return;
+      }
+
+      const lines = [
+        `Assalamu'alaikum wr. wb.`,
+        `Rekap status *${p.nama}*${p.skema === "bulanan" ? " (" + ymLabel + ")" : ""}:`,
+        ``
+      ];
+      pending.forEach((r, idx) => {
+        const who = r.isKk ? `Blok ${r.rumah} - ${r.kd} (${r.label})` : `Blok ${r.rumah}${r.label ? " (" + r.label + ")" : ""}`;
+        if (p.skema === "bulanan") {
+          lines.push(`${idx + 1}. ${who} — Belum bayar`);
+        } else if (r.status === "cicil") {
+          lines.push(`${idx + 1}. ${who} — Mencicil ${safeRp(r.paid)}${r.sisa > 0 ? " (sisa " + safeRp(r.sisa) + ")" : ""}`);
+        } else {
+          lines.push(`${idx + 1}. ${who} — Belum bayar${r.target > 0 ? " (" + safeRp(r.target) + ")" : ""}`);
+        }
+      });
+      lines.push(``, `Mohon konfirmasi ke bendahara apabila sudah transfer/titip. Terima kasih.`);
+      copyText(lines.join("\n"));
+    }
+
+    function renderModalContent() {
+      const p = getActivePosList().find(x => String(x.key) === String(_modalPosKey));
+      if (!p) return closeModal();
+
+      const info = buildPosInfo(p);
+      const ymLabel = formatYmLabel(info.curYm);
+      const unitLabel = p.skema === "cicilan_kk" ? "KK" : "rumah";
+      const subText = p.skema === "bulanan"
+        ? `${safeRp(info.target)}/bln • ${ymLabel}`
+        : `Target ${safeRp(info.target)}/${unitLabel} • Saldo kas ${safeRp(p.saldo)}`;
+
+      document.getElementById("rt04DynModalTitle").textContent = p.nama;
+      document.getElementById("rt04DynModalSub").textContent = subText;
+
+      const diffUnmapped = p.skema !== "bulanan" ? (Number(p.saldo) || 0) - info.totalPaid : 0;
+      const warnHtml = diffUnmapped > 0
+        ? `<div class="rt04-modal-warn">Saldo kas tercatat <strong>${safeRp(diffUnmapped)}</strong> lebih besar dari total setoran per ${unitLabel}. Kemungkinan dana tersebut masuk lewat mutasi manual di Tab 2, bukan setoran warga per ${unitLabel}.</div>`
+        : "";
+
+      const toolsEl = document.getElementById("rt04DynModalTools");
+      const pendingCount = info.belum + info.cicil;
+      toolsEl.innerHTML = `
+        ${warnHtml}
+        <div class="rt04-filter-row">
+          <button type="button" class="rt04-filter-btn ${_modalFilter === "all" ? "active" : ""}" data-filter="all">Semua (${info.rows.length})</button>
+          <button type="button" class="rt04-filter-btn ${_modalFilter === "belum" ? "active" : ""}" data-filter="belum">Belum (${info.belum})</button>
+          ${p.skema !== "bulanan" ? `<button type="button" class="rt04-filter-btn ${_modalFilter === "cicil" ? "active" : ""}" data-filter="cicil">Mencicil (${info.cicil})</button>` : ""}
+          <button type="button" class="rt04-filter-btn ${_modalFilter === "lunas" ? "active" : ""}" data-filter="lunas">Lunas (${info.lunas})</button>
+        </div>
+        ${pendingCount > 0 ? `<button type="button" class="rt04-wa-copy" id="rt04DynWaCopy">Salin Daftar Belum Lunas ke WA (${pendingCount} ${unitLabel})</button>` : ""}
+      `;
+
+      const filtered = _modalFilter === "all" ? info.rows : info.rows.filter(r => r.status === _modalFilter);
+      const bodyEl = document.getElementById("rt04DynModalBody");
+      if (filtered.length === 0) {
+        bodyEl.innerHTML = `<div style="text-align:center;color:#64748b;font-size:12px;padding:18px 0;">Tidak ada data pada filter ini.</div>`;
+      } else {
+        bodyEl.innerHTML = filtered.map(r => {
+          const badgeTxt = r.status === "lunas" ? "Lunas" : (r.status === "cicil" ? "Mencicil" : "Belum Bayar");
+          const title = r.isKk
+            ? `Blok ${safeEsc(r.rumah)} • ${safeEsc(r.kd)}${r.label ? " (" + safeEsc(r.label) + ")" : ""}`
+            : `Blok ${safeEsc(r.rumah)}${r.label ? " (" + safeEsc(r.label) + ")" : ""}`;
+          const detail = p.skema === "bulanan"
+            ? (r.status === "lunas" ? `Lunas periode ${safeEsc(ymLabel)}` : `Belum membayar periode ${safeEsc(ymLabel)}${r.target > 0 ? " • " + safeRp(r.target) : ""}`)
+            : (r.target > 0
+              ? `Terkumpul: ${safeRp(r.paid)} / ${safeRp(r.target)}${r.sisa > 0 ? " • Sisa: " + safeRp(r.sisa) : ""}`
+              : `Terkumpul: ${safeRp(r.paid)}`);
+          const barHtml = p.skema !== "bulanan" && r.target > 0
+            ? `<div class="rt04-prog"><div style="width:${r.pct}%;"></div></div>`
+            : "";
+          return `
+            <div class="rt04-row-item">
+              <div class="rt04-row-top">
+                <div class="rt04-row-name">${title}</div>
+                <span class="rt04-chip ${r.status}">${badgeTxt}</span>
+              </div>
+              <div class="rt04-row-sub">${detail}</div>
+              ${barHtml}
+            </div>
+          `;
+        }).join("");
+      }
+
+      toolsEl.querySelectorAll(".rt04-filter-btn").forEach(btn => {
+        btn.addEventListener("click", function() {
+          _modalFilter = btn.dataset.filter || "all";
+          renderModalContent();
+        });
+      });
+      const waBtn = document.getElementById("rt04DynWaCopy");
+      if (waBtn) {
+        waBtn.addEventListener("click", function() {
+          copyWaReminder(_modalPosKey);
+        });
+      }
+    }
+
+    function openModal(posKey) {
+      injectCSS();
+      ensureModal();
+      _modalPosKey = posKey;
+      _modalFilter = "all";
+      renderModalContent();
+      document.getElementById("rt04DynModal").classList.add("open");
+    }
+
+    function enhanceDynCards() {
+      injectCSS();
+      const sec = document.getElementById("sec-iuran-tambahan");
+      if (!sec) return;
+      const list = getActivePosList();
+      if (list.length === 0) return;
+
+      const byName = new Map();
+      list.forEach(p => byName.set(normTxt(p.nama), p));
+
+      sec.querySelectorAll(".kas-grid .kas-item").forEach(card => {
+        const lbl = card.querySelector(".lbl");
+        if (!lbl) return;
+        const p = byName.get(normTxt(lbl.textContent));
+        if (!p) return;
+
+        const oldExtra = card.querySelector(".rt04-dyn-extra");
+        if (oldExtra) oldExtra.remove();
+
+        const info = buildPosInfo(p);
+        const pending = info.belum + info.cicil;
+        const extra = document.createElement("div");
+        extra.className = "rt04-dyn-extra";
+        extra.innerHTML = `
+          <div class="rt04-dyn-chips">
+            ${info.belum > 0 ? `<span class="rt04-chip belum">${info.belum} belum</span>` : ""}
+            ${info.cicil > 0 ? `<span class="rt04-chip cicil">${info.cicil} cicil</span>` : ""}
+            <span class="rt04-chip lunas">${info.lunas} lunas</span>
+          </div>
+          <button type="button" class="rt04-dyn-btn" data-pos-key="${safeEsc(p.key)}">
+            ${pending > 0 ? `Lihat Rincian (${pending} belum lunas)` : "Lihat Rincian (Semua lunas)"}
+          </button>
+        `;
+        card.appendChild(extra);
+      });
+    }
+
+    function findCekCard() {
+      const cards = Array.from(document.querySelectorAll("section, div.card"));
+      return cards.find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const h = el.querySelector("h2, h3");
+        return h && /cek\s*iuran/i.test((h.textContent || "").trim());
+      }) || null;
+    }
+
+    function renderCekRumahDyn() {
+      const cekSec = findCekCard();
+      if (!cekSec || typeof appData === "undefined" || !Array.isArray(appData.warga)) return;
+
+      const list = getActivePosList();
+      const strongs = Array.from(cekSec.querySelectorAll("strong"));
+      const matchEl = strongs.find(st => {
+        if (st.offsetParent === null) return false;
+        return /^Blok\s+(.+?)\s*\(/i.test((st.textContent || "").trim());
+      });
+
+      if (!matchEl) return;
+      const m = (matchEl.textContent || "").trim().match(/^Blok\s+(.+?)\s*\(/i);
+      if (!m) return;
+      const rumahKey = normTxt(m[1]);
+      const w = appData.warga.find(x => normTxt(x.rumah) === rumahKey);
+      if (!w) return;
+
+      let box = matchEl.parentElement;
+      while (box && box.parentElement && box.parentElement !== cekSec) {
+        const pTxt = box.parentElement.textContent || "";
+        if (/belum lunas\s*\(|matriks jan/i.test(pTxt) || box.parentElement.querySelector("input")) break;
+        if (box.id && /cek|result|hasil/i.test(box.id)) break;
+        box = box.parentElement;
+      }
+      if (!box) return;
+
+      if (list.length === 0) {
+        const old = box.querySelector(".rt04-cek-dyn");
+        if (old) old.remove();
+        return;
+      }
+
+      const curYm = getCurrentYm();
+      const ymLabel = formatYmLabel(curYm);
+      const items = list.map(p => {
+        const bucket = typeof ensureDynPosBucket === "function" ? ensureDynPosBucket(p.key) : {};
+        const target = Math.max(0, Number(p.target) || 0);
+        if (p.skema === "cicilan_rumah") {
+          const paid = Math.max(0, Number((bucket.rumah || {})[w.rumah]) || 0);
+          const sisa = target > 0 ? Math.max(0, target - paid) : 0;
+          const status = (target > 0 && paid >= target) ? "lunas" : (paid > 0 ? "cicil" : "belum");
+          const pct = target > 0 ? Math.min(100, Math.round((paid / target) * 100)) : 0;
+          return { key: p.key, nama: p.nama, skema: p.skema, lines: [{ label: "", paid, target, sisa, status, pct }] };
+        }
+        if (p.skema === "cicilan_kk") {
+          const kks = (Array.isArray(w.kks) && w.kks.length > 0) ? w.kks : [{ kode: "KK-1", nama: w.inisial || "" }];
+          const lines = kks.map((k, idx) => {
+            const kd = k.kode || `KK-${idx + 1}`;
+            const paid = Math.max(0, Number(((bucket.kk || {})[w.rumah] || {})[kd]) || 0);
+            const sisa = target > 0 ? Math.max(0, target - paid) : 0;
+            const status = (target > 0 && paid >= target) ? "lunas" : (paid > 0 ? "cicil" : "belum");
+            const pct = target > 0 ? Math.min(100, Math.round((paid / target) * 100)) : 0;
+            return { label: `${kd}: ${k.nama || w.inisial || kd}`, paid, target, sisa, status, pct };
+          });
+          return { key: p.key, nama: p.nama, skema: p.skema, lines };
+        }
+        const isPaid = !!((bucket.bulanan || {})[w.rumah] && bucket.bulanan[w.rumah][curYm]);
+        return { key: p.key, nama: p.nama, skema: "bulanan", lines: [{ label: ymLabel, paid: isPaid ? target : 0, target, sisa: isPaid ? 0 : target, status: isPaid ? "lunas" : "belum", pct: isPaid ? 100 : 0 }] };
+      });
+
+      const sig = JSON.stringify({ r: w.rumah, ym: curYm, items });
+      const existing = box.querySelector(".rt04-cek-dyn");
+      if (existing && existing.dataset.sig === sig) return;
+      if (existing) existing.remove();
+
+      injectCSS();
+      const wrap = document.createElement("div");
+      wrap.className = "rt04-cek-dyn";
+      wrap.dataset.sig = sig;
+      wrap.innerHTML = `<div class="rt04-cek-dyn-hd">Iuran Tambahan</div>` + items.map(it => {
+        const rowsHtml = it.lines.map(ln => {
+          const bTxt = ln.status === "lunas" ? "Lunas" : (ln.status === "cicil" ? "Mencicil" : "Belum Bayar");
+          const desc = it.skema === "bulanan"
+            ? `${safeEsc(ln.label)}${ln.target > 0 ? " • " + safeRp(ln.target) : ""}`
+            : `${ln.label ? safeEsc(ln.label) + " • " : ""}${safeRp(ln.paid)}${ln.target > 0 ? " / " + safeRp(ln.target) + (ln.sisa > 0 ? " (Sisa " + safeRp(ln.sisa) + ")" : "") : ""}`;
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:11px;color:#475569;">${desc}</span>
+              <span class="rt04-chip ${ln.status}">${bTxt}</span>
+            </div>
+            ${it.skema !== "bulanan" && ln.target > 0 ? `<div class="rt04-prog"><div style="width:${ln.pct}%;"></div></div>` : ""}
+          `;
+        }).join("");
+        return `<div class="rt04-cek-dyn-item"><div style="font-size:12px;font-weight:700;color:#0f172a;">${safeEsc(it.nama)}</div>${rowsHtml}</div>`;
+      }).join("");
+      box.appendChild(wrap);
+    }
+
+    function observeCekCard() {
+      const cekSec = findCekCard();
+      if (!cekSec || cekSec.dataset.rt04DynCekObs === "1") return;
+      cekSec.dataset.rt04DynCekObs = "1";
+      const obs = new MutationObserver(() => renderCekRumahDyn());
+      obs.observe(cekSec, { childList: true, subtree: true });
+      cekSec.addEventListener("change", () => setTimeout(renderCekRumahDyn, 60));
+    }
+
+    document.addEventListener("click", function(ev) {
+      if (!ev.target || !ev.target.closest) return;
+      const btn = ev.target.closest(".rt04-dyn-btn");
+      if (!btn) return;
+      const key = btn.getAttribute("data-pos-key");
+      if (key) openModal(key);
+    });
+
+    if (typeof window.renderPublicDynIuran === "function") {
+      const _origDynDetail = window.renderPublicDynIuran;
+      window.renderPublicDynIuran = function() {
+        _origDynDetail.apply(this, arguments);
+        enhanceDynCards();
+        renderCekRumahDyn();
+      };
+    }
+
+    if (typeof window.renderAll === "function") {
+      const _origAllDetail = window.renderAll;
+      window.renderAll = function() {
+        _origAllDetail.apply(this, arguments);
+        enhanceDynCards();
+        observeCekCard();
+        renderCekRumahDyn();
+      };
+    }
+
+    enhanceDynCards();
+    observeCekCard();
+    renderCekRumahDyn();
+    setTimeout(() => {
+      enhanceDynCards();
+      observeCekCard();
+      renderCekRumahDyn();
+    }, 250);
+  })();
 
   const _origRenderAllV2 = renderAll;
   renderAll = function() {
