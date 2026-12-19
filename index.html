@@ -745,6 +745,7 @@
       </div>
       <div style="display:flex;gap:4px;flex-shrink:0;">
         <button id="btnResetDemo" onclick="resetDemoData()" class="btn-sm" style="background:#334155;color:#fff;border:none;">Reset</button>
+        <button onclick="manualCloudSync()" class="btn-sm" style="background:#10b981;color:#fff;border:none;">💾 Simpan ke Cloud</button>
         <button onclick="logoutAdmin()" class="btn-sm" style="background:#ef4444;color:#fff;border:none;">Keluar</button>
       </div>
     </div>
@@ -7350,6 +7351,16 @@ function renderPublicDynIuran() {
       })
       .subscribe();
   });
+
+  window.manualCloudSync = async function() {
+    if (typeof syncSaveAppData === 'function' && typeof appData !== 'undefined') {
+      await syncSaveAppData(appData);
+      if (typeof toast === 'function') toast('☁️ Berhasil menyimpan ke Supabase Cloud!');
+      else alert('Berhasil menyimpan ke Supabase Cloud!');
+    } else {
+      alert('Fungsi cloud belum siap.');
+    }
+  };
 </script>
 
 </html>
