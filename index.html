@@ -5305,6 +5305,422 @@ rows.push(`
   ensureIuranTambahan();
   renderPublicDynIuran();
   if (currentUser) renderDynIuranPosSelect();
+// ===== MODUL STRUKTUR ORGANISASI RT (SUB-TAB 8 + BAGAN PUBLIK) =====
+  const STRUKTUR_LEVEL_META = {
+    1: { label: "Pimpinan", short: "L1", color: "#10b981" },
+    2: { label: "Pengurus Inti", short: "L2", color: "#3b82f6" },
+    3: { label: "Seksi / Koordinator", short: "L3", color: "#f59e0b" }
+  };
+
+  function ensureStruktur() {
+    if (!Array.isArray(appData.struktur)) appData.struktur = [];
+    if (typeof appData.strukturPeriode !== "string") appData.strukturPeriode = "2025–2028";
+  }
+
+  function sortStrukturList(list) {
+    return list.slice().sort((a, b) => {
+      const lv = (Number(a.level) || 3) - (Number(b.level) || 3);
+      if (lv !== 0) return lv;
+      const ur = (Number(a.urutan) || 999) - (Number(b.urutan) || 999);
+      if (ur !== 0) return ur;
+      return String(a.nama || "").localeCompare(String(b.nama || ""), "id");
+    });
+  }
+
+  function getStrukturInitials(nama) {
+    let clean = String(nama || "").trim();
+    let prev = "";
+    while (clean !== prev) {
+      prev = clean;
+      clean = clean.replace(/^(bpk|bapak|ibu|bu|h|hj|drs|dra|dr|ust|ustadz|kh)\.?\s+/i, "");
+    }
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return "RT";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function formatStrukturWaUrl(raw) {
+    let d = String(raw || "").replace(/\D/g, "");
+    if (!d) return "";
+    if (d.startsWith("0")) d = "62" + d.slice(1);
+    else if (d.startsWith("8")) d = "62" + d;
+    return d.length >= 9 ? "https://wa.me/" + d : "";
+  }
+
+  function injectStrukturCSS() {
+    if (document.getElementById("strukturOrgStyle")) return;
+    const style = document.createElement("style");
+    style.id = "strukturOrgStyle";
+    style.textContent = `
+      .str-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:12px; }
+      .str-head h2 { margin:0; }
+      .str-periode-badge { font-size:11px; font-weight:700; padding:3px 10px; border-radius:99px; background:rgba(16,185,129,0.14); color:var(--primary,#059669); border:1px solid rgba(16,185,129,0.28); }
+      .str-tree { display:flex; flex-direction:column; align-items:center; }
+      .str-tier-wrap { width:100%; }
+      .str-tier-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted,#64748b); text-align:center; margin-bottom:8px; }
+      .str-connector { width:2px; height:18px; background:var(--border,#cbd5e1); margin:8px auto; border-radius:2px; }
+      .str-tier-flex { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; width:100%; }
+      .str-tier-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:10px; width:100%; }
+      .str-card { background:rgba(148,163,184,0.08); border:1px solid var(--border,#cbd5e1); border-top:3px solid #64748b; border-radius:12px; padding:12px 10px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:3px; flex:0 1 205px; min-width:165px; }
+      .str-tier-grid .str-card { flex:none; min-width:0; }
+      .str-card.lvl-1 { border-top-color:#10b981; flex:0 1 245px; max-width:270px; background:rgba(16,185,129,0.07); }
+      .str-card.lvl-2 { border-top-color:#3b82f6; background:rgba(59,130,246,0.05); }
+      .str-card.lvl-3 { border-top-color:#f59e0b; }
+      .str-avatar { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; color:#fff; margin-bottom:3px; letter-spacing:0.5px; }
+      .str-card.lvl-1 .str-avatar { background:#10b981; width:50px; height:50px; font-size:17px; }
+      .str-card.lvl-2 .str-avatar { background:#3b82f6; }
+      .str-card.lvl-3 .str-avatar { background:#f59e0b; }
+      .str-jabatan { font-size:11px; font-weight:700; color:var(--primary,#059669); line-height:1.25; }
+      .str-card.lvl-2 .str-jabatan { color:#2563eb; }
+      .str-card.lvl-3 .str-jabatan { color:#d97706; }
+      .str-nama { font-size:13px; font-weight:700; line-height:1.25; }
+      .str-sub { font-size:10.5px; color:var(--muted,#64748b); }
+      .str-wa-btn { margin-top:5px; display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:99px; font-size:10.5px; font-weight:700; background:#16a34a; color:#fff !important; text-decoration:none; }
+      .str-wa-btn:hover { opacity:0.9; }
+      @media (max-width:520px) {
+        .str-card, .str-card.lvl-1 { flex:1 1 100%; max-width:100%; min-width:0; }
+        .str-tier-grid { grid-template-columns:1fr; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function findTab8Panel() {
+    const els = Array.from(document.querySelectorAll("button, [onclick]"));
+    const tabBtn = els.find(el => {
+      const txt = (el.textContent || "").trim();
+      return txt.length < 40 && /identitas\s*rt/i.test(txt) && el.getAttribute("onclick");
+    });
+    if (tabBtn) {
+      const oc = tabBtn.getAttribute("onclick") || "";
+      const matches = Array.from(oc.matchAll(/['"]([a-zA-Z0-9_-]+)['"]/g));
+      for (const m of matches) {
+        const target = document.getElementById(m[1]);
+        if (target && target.classList.contains("admin-form")) return target;
+      }
+    }
+    const forms = document.querySelectorAll(".admin-form");
+    if (forms.length >= 8) return forms[7];
+    return null;
+  }
+
+  function mountStrukturAdminUI() {
+    if (document.getElementById("tab8StrukturMounted")) return;
+    const panel = findTab8Panel();
+    if (!panel) return;
+
+    const existingPane = document.createElement("div");
+    existingPane.id = "identitasPaneAsli";
+    while (panel.firstChild) {
+      existingPane.appendChild(panel.firstChild);
+    }
+
+    const toggle = document.createElement("div");
+    toggle.id = "tab8StrukturMounted";
+    toggle.className = "sub-toggle";
+    toggle.innerHTML =
+      '<button type="button" id="btnTab8Identitas" class="active" onclick="switchTab8Sub(\'identitas\')">🏢 Identitas RT</button>' +
+      '<button type="button" id="btnTab8Struktur" onclick="switchTab8Sub(\'struktur\')">👥 Struktur Organisasi</button>';
+
+    const strPane = document.createElement("div");
+    strPane.id = "identitasPaneStruktur";
+    strPane.style.display = "none";
+    strPane.innerHTML = `
+      <div class="form-row-2" style="align-items:end;margin-bottom:8px;">
+        <div>
+          <label>Masa Bakti / Periode</label>
+          <input type="text" id="strPeriodeInput" placeholder="Contoh: 2025–2028" />
+        </div>
+        <div>
+          <button type="button" class="btn-shortcut" style="width:100%;margin-top:0;" onclick="saveStrukturPeriode()">Simpan Periode</button>
+        </div>
+      </div>
+
+      <input type="hidden" id="strEditId" value="" />
+      <label>Jabatan</label>
+      <input type="text" id="strJabatan" list="strJabatanList" placeholder="Contoh: Ketua RT" />
+      <datalist id="strJabatanList">
+        <option value="Ketua RT"></option>
+        <option value="Wakil Ketua RT"></option>
+        <option value="Sekretaris"></option>
+        <option value="Bendahara"></option>
+        <option value="Seksi Keamanan / Linmas"></option>
+        <option value="Seksi Kebersihan"></option>
+        <option value="Seksi Sosial & Duka"></option>
+        <option value="Seksi Humas & Pemuda"></option>
+        <option value="Koordinator PKK / Ibu-Ibu"></option>
+      </datalist>
+
+      <label>Nama Lengkap</label>
+      <input type="text" id="strNama" placeholder="Contoh: Bpk. Ahmad Fauzi" />
+
+      <div class="form-row-2">
+        <div>
+          <label>Level Bagan</label>
+          <select id="strLevel">
+            <option value="1">Level 1 — Pimpinan (Ketua)</option>
+            <option value="2">Level 2 — Pengurus Inti</option>
+            <option value="3">Level 3 — Seksi / Anggota</option>
+          </select>
+        </div>
+        <div>
+          <label>Urutan Tampil</label>
+          <input type="number" id="strUrutan" value="1" min="1" />
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div>
+          <label>Blok / No. Rumah (Opsional)</label>
+          <input type="text" id="strRumah" placeholder="Contoh: No. 36 / Blok A-01" />
+        </div>
+        <div>
+          <label>No. WhatsApp (Opsional)</label>
+          <input type="tel" id="strWa" placeholder="Contoh: 081234567890" />
+        </div>
+      </div>
+
+      <button type="button" id="btnSaveStruktur" class="btn-save" onclick="saveStrukturItem()">+ Tambah Pengurus</button>
+      <button type="button" id="btnCancelStruktur" class="btn-shortcut" style="display:none;" onclick="resetStrukturForm()">Batal Edit</button>
+
+      <div id="adminStrukturList" style="margin-top:10px;max-height:320px;overflow-y:auto;"></div>
+      <p style="font-size:10px;color:#94a3b8;margin-top:6px;">
+        *Semua jabatan bisa ditambah, diedit, atau dihapus. Bagan publik di halaman utama otomatis muncul tepat di atas bagian kontak darurat setelah minimal 1 pengurus ditambahkan.
+      </p>
+    `;
+
+    panel.appendChild(toggle);
+    panel.appendChild(existingPane);
+    panel.appendChild(strPane);
+  }
+
+  function switchTab8Sub(mode) {
+    const pAsli = document.getElementById("identitasPaneAsli");
+    const pStr = document.getElementById("identitasPaneStruktur");
+    const bAsli = document.getElementById("btnTab8Identitas");
+    const bStr = document.getElementById("btnTab8Struktur");
+    if (!pAsli || !pStr || !bAsli || !bStr) return;
+
+    const isStr = mode === "struktur";
+    pAsli.style.display = isStr ? "none" : "block";
+    pStr.style.display = isStr ? "block" : "none";
+    bAsli.classList.toggle("active", !isStr);
+    bStr.classList.toggle("active", isStr);
+    if (isStr) renderAdminStrukturList();
+  }
+
+  function saveStrukturPeriode() {
+    if (!currentUser) return;
+    ensureStruktur();
+    const inp = document.getElementById("strPeriodeInput");
+    if (!inp) return;
+    appData.strukturPeriode = inp.value.trim();
+    saveStorage();
+    renderPublicStruktur();
+    if (typeof toast === "function") toast("Periode struktur organisasi disimpan!");
+  }
+
+  function resetStrukturForm() {
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setVal("strEditId", "");
+    setVal("strJabatan", "");
+    setVal("strNama", "");
+    setVal("strLevel", appData.struktur && appData.struktur.length === 0 ? "1" : "2");
+    setVal("strUrutan", (appData.struktur ? appData.struktur.length + 1 : 1));
+    setVal("strRumah", "");
+    setVal("strWa", "");
+    const btnSave = document.getElementById("btnSaveStruktur");
+    const btnCancel = document.getElementById("btnCancelStruktur");
+    if (btnSave) btnSave.textContent = "+ Tambah Pengurus";
+    if (btnCancel) btnCancel.style.display = "none";
+  }
+
+  function editStrukturItem(id) {
+    if (!currentUser) return;
+    ensureStruktur();
+    const it = appData.struktur.find(x => String(x.id) === String(id));
+    if (!it) return;
+    switchTab8Sub("struktur");
+    document.getElementById("strEditId").value = String(it.id);
+    document.getElementById("strJabatan").value = it.jabatan || "";
+    document.getElementById("strNama").value = it.nama || "";
+    document.getElementById("strLevel").value = String(it.level || 3);
+    document.getElementById("strUrutan").value = String(it.urutan || 1);
+    document.getElementById("strRumah").value = it.rumah || "";
+    document.getElementById("strWa").value = it.wa || "";
+    document.getElementById("btnSaveStruktur").textContent = "Simpan Perubahan Pengurus";
+    document.getElementById("btnCancelStruktur").style.display = "block";
+    document.getElementById("strJabatan").focus();
+  }
+
+  function saveStrukturItem() {
+    if (!currentUser) return;
+    ensureStruktur();
+    const editId = (document.getElementById("strEditId")?.value || "").trim();
+    const jabatan = (document.getElementById("strJabatan")?.value || "").trim();
+    const nama = (document.getElementById("strNama")?.value || "").trim();
+    const levelRaw = parseInt(document.getElementById("strLevel")?.value || "3", 10);
+    const level = (levelRaw === 1 || levelRaw === 2 || levelRaw === 3) ? levelRaw : 3;
+    const urutan = Math.max(1, parseInt(document.getElementById("strUrutan")?.value || "1", 10) || 1);
+    const rumah = (document.getElementById("strRumah")?.value || "").trim();
+    const wa = (document.getElementById("strWa")?.value || "").trim();
+
+    if (!jabatan) return alert("Jabatan wajib diisi.");
+    if (!nama) return alert("Nama lengkap wajib diisi.");
+
+    if (!editId) {
+      const id = "str_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      appData.struktur.push({ id, jabatan, nama, level, urutan, rumah, wa });
+      resetStrukturForm();
+      saveStorage();
+      renderAdminStrukturList();
+      renderPublicStruktur();
+      if (typeof toast === "function") toast(`"${jabatan} — ${nama}" ditambahkan!`);
+    } else {
+      const idx = appData.struktur.findIndex(x => String(x.id) === editId);
+      if (idx === -1) return resetStrukturForm();
+      appData.struktur[idx] = { id: appData.struktur[idx].id, jabatan, nama, level, urutan, rumah, wa };
+      resetStrukturForm();
+      saveStorage();
+      renderAdminStrukturList();
+      renderPublicStruktur();
+      if (typeof toast === "function") toast(`Data "${jabatan}" diperbarui!`);
+    }
+  }
+
+  function deleteStrukturItem(id) {
+    if (!currentUser) return;
+    ensureStruktur();
+    const it = appData.struktur.find(x => String(x.id) === String(id));
+    if (!it) return;
+    if (!confirm(`Hapus "${it.jabatan} — ${it.nama}" dari struktur organisasi?`)) return;
+    appData.struktur = appData.struktur.filter(x => String(x.id) !== String(id));
+    if ((document.getElementById("strEditId")?.value || "") === String(id)) resetStrukturForm();
+    saveStorage();
+    renderAdminStrukturList();
+    renderPublicStruktur();
+    if (typeof toast === "function") toast(`"${it.jabatan}" dihapus.`);
+  }
+
+  function renderAdminStrukturList() {
+    ensureStruktur();
+    const pInp = document.getElementById("strPeriodeInput");
+    if (pInp && document.activeElement !== pInp) {
+      pInp.value = appData.strukturPeriode || "";
+    }
+    const el = document.getElementById("adminStrukturList");
+    if (!el) return;
+
+    const list = sortStrukturList(appData.struktur);
+    if (list.length === 0) {
+      el.innerHTML = '<p style="font-size:11px;color:#94a3b8;text-align:center;padding:10px 0;">Belum ada data pengurus. Isi form di atas untuk menambahkan Ketua RT, Sekretaris, Bendahara, dan Seksi lainnya.</p>';
+      return;
+    }
+
+    el.innerHTML = list.map(it => {
+      const meta = STRUKTUR_LEVEL_META[it.level] || STRUKTUR_LEVEL_META[3];
+      const infoExtra = [it.rumah ? `Rumah: ${it.rumah}` : "", it.wa ? `WA: ${it.wa}` : ""].filter(Boolean).join(" • ");
+      return `
+        <div class="list-admin-item">
+          <div style="min-width:0;">
+            <span style="display:inline-block;padding:1px 6px;border-radius:99px;font-size:9px;font-weight:700;color:#fff;background:${meta.color};margin-right:4px;">${meta.short} #${Number(it.urutan) || 1}</span>
+            <strong>${esc(it.jabatan)}</strong><br/>
+            <span style="color:#e2e8f0;font-size:11px;font-weight:600;">${esc(it.nama)}</span>
+            ${infoExtra ? `<br/><span style="color:#94a3b8;font-size:10px;">${esc(infoExtra)}</span>` : ""}
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0;">
+            <button type="button" class="btn-mini" data-id="${esc(it.id)}" onclick="editStrukturItem(this.dataset.id)">Edit</button>
+            <button type="button" class="btn-del" data-id="${esc(it.id)}" onclick="deleteStrukturItem(this.dataset.id)">Hapus</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderStrukturCardHtml(it) {
+    const lv = (it.level === 1 || it.level === 2 || it.level === 3) ? it.level : 3;
+    const waUrl = formatStrukturWaUrl(it.wa);
+    return `
+      <div class="str-card lvl-${lv}">
+        <div class="str-avatar">${esc(getStrukturInitials(it.nama))}</div>
+        <div class="str-jabatan">${esc(it.jabatan)}</div>
+        <div class="str-nama">${esc(it.nama)}</div>
+        ${it.rumah ? `<div class="str-sub">${esc(it.rumah)}</div>` : ""}
+        ${waUrl ? `<a class="str-wa-btn" href="${waUrl}" target="_blank" rel="noopener">💬 Hubungi WA</a>` : ""}
+      </div>
+    `;
+  }
+
+  function renderPublicStruktur() {
+    injectStrukturCSS();
+    ensureStruktur();
+    let sec = document.getElementById("sec-struktur");
+    const list = sortStrukturList(appData.struktur);
+
+    if (list.length === 0) {
+      if (sec) sec.style.display = "none";
+      return;
+    }
+
+    if (!sec) {
+      sec = document.createElement("section");
+      sec.id = "sec-struktur";
+      sec.className = "card";
+      const secKontak = document.getElementById("sec-kontak");
+      if (secKontak && secKontak.parentNode) {
+        secKontak.parentNode.insertBefore(sec, secKontak);
+      } else {
+        const host = document.querySelector("main") || document.body;
+        host.appendChild(sec);
+      }
+    }
+    sec.style.display = "block";
+
+    const lvl1 = list.filter(x => Number(x.level) === 1);
+    const lvl2 = list.filter(x => Number(x.level) === 2);
+    const lvl3 = list.filter(x => Number(x.level) !== 1 && Number(x.level) !== 2);
+
+    const blocks = [];
+    if (lvl1.length > 0) {
+      blocks.push(`<div class="str-tier-wrap"><div class="str-tier-flex">${lvl1.map(renderStrukturCardHtml).join("")}</div></div>`);
+    }
+    if (lvl2.length > 0) {
+      if (blocks.length > 0) blocks.push('<div class="str-connector"></div>');
+      blocks.push(`<div class="str-tier-wrap"><div class="str-tier-label">Pengurus Inti</div><div class="str-tier-flex">${lvl2.map(renderStrukturCardHtml).join("")}</div></div>`);
+    }
+    if (lvl3.length > 0) {
+      if (blocks.length > 0) blocks.push('<div class="str-connector"></div>');
+      blocks.push(`<div class="str-tier-wrap"><div class="str-tier-label">Seksi &amp; Koordinator</div><div class="str-tier-grid">${lvl3.map(renderStrukturCardHtml).join("")}</div></div>`);
+    }
+
+    const periodeBadge = appData.strukturPeriode
+      ? `<span class="str-periode-badge">Periode ${esc(appData.strukturPeriode)}</span>`
+      : "";
+
+    sec.innerHTML = `<div class="str-head"><h2>Struktur Organisasi</h2>${periodeBadge}</div><div class="str-tree">${blocks.join("")}</div>`;
+  }
+
+  const _origRenderAllStruktur = renderAll;
+  renderAll = function() {
+    ensureStruktur();
+    _origRenderAllStruktur();
+    renderPublicStruktur();
+  };
+
+  const _origFillAdminFormsStruktur = fillAdminForms;
+  fillAdminForms = function() {
+    ensureStruktur();
+    _origFillAdminFormsStruktur();
+    mountStrukturAdminUI();
+    renderAdminStrukturList();
+  };
+
+  injectStrukturCSS();
+  ensureStruktur();
+  renderPublicStruktur();
+  mountStrukturAdminUI();
+  if (currentUser) renderAdminStrukturList();
 </script>
 </body>
 </html>
