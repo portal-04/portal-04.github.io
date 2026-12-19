@@ -5721,13 +5721,14 @@ rows.push(`
   renderPublicStruktur();
   mountStrukturAdminUI();
   if (currentUser) renderAdminStrukturList();
-  // ===== NAVIGASI ATAS: MENU STRUKTUR ORGANISASI + PERBAIKAN TOMBOL AKTIF =====
-  (function initNavEnhancement() {
+  // ===== NAVIGASI ATAS: MENU STRUKTUR ORGANISASI + PERBAIKAN TOMBOL AKTIF (V2) =====
+  (function initNavEnhancementV2() {
     let _activeCls = "active";
     let _lastActiveId = "";
     let _clickLockTarget = "";
     let _clickLockUntil = 0;
     let _rafPending = false;
+    let _colorsCaptured = false;
 
     function getNavElements() {
       const sample = document.querySelector(
@@ -5741,6 +5742,18 @@ rows.push(`
       const items = Array.from(container.querySelectorAll('a[href^="#"]'));
       if (items.length < 2) return null;
       return { container, items };
+    }
+
+    function findScrollHost(el) {
+      let cur = el;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        const st = getComputedStyle(cur);
+        if ((st.overflowX === "auto" || st.overflowX === "scroll") && cur.scrollWidth > cur.clientWidth + 2) {
+          return cur;
+        }
+        cur = cur.parentElement;
+      }
+      return el;
     }
 
     function detectActiveClass(items) {
@@ -5757,7 +5770,72 @@ rows.push(`
     function detectBaseClasses(items) {
       const ref = items.find(a => a.getAttribute("href") === "#sec-kontak") || items[items.length - 1];
       if (!ref) return "";
-      return Array.from(ref.classList).filter(c => c !== _activeCls).join(" ");
+      return Array.from(ref.classList)
+        .filter(c => c !== _activeCls && c !== "rt04-pill-on" && c !== "rt04-pill-off")
+        .join(" ");
+    }
+
+    function injectNavOverrideCSS(activeStyle, idleStyle) {
+      let style = document.getElementById("rt04NavOverrideStyle");
+      if (!style) {
+        style = document.createElement("style");
+        style.id = "rt04NavOverrideStyle";
+        document.head.appendChild(style);
+      }
+      const aBg = (activeStyle && activeStyle.bg) || "#047857";
+      const aCol = (activeStyle && activeStyle.color) || "#ffffff";
+      const aBd = (activeStyle && activeStyle.border) || aBg;
+      const iBg = (idleStyle && idleStyle.bg) || "#ffffff";
+      const iCol = (idleStyle && idleStyle.color) || "#1e293b";
+      const iBd = (idleStyle && idleStyle.border) || "#cbd5e1";
+
+      style.textContent = `
+        [data-rt04-nav="1"] a.rt04-pill-off,
+        [data-rt04-nav="1"] a.rt04-pill-off:first-child,
+        [data-rt04-nav="1"] a.rt04-pill-off:first-of-type {
+          background: ${iBg} !important;
+          background-color: ${iBg} !important;
+          color: ${iCol} !important;
+          border-color: ${iBd} !important;
+        }
+        [data-rt04-nav="1"] a.rt04-pill-on,
+        [data-rt04-nav="1"] a.rt04-pill-on:first-child,
+        [data-rt04-nav="1"] a.rt04-pill-on:first-of-type {
+          background: ${aBg} !important;
+          background-color: ${aBg} !important;
+          color: ${aCol} !important;
+          border-color: ${aBd} !important;
+        }
+      `;
+    }
+
+    function capturePillColors(items) {
+      if (_colorsCaptured) return;
+      _colorsCaptured = true;
+      const first = items[0];
+      const second = items.find((a, idx) => idx > 0 && a.getAttribute("href") !== "#sec-struktur") || items[1];
+      let activeStyle = null;
+      let idleStyle = null;
+
+      if (first) {
+        const cs = getComputedStyle(first);
+        if (cs.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== "transparent") {
+          const aBorder = (parseFloat(cs.borderTopWidth) > 0) ? cs.borderTopColor : cs.backgroundColor;
+          activeStyle = { bg: cs.backgroundColor, color: cs.color, border: aBorder };
+        }
+      }
+      if (second) {
+        const cs = getComputedStyle(second);
+        const iBorder = (parseFloat(cs.borderTopWidth) > 0) ? cs.borderTopColor : "#cbd5e1";
+        idleStyle = { bg: cs.backgroundColor, color: cs.color, border: iBorder };
+      }
+      if (!activeStyle || (idleStyle && activeStyle.bg === idleStyle.bg)) {
+        activeStyle = { bg: "#047857", color: "#ffffff", border: "#047857" };
+      }
+      if (!idleStyle || idleStyle.bg === "rgba(0, 0, 0, 0)" || idleStyle.bg === "transparent") {
+        idleStyle = { bg: "#ffffff", color: "#1e293b", border: "#cbd5e1" };
+      }
+      injectNavOverrideCSS(activeStyle, idleStyle);
     }
 
     function ensureStrukturNavLink(nav) {
@@ -5773,7 +5851,7 @@ rows.push(`
         else container.appendChild(link);
       }
       const secStr = document.getElementById("sec-struktur");
-      const isVisible = !!(secStr && secStr.style.display !== "none");
+      const isVisible = !!(secStr && getComputedStyle(secStr).display !== "none");
       link.style.display = isVisible ? "" : "none";
       return link;
     }
@@ -5786,12 +5864,14 @@ rows.push(`
 
     function scrollPillIntoView(container, el) {
       if (!container || !el) return;
-      const cRect = container.getBoundingClientRect();
+      const host = findScrollHost(container);
+      if (!host || host.scrollWidth <= host.clientWidth + 2) return;
+      const hRect = host.getBoundingClientRect();
       const eRect = el.getBoundingClientRect();
-      if (eRect.left < cRect.left || eRect.right > cRect.right) {
+      if (eRect.left < hRect.left + 8 || eRect.right > hRect.right - 8) {
         const targetLeft =
-          container.scrollLeft + (eRect.left - cRect.left) - container.clientWidth / 2 + eRect.width / 2;
-        container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+          host.scrollLeft + (eRect.left - hRect.left) - host.clientWidth / 2 + eRect.width / 2;
+        host.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
       }
     }
 
@@ -5805,7 +5885,13 @@ rows.push(`
       allItems.forEach(a => {
         const id = (a.getAttribute("href") || "").slice(1);
         const isMatch = id === targetId && a.style.display !== "none";
+        a.style.removeProperty("background");
+        a.style.removeProperty("background-color");
+        a.style.removeProperty("color");
+        a.style.removeProperty("border-color");
         a.classList.toggle(_activeCls, isMatch);
+        a.classList.toggle("rt04-pill-on", isMatch);
+        a.classList.toggle("rt04-pill-off", !isMatch);
         if (isMatch) activeEl = a;
       });
 
@@ -5831,17 +5917,16 @@ rows.push(`
 
       if (sections.length === 0) return "";
 
-      // Jika sudah digulir sampai paling bawah halaman, aktifkan menu terakhir (Kontak Darurat)
       const scrollBottom = window.innerHeight + window.scrollY;
       const docHeight = document.documentElement.scrollHeight;
-      if (window.scrollY > 20 && scrollBottom >= docHeight - 25) {
+      if (window.scrollY > 20 && scrollBottom >= docHeight - 6) {
         return sections[sections.length - 1].id;
       }
 
       const offset = getScrollOffset(container);
       let current = sections[0].id;
       for (const s of sections) {
-        if (s.el.getBoundingClientRect().top <= offset) {
+        if (s.el.getBoundingClientRect().top <= offset + 12) {
           current = s.id;
         }
       }
@@ -5864,8 +5949,8 @@ rows.push(`
       const nav = getNavElements();
       if (!nav) return;
       const { container } = nav;
-      if (container.dataset.rt04NavBound === "1") return;
-      container.dataset.rt04NavBound = "1";
+      if (container.dataset.rt04NavBound === "2") return;
+      container.dataset.rt04NavBound = "2";
 
       container.addEventListener("click", function(ev) {
         if (!ev.target || !ev.target.closest) return;
@@ -5877,7 +5962,7 @@ rows.push(`
 
         ev.preventDefault();
         _clickLockTarget = id;
-        _clickLockUntil = Date.now() + 900;
+        _clickLockUntil = Date.now() + 1200;
 
         const offset = getScrollOffset(container);
         const top = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - offset + 6);
@@ -5885,7 +5970,7 @@ rows.push(`
         try { history.replaceState(null, "", "#" + id); } catch (e) {}
 
         setActiveNav(id, true);
-      });
+      }, true);
 
       window.addEventListener("scroll", function() {
         if (_rafPending) return;
@@ -5900,7 +5985,7 @@ rows.push(`
         const hashId = (location.hash || "").slice(1);
         if (hashId) {
           _clickLockTarget = hashId;
-          _clickLockUntil = Date.now() + 600;
+          _clickLockUntil = Date.now() + 800;
           setActiveNav(hashId, true);
         }
       });
@@ -5909,10 +5994,12 @@ rows.push(`
     function refreshNavEnhancement() {
       const nav = getNavElements();
       if (!nav) return;
+      nav.container.dataset.rt04Nav = "1";
       if (!nav.container.dataset.rt04NavDetected) {
         _activeCls = detectActiveClass(nav.items);
         nav.container.dataset.rt04NavDetected = "1";
       }
+      capturePillColors(nav.items);
       ensureStrukturNavLink(nav);
       bindNavEvents();
 
@@ -5942,6 +6029,7 @@ rows.push(`
     }
 
     refreshNavEnhancement();
+    setTimeout(refreshNavEnhancement, 150);
   })();
 </script>
 </body>
