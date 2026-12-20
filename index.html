@@ -1837,13 +1837,13 @@
     demografi: { ...DEFAULT_DATA.demografi, ...(saved.demografi || {}) },
     kas: (saved.kas && typeof saved.kas === "object" && Object.keys(saved.kas).length > 0) ? saved.kas : clone(DEFAULT_DATA.kas),
     users: (Array.isArray(saved.users) && saved.users.length > 0) ? saved.users : clone(DEFAULT_DATA.users),
-      mutasi: Array.isArray(saved.mutasi) ? saved.mutasi.map((m, idx) => ({
+      mutasi: (Array.isArray(saved.mutasi) && saved.mutasi.length > 0) ? saved.mutasi.map((m, idx) => ({
         ...m,
         id: m.id || (Date.now() + idx),
         posKey: inferPosKey(m) || "operasional"
       })) : clone(DEFAULT_DATA.mutasi),
-      warga: Array.isArray(saved.warga) ? saved.warga.map(normalizeHouse) : clone(DEFAULT_DATA.warga),
-      bansosRecipients: Array.isArray(saved.bansosRecipients) ? saved.bansosRecipients : clone(DEFAULT_DATA.bansosRecipients)
+      warga: (Array.isArray(saved.warga) && saved.warga.length > 0) ? saved.warga.map(normalizeHouse) : clone(DEFAULT_DATA.warga),
+      bansosRecipients: (Array.isArray(saved.bansosRecipients) && saved.bansosRecipients.length > 0) ? saved.bansosRecipients : clone(DEFAULT_DATA.bansosRecipients)
     };
   }
 
