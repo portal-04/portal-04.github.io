@@ -1999,20 +1999,34 @@
     el.style.display = "block";
   }
 
-  function submitLogin() {
+async function submitLogin() {
     const u = document.getElementById("loginUser").value.trim().toLowerCase();
     const p = document.getElementById("loginPass").value.trim();
     if (!u || !p) {
-      showLoginError("Username dan password wajib diisi.");
+      showLoginError("Email dan password wajib diisi.");
       return;
     }
-    const found = appData.users.find(x =>
-      x.username.trim().toLowerCase() === u && String(x.pass).trim() === p
-    );
-    if (!found) {
-      showLoginError("Username atau password salah. Pastikan tidak ada salah ketik atau spasi.");
+
+    if (!sbClient) {
+      showLoginError("Koneksi Supabase belum siap. Coba muat ulang halaman.");
       return;
     }
+
+    const { data, error } = await sbClient.auth.signInWithPassword({
+      email: u,
+      password: p
+    });
+
+    if (error || !data.user) {
+      showLoginError("Email atau password salah.");
+      return;
+    }
+
+    const found = {
+      username: data.user.email,
+      nama: data.user.email.split("@")[0],
+      role: "admin"
+    };
     currentUser = found;
     saveSession(found);
     document.getElementById("loginPass").value = "";
@@ -2022,7 +2036,16 @@
     toast(`Selamat datang, ${found.nama}!`);
   }
 
-  function logoutAdmin() {
+  async function logoutAdmin() {
+    if (sbClient) await sbClient.auth.signOut();
+    currentUser = null;
+    clearSession();
+    syncAdminState();
+    toast("Keluar dari Mode Pengurus.");
+  }
+
+  async function logoutAdmin() {
+    await supabase.auth.signOut();
     currentUser = null;
     clearSession();
     syncAdminState();
