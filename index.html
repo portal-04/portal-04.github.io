@@ -3687,10 +3687,10 @@ function getActiveMatrixExtra() {
   }
 
   function onMatrixTypeChange() {
-    const sel = document.getElementById("matrixTypeSel");
-    selectedMatrixType = sel ? (sel.value || "rutin") : "rutin";
-    renderMatrix();
-  }
+  const sel = document.getElementById("matrixTypeSel");
+  selectedMatrixType = sel ? (sel.value || "rutin") : "rutin";
+  renderMatrix();
+}
 
 function addMatrixIuranType() {
     if (!currentUser) return;
@@ -3759,20 +3759,14 @@ function getMatrixCellStatus(w, year, monthIdx, activeExtra) {
     const btnDel = document.getElementById("btnDelMatrixType");
     if (btnDel) btnDel.style.display = (isAdm && activeExtra) ? "inline-block" : "none";
 
-    const typeInfo = document.getElementById("matrixTypeInfo");
+ const typeInfo = document.getElementById("matrixTypeInfo");
     if (typeInfo) {
-if (activeExtra) {
-        if (activeExtra.isDynamic) {
-          const bucket = ensureDynPosBucket(activeExtra.posKey);
-          if (!bucket.bulanan[w.rumah] || typeof bucket.bulanan[w.rumah] !== "object") bucket.bulanan[w.rumah] = {};
-          if (!bucket.bulanan[w.rumah][key]) newlyPaid++;
-          bucket.bulanan[w.rumah][key] = true;
-        } else {
-          if (!activeExtra.status || typeof activeExtra.status !== "object") activeExtra.status = {};
-          if (!activeExtra.status[w.rumah] || typeof activeExtra.status[w.rumah] !== "object") activeExtra.status[w.rumah] = {};
-          if (!activeExtra.status[w.rumah][key]) newlyPaid++;
-          activeExtra.status[w.rumah][key] = true;
-        }
+      if (activeExtra) {
+        const nomTxt = activeExtra.nominal > 0
+          ? ` • Nominal: Rp ${Number(activeExtra.nominal).toLocaleString("id-ID")}/bulan`
+          : "";
+        typeInfo.textContent = `Menampilkan matriks: ${activeExtra.nama}${nomTxt}`;
+        typeInfo.style.display = "block";
       } else {
         typeInfo.style.display = "none";
       }
