@@ -7679,21 +7679,66 @@ function renderPublicDynIuran() {
     setTimeout(applyKasBoxStyle, 1100);
   })();
 </script>
-<div id="modalAturan" class="modal" onclick="if(event.target===this)this.classList.remove('show')">
-  <div class="modal-card">
-    <div class="row-between" style="margin-bottom:10px;">
-      <h3 style="margin:0;">Aturan Dana Pemakaman</h3>
-      <button class="btn-sm" onclick="document.getElementById('modalAturan').classList.remove('show')">Tutup</button>
+<div id="modalAturan" onclick="if(event.target===this)tutupModalAturan()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:99999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:var(--card,#1e293b);color:var(--text,#fff);width:100%;max-width:420px;border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,0.5);border:1px solid var(--border,#334155);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:16px;">Aturan Dana Pemakaman</h3>
+      <button type="button" onclick="tutupModalAturan()" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">Tutup</button>
     </div>
 
-    <div id="viewAturanText" style="font-size:13px;line-height:1.5;white-space:pre-line;"></div>
+    <div id="viewAturanText" style="font-size:13px;line-height:1.6;white-space:pre-line;"></div>
 
-    <div id="editAturanBox" style="display:none;margin-top:12px;">
-      <textarea id="inputAturanText" rows="5" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;"></textarea>
-      <button class="btn-sm" style="margin-top:8px;width:100%;background:var(--primary);color:#fff;border:none;padding:8px;" onclick="simpanAturanPemakaman()">Simpan Aturan</button>
+    <div id="editAturanBox" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--border,#334155);">
+      <textarea id="inputAturanText" rows="5" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid var(--border,#334155);background:var(--bg,#0f172a);color:var(--text,#fff);font-size:13px;"></textarea>
+      <button type="button" onclick="simpanAturanPemakaman()" style="margin-top:8px;width:100%;background:var(--primary,#10b981);color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;">Simpan Aturan</button>
     </div>
   </div>
 </div>
+
+<script>
+  const DEFAULT_ATURAN = "Target iuran Rp 2.000.000 per KK (dapat dicicil). Dana tersimpan terpisah khusus untuk keperluan santunan & pemulasaraan warga RT 04.";
+
+  function bukaModalAturan() {
+    const el = document.getElementById("modalAturan");
+    if (!el) return;
+    refreshModalAturan();
+    el.style.display = "flex";
+  }
+
+  function tutupModalAturan() {
+    const el = document.getElementById("modalAturan");
+    if (el) el.style.display = "none";
+  }
+
+  function refreshModalAturan() {
+    const teks = (typeof appData !== "undefined" && appData && appData.aturanPemakaman) ? appData.aturanPemakaman : DEFAULT_ATURAN;
+    const viewEl = document.getElementById("viewAturanText");
+    const editBox = document.getElementById("editAturanBox");
+    const inputEl = document.getElementById("inputAturanText");
+    if (viewEl) viewEl.textContent = teks;
+    if (inputEl) inputEl.value = teks;
+    if (editBox) editBox.style.display = (typeof currentUser !== "undefined" && currentUser) ? "block" : "none";
+  }
+
+  function simpanAturanPemakaman() {
+    const inputEl = document.getElementById("inputAturanText");
+    if (!inputEl || typeof appData === "undefined") return;
+    appData.aturanPemakaman = inputEl.value.trim() || DEFAULT_ATURAN;
+    refreshModalAturan();
+    if (typeof saveAll === "function") saveAll();
+    else if (typeof manualCloudSync === "function") manualCloudSync();
+    alert("Aturan berhasil diperbarui!");
+  }
+
+  const _origOpenModalAturan = window.openModal;
+  window.openModal = function(id) {
+    if (id === "modalAturan") {
+      bukaModalAturan();
+      return;
+    }
+    if (typeof _origOpenModalAturan === "function") _origOpenModalAturan.apply(this, arguments);
+  };
+</script>
 <script>
   const DEFAULT_ATURAN = "Target iuran Rp 2.000.000 per KK (dapat dicicil). Dana tersimpan terpisah khusus untuk keperluan santunan & pemulasaraan warga RT 04.";
 
