@@ -3596,10 +3596,13 @@ function toggleMatrixCell(rumah, year, monthIdx) {    if (!currentUser) return;
         w.rutin = nextVal ? "Lunas" : "Belum";
       }
 
-      if (nextVal) {
-        const nom = (appData.kas.rutin && Number(appData.kas.rutin.target)) || Number(w.nominal) || 0;
-        if (nom > 0 && confirm(`${rumah} lunas iuran rutin ${BULAN_SHORT[monthIdx]} ${year}.\nSekalian catat pemasukan Rp ${nom.toLocaleString("id-ID")} ke Mutasi Kas?`)) {
-          catatMutasiDariMatriks("rutin", nom, `Iuran rutin ${rumah} (${BULAN_SHORT[monthIdx]} ${year})`);
+if (nextVal) {
+        const nomKeb = Number(appData.identitas.iuranKebersihan) || 25000;
+        const nomKea = Number(appData.identitas.iuranKeamanan) || 30000;
+        const totalNom = nomKeb + nomKea;
+        if (confirm(`${rumah} lunas Kebersihan & Keamanan ${BULAN_SHORT[monthIdx]} ${year}.\nSekalian catat pemasukan Rp ${totalNom.toLocaleString("id-ID")} ke Mutasi Kas?`)) {
+          catatMutasiDariMatriks("kebersihan", nomKeb, `Iuran kebersihan ${rumah} (${BULAN_SHORT[monthIdx]} ${year})`);
+          catatMutasiDariMatriks("keamanan", nomKea, `Iuran keamanan ${rumah} (${BULAN_SHORT[monthIdx]} ${year})`);
         }
       }
 
@@ -3700,22 +3703,20 @@ function toggleMatrixCell(rumah, year, monthIdx) {    if (!currentUser) return;
       }
     }
 
-    // Auto-Sinkronisasi ke Mutasi Kas
+// Auto-Sinkronisasi ke Mutasi Kas
     if (newlyPaid > 0) {
-      let nomPerBulan = 0;
-      let targetPosKey = "";
       if (!activeExtra) {
-        nomPerBulan = (appData.kas.rutin && Number(appData.kas.rutin.target)) || Number(w.nominal) || 0;
-        targetPosKey = "rutin";
+        const nomKeb = (Number(appData.identitas.iuranKebersihan) || 25000) * newlyPaid;
+        const nomKea = (Number(appData.identitas.iuranKeamanan) || 30000) * newlyPaid;
+        const totalNom = nomKeb + nomKea;
+        if (confirm(`${w.rumah} melunasi ${newlyPaid} bulan Kebersihan & Keamanan (${BULAN_SHORT[startM - 1]}–${BULAN_SHORT[endM - 1]} ${yr}).\nSekalian catat pemasukan Rp ${totalNom.toLocaleString("id-ID")} ke Mutasi Kas?`)) {
+          catatMutasiDariMatriks("kebersihan", nomKeb, `Iuran kebersihan ${w.rumah} (${BULAN_SHORT[startM - 1]}–${BULAN_SHORT[endM - 1]} ${yr}, ${newlyPaid} bln)`);
+          catatMutasiDariMatriks("keamanan", nomKea, `Iuran keamanan ${w.rumah} (${BULAN_SHORT[startM - 1]}–${BULAN_SHORT[endM - 1]} ${yr}, ${newlyPaid} bln)`);
+        }
       } else if (activeExtra.isDynamic) {
-        nomPerBulan = Number(activeExtra.nominal) || 0;
-        targetPosKey = activeExtra.posKey;
-      }
-
-      const totalNom = nomPerBulan * newlyPaid;
-      if (totalNom > 0 && targetPosKey) {
-        if (confirm(`${w.rumah} melunasi ${newlyPaid} bulan ${labelIuran} (${BULAN_SHORT[startM - 1]}–${BULAN_SHORT[endM - 1]} ${yr}).\nSekalian catat pemasukan Rp ${totalNom.toLocaleString("id-ID")} ke Mutasi Kas?`)) {
-          catatMutasiDariMatriks(targetPosKey, totalNom, `${labelIuran} ${w.rumah} (${BULAN_SHORT[startM - 1]}–${BULAN_SHORT[endM - 1]} ${yr}, ${newlyPaid} bln)`);
+        const totalNom = (Number(activeExtra.nominal) || 0) * newlyPaid;
+        if (totalNom > 0 && confirm(`${w.rumah} melunasi ${newlyPaid} bulan ${labelIuran} (${BULAN_SHORT[startM - 1]}–${BULAN_SHORT[endM - 1]} ${yr}).\nSekalian catat pemasukan Rp ${totalNom.toLocaleString("id-ID")} ke Mutasi Kas?`)) {
+          catatMutasiDariMatriks(activeExtra.posKey, totalNom, `${labelIuran} ${w.rumah} (${BULAN_SHORT[startM - 1]}–${BULAN_SHORT[endM - 1]} ${yr}, ${newlyPaid} bln)`);
         }
       }
     }
