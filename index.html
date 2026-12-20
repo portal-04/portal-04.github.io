@@ -1461,12 +1461,20 @@
         <div id="unpaidListBox"></div>
       </div>
 
-      <!-- Pane 3: Matriks 12 Bulan (Jan-Des) -->
+<!-- Pane 3: Matriks 12 Bulan (Jan-Des) -->
       <div id="cekPaneMatrix" class="cek-pane">
         <div class="row-between">
           <span class="sub" style="font-weight:700;">Rekap Iuran Rutin Tahun:</span>
           <select id="matrixYearSel" onchange="syncMatrixYear()" style="padding:5px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;font-weight:700;"></select>
         </div>
+        <div style="display:flex;gap:6px;align-items:center;margin:8px 0 4px;">
+          <select id="matrixTypeSel" onchange="onMatrixTypeChange()" style="flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;font-weight:700;background:#fff;"></select>
+        </div>
+        <div id="matrixAdminBar" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <button type="button" onclick="addMatrixIuranType()" style="padding:5px 10px;border-radius:8px;border:none;background:var(--primary);color:#fff;font-size:11px;font-weight:700;cursor:pointer;">+ Jenis Iuran Rutin</button>
+          <button type="button" id="btnDelMatrixType" onclick="deleteMatrixIuranType()" style="display:none;padding:5px 10px;border-radius:8px;border:1px solid #b91c1c;background:#fff;color:#b91c1c;font-size:11px;font-weight:700;cursor:pointer;">Hapus Jenis Ini</button>
+        </div>
+        <p id="matrixTypeInfo" class="sub" style="font-size:10px;margin:0 0 6px;display:none;"></p>
         <div id="matrixWrap" class="matrix-wrap"></div>
         <p class="sub" style="font-size:10px;margin-top:6px;">
           Keterangan: <strong style="color:#166534;">✓ Lunas</strong> • <strong style="color:#b91c1c;">✗ Belum Lunas</strong> • <strong style="color:#94a3b8;">– Subsidi/Kosong</strong>. Geser tabel ke samping untuk melihat semua bulan.
@@ -3550,21 +3558,36 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
     toast(`${rumah} ditandai Lunas ${BULAN_SHORT[selectedCekMonth]} ${selectedCekYear}!`);
   }
 
-  function toggleMatrixCell(rumah, year, monthIdx) {
+ function toggleMatrixCell(rumah, year, monthIdx) {
     if (!currentUser) return;
     const w = appData.warga.find(x => x.rumah === rumah);
     if (!w || w.kategori !== "reguler") return;
-    if (!w.bulanan) w.bulanan = {};
     const key = ymKey(year, monthIdx);
-    const nextVal = !w.bulanan[key];
-    w.bulanan[key] = nextVal;
-    if (year === selectedCekYear && monthIdx === selectedCekMonth) {
-      w.rutin = nextVal ? "Lunas" : "Belum";
-    }
-    saveStorage();
-    toast(`${rumah} • ${BULAN_SHORT[monthIdx]} ${year} → ${nextVal ? "Lunas ✓" : "Belum ✗"}`);
-  }
+    const activeExtra = getActiveMatrixExtra();
 
+    if (!activeExtra) {
+      if (!w.bulanan) w.bulanan = {};
+      const nextVal = !w.bulanan[key];
+      w.bulanan[key] = nextVal;
+      if (year === selectedCekYear && monthIdx === selectedCekMonth) {
+        w.rutin = nextVal ? "Lunas" : "Belum";
+      }
+      saveStorage();
+      toast(`${rumah} • ${BULAN_SHORT[monthIdx]} ${year} → ${nextVal ? "Lunas ✓" : "Belum ✗"}`);
+      return;
+    }
+
+    if (!activeExtra.status || typeof activeExtra.status !== "object") {
+      activeExtra.status = {};
+    }
+    if (!activeExtra.status[rumah] || typeof activeExtra.status[rumah] !== "object") {
+      activeExtra.status[rumah] = {};
+    }
+    const nextVal = !activeExtra.status[rumah][key];
+    activeExtra.status[rumah][key] = nextVal;
+    saveStorage();
+    toast(`${rumah} • ${activeExtra.nama} • ${BULAN_SHORT[monthIdx]} ${year} → ${nextVal ? "Lunas ✓" : "Belum ✗"}`);
+  }
   function renderUnpaidList() {
     const box = document.getElementById("unpaidListBox");
     const unpaid = appData.warga.filter(w => getMonthStatus(w, selectedCekYear, selectedCekMonth) === "belum");
@@ -3603,14 +3626,119 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
     `;
   }
 
+let selectedMatrixType = "rutin";
+
+  function getMatrixExtraList() {
+    if (!Array.isArray(appData.iuranRutinTambahan)) {
+      appData.iuranRutinTambahan = [];
+    }
+    return appData.iuranRutinTambahan;
+  }
+
+  function getActiveMatrixExtra() {
+    if (selectedMatrixType === "rutin") return null;
+    return getMatrixExtraList().find(t => t && t.id === selectedMatrixType) || null;
+  }
+
+  function syncMatrixTypeDropdown() {
+    const sel = document.getElementById("matrixTypeSel");
+    if (!sel) return null;
+    const extras = getMatrixExtraList();
+    if (selectedMatrixType !== "rutin" && !extras.some(t => t && t.id === selectedMatrixType)) {
+      selectedMatrixType = "rutin";
+    }
+    const options = [
+      `<option value="rutin">Kebersihan &amp; Keamanan (Utama)</option>`,
+      ...extras.map(t => `<option value="${esc(t.id)}">${esc(t.nama)}</option>`)
+    ];
+    sel.innerHTML = options.join("");
+    sel.value = selectedMatrixType;
+    return getActiveMatrixExtra();
+  }
+
+  function onMatrixTypeChange() {
+    const sel = document.getElementById("matrixTypeSel");
+    selectedMatrixType = sel ? (sel.value || "rutin") : "rutin";
+    renderMatrix();
+  }
+
+  function addMatrixIuranType() {
+    if (!currentUser) return;
+    const namaInput = prompt("Nama iuran bulanan rutin tambahan (contoh: Iuran Sampah / Kas Pemuda):");
+    if (namaInput === null) return;
+    const nama = namaInput.trim().replace(/\s+/g, " ");
+    if (!nama) return alert("Nama iuran wajib diisi.");
+
+    const extras = getMatrixExtraList();
+    const norm = s => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
+    if (norm(nama) === "kebersihan & keamanan" || extras.some(t => t && norm(t.nama) === norm(nama))) {
+      return alert(`Jenis iuran "${nama}" sudah ada.`);
+    }
+
+    const nominalRaw = prompt("Nominal per bulan (opsional, contoh: 10000). Kosongkan jika tidak perlu:", "");
+    const nominal = nominalRaw ? (parseInt(nominalRaw.replace(/\D/g, ""), 10) || 0) : 0;
+
+    const newItem = {
+      id: "mrt_" + Date.now(),
+      nama,
+      nominal,
+      status: {}
+    };
+    extras.push(newItem);
+    selectedMatrixType = newItem.id;
+    saveStorage();
+    renderMatrix();
+    toast(`Matriks "${nama}" ditambahkan!`);
+  }
+
+  function deleteMatrixIuranType() {
+    if (!currentUser) return;
+    const active = getActiveMatrixExtra();
+    if (!active) return;
+    if (!confirm(`Hapus jenis iuran rutin "${active.nama}" beserta seluruh status centangnya?`)) return;
+    appData.iuranRutinTambahan = getMatrixExtraList().filter(t => t && t.id !== active.id);
+    selectedMatrixType = "rutin";
+    saveStorage();
+    renderMatrix();
+    toast(`Jenis iuran "${active.nama}" dihapus.`);
+  }
+
+  function getMatrixCellStatus(w, year, monthIdx, activeExtra) {
+    if (!activeExtra) return getMonthStatus(w, year, monthIdx);
+    if (w.kategori === "subsidi") return "subsidi";
+    if (w.kategori === "kosong") return "kosong";
+    const byRumah = activeExtra.status && activeExtra.status[w.rumah];
+    return byRumah && byRumah[ymKey(year, monthIdx)] ? "lunas" : "belum";
+  }
+
   function renderMatrix() {
     const yr = Number(document.getElementById("matrixYearSel").value) || selectedCekYear;
     const isAdm = !!currentUser;
+    const activeExtra = syncMatrixTypeDropdown();
+
+    const adminBar = document.getElementById("matrixAdminBar");
+    if (adminBar) adminBar.style.display = isAdm ? "flex" : "none";
+    const btnDel = document.getElementById("btnDelMatrixType");
+    if (btnDel) btnDel.style.display = (isAdm && activeExtra) ? "inline-block" : "none";
+
+    const typeInfo = document.getElementById("matrixTypeInfo");
+    if (typeInfo) {
+      if (activeExtra) {
+        const nomTxt = activeExtra.nominal > 0
+          ? ` • Nominal: Rp ${Number(activeExtra.nominal).toLocaleString("id-ID")}/bulan`
+          : "";
+        typeInfo.textContent = `Menampilkan matriks: ${activeExtra.nama}${nomTxt}`;
+        typeInfo.style.display = "block";
+      } else {
+        typeInfo.style.display = "none";
+      }
+    }
+
     const headerMonths = BULAN_1.map((b, i) => `<th title="${BULAN_NAMES[i]}">${b}</th>`).join("");
     const rows = appData.warga.map(w => {
       let paidCount = 0, wajib = w.kategori === "reguler";
       const cells = BULAN_1.map((_, mIdx) => {
-        const st = getMonthStatus(w, yr, mIdx);
+        const st = getMatrixCellStatus(w, yr, mIdx, activeExtra);
         if (st === "lunas") {
           paidCount++;
           return `<td class="cell-ok ${isAdm ? "cell-clickable" : ""}" data-rumah="${esc(w.rumah)}" ${isAdm ? `onclick="toggleMatrixCell(this.dataset.rumah, ${yr}, ${mIdx})"` : ""} title="${BULAN_NAMES[mIdx]}: Lunas">✓</td>`;
@@ -3642,7 +3770,6 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
       </table>
     `;
   }
-
   function renderHouseSearch(val) {
     const box = document.getElementById("houseResult");
     const q = String(val || "").trim().toUpperCase();
