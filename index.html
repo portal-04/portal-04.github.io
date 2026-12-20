@@ -3639,6 +3639,92 @@ function toggleMatrixCell(rumah, year, monthIdx) {    if (!currentUser) return;
     renderMatrix();
     toast(`${rumah} • ${activeExtra.nama} • ${BULAN_SHORT[monthIdx]} ${year} → ${nextVal ? "Lunas ✓" : "Belum ✗"}`);
   }
+  
+  function payMatrixRange() {
+    if (!currentUser) return;
+    const yr = Number(document.getElementById("matrixYearSel").value) || selectedCekYear;
+    const activeExtra = getActiveMatrixExtra();
+    const labelIuran = activeExtra ? activeExtra.nama : "Iuran Rutin (Kebersihan & Keamanan)";
+
+    const rumahInput = prompt(`Masukkan Nomor Rumah yang ingin dilunasi (${labelIuran} • Tahun ${yr}):\nContoh: 33`);
+    if (!rumahInput) return;
+    const rumah = rumahInput.trim();
+    const w = appData.warga.find(x => x.rumah.toLowerCase() === rumah.toLowerCase());
+    if (!w) {
+      alert(`Rumah "${rumah}" tidak ditemukan.`);
+      return;
+    }
+    if (w.kategori !== "reguler") {
+      alert(`Rumah ${w.rumah} berstatus ${w.kategori} (bebas iuran).`);
+      return;
+    }
+
+    const rangeInput = prompt(`Masukkan rentang bulan yang dilunasi (1–12) untuk ${w.rumah}:\nContoh: 1-12 (setahun penuh) atau 1-6 (Jan–Jun)`, "1-12");
+    if (!rangeInput) return;
+
+    const parts = rangeInput.trim().split("-");
+    const startM = parseInt(parts[0], 10);
+    const endM = parts.length > 1 ? parseInt(parts[1], 10) : startM;
+
+    if (isNaN(startM) || isNaN(endM) || startM < 1 || endM > 12 || startM > endM) {
+      alert("Format rentang bulan tidak valid. Gunakan contoh: 1-12 atau 1-6.");
+      return;
+    }
+
+    let newlyPaid = 0;
+    for (let m = startM; m <= endM; m++) {
+      const mIdx = m - 1;
+      const key = ymKey(yr, mIdx);
+
+      if (!activeExtra) {
+        if (!w.bulanan) w.bulanan = {};
+        if (!w.bulanan[key]) newlyPaid++;
+        w.bulanan[key] = true;
+        if (yr === selectedCekYear && mIdx === selectedCekMonth) {
+          w.rutin = "Lunas";
+        }
+      } else if (activeExtra.isDynamic) {
+        const bucket = ensureDynPosBucket(activeExtra.posKey);
+        if (!bucket.bulanan[w.rumah] || typeof bucket.bulanan[w.rumah] !== "object") {
+          bucket.bulanan[w.rumah] = {};
+        }
+        if (!bucket.bulanan[w.rumah][key]) newlyPaid++;
+        bucket.bulanan[w.rumah][key] = true;
+      } else {
+        if (!activeExtra.status || typeof activeExtra.status !== "object") activeExtra.status = {};
+        if (!activeExtra.status[w.rumah] || typeof activeExtra.status[w.rumah] !== "object") {
+          activeExtra.status[w.rumah] = {};
+        }
+        if (!activeExtra.status[w.rumah][key]) newlyPaid++;
+        activeExtra.status[w.rumah][key] = true;
+      }
+    }
+
+    // Auto-Sinkronisasi ke Mutasi Kas
+    if (newlyPaid > 0) {
+      let nomPerBulan = 0;
+      let targetPosKey = "";
+      if (!activeExtra) {
+        nomPerBulan = (appData.kas.rutin && Number(appData.kas.rutin.target)) || Number(w.nominal) || 0;
+        targetPosKey = "rutin";
+      } else if (activeExtra.isDynamic) {
+        nomPerBulan = Number(activeExtra.nominal) || 0;
+        targetPosKey = activeExtra.posKey;
+      }
+
+      const totalNom = nomPerBulan * newlyPaid;
+      if (totalNom > 0 && targetPosKey) {
+        if (confirm(`${w.rumah} melunasi ${newlyPaid} bulan ${labelIuran} (${BULAN_SHORT[startM - 1]}–${BULAN_SHORT[endM - 1]} ${yr}).\nSekalian catat pemasukan Rp ${totalNom.toLocaleString("id-ID")} ke Mutasi Kas?`)) {
+          catatMutasiDariMatriks(targetPosKey, totalNom, `${labelIuran} ${w.rumah} (${BULAN_SHORT[startM - 1]}–${BULAN_SHORT[endM - 1]} ${yr}, ${newlyPaid} bln)`);
+        }
+      }
+    }
+
+    saveStorage();
+    renderMatrix();
+    toast(`${w.rumah} lunas ${BULAN_SHORT[startM - 1]}–${BULAN_SHORT[endM - 1]} ${yr} (${newlyPaid} bulan baru)`);
+  }
+  
   function renderUnpaidList() {
     const box = document.getElementById("unpaidListBox");
     const unpaid = appData.warga.filter(w => getMonthStatus(w, selectedCekYear, selectedCekMonth) === "belum");
