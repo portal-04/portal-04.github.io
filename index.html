@@ -745,7 +745,7 @@
       </div>
       <div style="display:flex;gap:4px;flex-shrink:0;">
         <button id="btnResetDemo" onclick="resetDemoData()" class="btn-sm" style="background:#334155;color:#fff;border:none;">Reset</button>
-        <button onclick="manualCloudSync()" class="btn-sm" style="background:#10b981;color:#fff;border:none;">💾 Simpan ke Cloud</button>
+        <button onclick="manualCloudSync()" class="btn-sm" style="background:#10b981;color:#fff;border:none;">💾 Simpan</button>
         <button onclick="logoutAdmin()" class="btn-sm" style="background:#ef4444;color:#fff;border:none;">Keluar</button>
       </div>
     </div>
@@ -757,7 +757,7 @@
       <button class="admin-tab-btn" data-tab="tabTambahUnit" onclick="switchAdminTab('tabTambahUnit', this)">4. Kelola Rumah/KK</button>
       <button class="admin-tab-btn" data-tab="tabBansos" onclick="switchAdminTab('tabBansos', this)">5. Kelola Bansos</button>
       <button class="admin-tab-btn" data-tab="tabPenduduk" onclick="switchAdminTab('tabPenduduk', this)">6. Penduduk</button>
-      <button id="btnTabUsers" class="admin-tab-btn" data-tab="tabUsers" onclick="switchAdminTab('tabUsers', this)">7. User Pengurus</button>
+      <button id="btnTabUsers" class="admin-tab-btn" data-tab="tabUsers" onclick="switchAdminTab('tabUsers', this)"style="display:none;">7. User Pengurus</button>
       <button id="btnTabIdentitas" class="admin-tab-btn" data-tab="tabIdentitas" onclick="switchAdminTab('tabIdentitas', this)">8. Identitas RT</button>
       <button id="btnTabDataIO" class="admin-tab-btn span-full" data-tab="tabDataIO" onclick="switchAdminTab('tabDataIO', this)">9. Ekspor / Impor Data (Warga, Penduduk &amp; Mutasi)</button>
     </div>
@@ -2068,7 +2068,7 @@ if (sbClient && sbClient.auth) {
       btn.classList.add("active");
       const isMainAdmin = currentUser.role === "admin";
       document.getElementById("loggedUserLabel").textContent = `Login: ${currentUser.nama} (${isMainAdmin ? "Admin Utama" : "Pengurus"})`;
-      tabUsersBtn.style.display = isMainAdmin ? "block" : "none";
+      tabUsersBtn.style.display = "none";
       tabIdBtn.style.display = isMainAdmin ? "block" : "none";
       btnReset.style.display = isMainAdmin ? "inline-block" : "none";
       if (hint) hint.style.display = "block";
