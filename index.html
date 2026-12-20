@@ -6206,7 +6206,9 @@ function renderPublicDynIuran() {
     const secKontak = document.getElementById("sec-kontak");
     if (!secKontak || !secKontak.parentNode) return;
     let sec = document.getElementById("sec-iuran-tambahan");
-    const list = getDynamicPosList();
+    const list = getDynamicPosList().filter(p =>
+      !String(p.nama || "").toLowerCase().includes("operasional")
+    );
     if (list.length === 0) {
       if (sec) sec.style.display = "none";
       return;
