@@ -7679,6 +7679,50 @@ function renderPublicDynIuran() {
     setTimeout(applyKasBoxStyle, 1100);
   })();
 </script>
+<div id="modalAturan" class="modal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-card">
+    <div class="row-between" style="margin-bottom:10px;">
+      <h3 style="margin:0;">Aturan Dana Pemakaman</h3>
+      <button class="btn-sm" onclick="document.getElementById('modalAturan').classList.remove('show')">Tutup</button>
+    </div>
+
+    <div id="viewAturanText" style="font-size:13px;line-height:1.5;white-space:pre-line;"></div>
+
+    <div id="editAturanBox" style="display:none;margin-top:12px;">
+      <textarea id="inputAturanText" rows="5" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;"></textarea>
+      <button class="btn-sm" style="margin-top:8px;width:100%;background:var(--primary);color:#fff;border:none;padding:8px;" onclick="simpanAturanPemakaman()">Simpan Aturan</button>
+    </div>
+  </div>
+</div>
+<script>
+  const DEFAULT_ATURAN = "Target iuran Rp 2.000.000 per KK (dapat dicicil). Dana tersimpan terpisah khusus untuk keperluan santunan & pemulasaraan warga RT 04.";
+
+  function refreshModalAturan() {
+    const teks = (appData && appData.aturanPemakaman) ? appData.aturanPemakaman : DEFAULT_ATURAN;
+    const viewEl = document.getElementById("viewAturanText");
+    const editBox = document.getElementById("editAturanBox");
+    const inputEl = document.getElementById("inputAturanText");
+    if (viewEl) viewEl.textContent = teks;
+    if (inputEl) inputEl.value = teks;
+    if (editBox) editBox.style.display = currentUser ? "block" : "none";
+  }
+
+  function simpanAturanPemakaman() {
+    const inputEl = document.getElementById("inputAturanText");
+    if (!inputEl) return;
+    appData.aturanPemakaman = inputEl.value.trim() || DEFAULT_ATURAN;
+    refreshModalAturan();
+    if (typeof saveAll === "function") saveAll();
+    else if (typeof manualCloudSync === "function") manualCloudSync();
+    alert("Aturan berhasil diperbarui!");
+  }
+
+  const _origOpenModalAturan = window.openModal;
+  window.openModal = function(id) {
+    if (id === "modalAturan") refreshModalAturan();
+    if (typeof _origOpenModalAturan === "function") _origOpenModalAturan.apply(this, arguments);
+  };
+</script>
 </body>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
