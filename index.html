@@ -3644,24 +3644,28 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
 let selectedMatrixType = "rutin";
 
 function getMatrixExtraList() {
-    // Otomatis ambil semua pos kas dengan skema "bulanan" (Dana Kematian, Gotong Royong, dll)
-    const dynList = (typeof getDynamicPosList === "function")
-      ? getDynamicPosList().filter(p => p.skema === "bulanan").map(p => ({
-          id: "dyn_" + p.key,
-          posKey: p.key,
-          nama: p.nama,
-          nominal: p.target || 0,
-          isDynamic: true
-        }))
-      : [];
+    let dynList = [];
+    try {
+      if (typeof getDynamicPosList === "function") {
+        dynList = getDynamicPosList()
+          .filter(p => p.skema === "bulanan")
+          .map(p => ({
+            id: "dyn_" + p.key,
+            posKey: p.key,
+            nama: p.nama,
+            nominal: p.target || 0,
+            isDynamic: true
+          }));
+      }
+    } catch (e) {
+      dynList = [];
+    }
 
-    // Tetap dukung iuran rutin manual jika ada yang ditambahkan lewat tombol "+ Jenis Iuran Rutin"
     if (!Array.isArray(appData.iuranRutinTambahan)) {
       appData.iuranRutinTambahan = [];
     }
     return [...dynList, ...appData.iuranRutinTambahan];
   }
-
 function getActiveMatrixExtra() {
     if (selectedMatrixType === "rutin") return null;
     return getMatrixExtraList().find(t => t && t.id === selectedMatrixType) || null;
