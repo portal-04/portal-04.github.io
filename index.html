@@ -2725,16 +2725,25 @@ if (syncKas && kursiApplied > 0 && appData.kas.aset) {
     toast("Info program Bansos diperbarui!");
   }
   function addBansosRecipient() {
-    const rumah = document.getElementById("newBansosRumah").value.trim().toUpperCase();
-    const nama = document.getElementById("newBansosNama").value.trim();
-    const program = document.getElementById("newBansosJenis").value.trim() || "Bantuan Pemerintah";
-    if (!rumah || !nama) return alert("Nomor rumah dan nama penerima wajib diisi.");
-    appData.bansosRecipients.push({ id: Date.now(), rumah, nama, program });
-    document.getElementById("newBansosRumah").value = "";
-    document.getElementById("newBansosNama").value = "";
-    saveStorage();
-    toast(`${nama} ditambahkan ke daftar Bansos!`);
+  const rumah = document.getElementById("newBansosRumah").value.trim().toUpperCase();
+  const nama = document.getElementById("newBansosNama").value.trim().replace(/\s+/g, " ");
+  const program = document.getElementById("newBansosJenis").value.trim() || "Bantuan Pemerintah";
+  if (!rumah || !nama) return alert("Nomor rumah dan nama penerima wajib diisi.");
+
+  const normalNama = (teks) => String(teks || "").trim().replace(/\s+/g, " ").toLowerCase();
+  const sudahTerdaftar = (appData.bansosRecipients || []).some(
+  (b) => b && normalNama(b.nama) === normalNama(nama) && normalNama(b.program) === normalNama(program)
+  );
+  if (sudahTerdaftar) {
+return alert(`Nama "${nama}" sudah terdaftar untuk bantuan "${program}"!`);
   }
+
+  appData.bansosRecipients.push({ id: Date.now(), rumah, nama, program });
+  document.getElementById("newBansosRumah").value = "";
+  document.getElementById("newBansosNama").value = "";
+  saveStorage();
+  toast(`${nama} ditambahkan ke daftar Bansos!`);
+}
   function deleteBansosRecipient(id) {
     appData.bansosRecipients = appData.bansosRecipients.filter(b => b.id !== id);
     saveStorage();
