@@ -2045,8 +2045,9 @@ async function submitLogin() {
   }
 
   async function logoutAdmin() {
-    await supabase.auth.signOut();
-    currentUser = null;
+if (sbClient && sbClient.auth) {
+      await sbClient.auth.signOut();
+    }    currentUser = null;
     clearSession();
     syncAdminState();
     toast("Keluar dari Mode Pengurus.");
