@@ -3581,8 +3581,7 @@ function catatMutasiDariMatriks(posKey, nominal, ket) {
       ket: ket
     });
   }
- function toggleMatrixCell(rumah, year, monthIdx) {function toggleMatrixCell(rumah, year, monthIdx) {
-    if (!currentUser) return;
+function toggleMatrixCell(rumah, year, monthIdx) {    if (!currentUser) return;
     const w = appData.warga.find(x => x.rumah === rumah);
     if (!w || w.kategori !== "reguler") return;
     const key = ymKey(year, monthIdx);
