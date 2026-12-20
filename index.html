@@ -1470,8 +1470,9 @@
         <div style="display:flex;gap:6px;align-items:center;margin:8px 0 4px;">
           <select id="matrixTypeSel" onchange="onMatrixTypeChange()" style="flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;font-weight:700;background:#fff;"></select>
         </div>
-        <div id="matrixAdminBar" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+ <div id="matrixAdminBar" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
           <button type="button" onclick="addMatrixIuranType()" style="padding:5px 10px;border-radius:8px;border:none;background:var(--primary);color:#fff;font-size:11px;font-weight:700;cursor:pointer;">+ Jenis Iuran Rutin</button>
+          <button type="button" onclick="payMatrixRange()" style="padding:5px 10px;border-radius:8px;border:none;background:#166534;color:#fff;font-size:11px;font-weight:700;cursor:pointer;">Lunas 1 Thn / Rentang</button>
           <button type="button" id="btnDelMatrixType" onclick="deleteMatrixIuranType()" style="display:none;padding:5px 10px;border-radius:8px;border:1px solid #b91c1c;background:#fff;color:#b91c1c;font-size:11px;font-weight:700;cursor:pointer;">Hapus Jenis Ini</button>
         </div>
         <p id="matrixTypeInfo" class="sub" style="font-size:10px;margin:0 0 6px;display:none;"></p>
@@ -3662,7 +3663,7 @@ let selectedMatrixType = "rutin";
     renderMatrix();
   }
 
-  function addMatrixIuranType() {
+function addMatrixIuranType() {
     if (!currentUser) return;
     const namaInput = prompt("Nama iuran bulanan rutin tambahan (contoh: Iuran Sampah / Kas Pemuda):");
     if (namaInput === null) return;
