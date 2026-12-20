@@ -3578,6 +3578,19 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
       return;
     }
 
+    if (activeExtra.isDynamic) {
+      const bucket = ensureDynPosBucket(activeExtra.posKey);
+      if (!bucket.bulanan[w.rumah] || typeof bucket.bulanan[w.rumah] !== "object") {
+        bucket.bulanan[w.rumah] = {};
+      }
+      const nextVal = !bucket.bulanan[w.rumah][key];
+      bucket.bulanan[w.rumah][key] = nextVal;
+      saveStorage();
+      renderMatrix();
+      toast(`${rumah} • ${activeExtra.nama} • ${BULAN_SHORT[monthIdx]} ${year} → ${nextVal ? "Lunas ✓" : "Belum ✗"}`);
+      return;
+    }
+
     if (!activeExtra.status || typeof activeExtra.status !== "object") {
       activeExtra.status = {};
     }
@@ -3587,6 +3600,7 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
     const nextVal = !activeExtra.status[rumah][key];
     activeExtra.status[rumah][key] = nextVal;
     saveStorage();
+    renderMatrix();
     toast(`${rumah} • ${activeExtra.nama} • ${BULAN_SHORT[monthIdx]} ${year} → ${nextVal ? "Lunas ✓" : "Belum ✗"}`);
   }
   function renderUnpaidList() {
@@ -3629,18 +3643,29 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
 
 let selectedMatrixType = "rutin";
 
-  function getMatrixExtraList() {
+function getMatrixExtraList() {
+    // Otomatis ambil semua pos kas dengan skema "bulanan" (Dana Kematian, Gotong Royong, dll)
+    const dynList = (typeof getDynamicPosList === "function")
+      ? getDynamicPosList().filter(p => p.skema === "bulanan").map(p => ({
+          id: "dyn_" + p.key,
+          posKey: p.key,
+          nama: p.nama,
+          nominal: p.target || 0,
+          isDynamic: true
+        }))
+      : [];
+
+    // Tetap dukung iuran rutin manual jika ada yang ditambahkan lewat tombol "+ Jenis Iuran Rutin"
     if (!Array.isArray(appData.iuranRutinTambahan)) {
       appData.iuranRutinTambahan = [];
     }
-    return appData.iuranRutinTambahan;
+    return [...dynList, ...appData.iuranRutinTambahan];
   }
 
-  function getActiveMatrixExtra() {
+function getActiveMatrixExtra() {
     if (selectedMatrixType === "rutin") return null;
     return getMatrixExtraList().find(t => t && t.id === selectedMatrixType) || null;
   }
-
   function syncMatrixTypeDropdown() {
     const sel = document.getElementById("matrixTypeSel");
     if (!sel) return null;
@@ -3704,14 +3729,22 @@ function addMatrixIuranType() {
     toast(`Jenis iuran "${active.nama}" dihapus.`);
   }
 
-  function getMatrixCellStatus(w, year, monthIdx, activeExtra) {
+function getMatrixCellStatus(w, year, monthIdx, activeExtra) {
     if (!activeExtra) return getMonthStatus(w, year, monthIdx);
     if (w.kategori === "subsidi") return "subsidi";
     if (w.kategori === "kosong") return "kosong";
-    const byRumah = activeExtra.status && activeExtra.status[w.rumah];
-    return byRumah && byRumah[ymKey(year, monthIdx)] ? "lunas" : "belum";
-  }
 
+    const key = ymKey(year, monthIdx);
+    if (activeExtra.isDynamic) {
+      const bucket = ensureDynPosBucket(activeExtra.posKey);
+      const byPeriod = bucket.bulanan && bucket.bulanan[key];
+      const byRumah = bucket.bulanan && bucket.bulanan[w.rumah];
+      return (byPeriod && byPeriod[w.rumah]) || (byRumah && byRumah[key]) ? "lunas" : "belum";
+    }
+
+    const byRumah = activeExtra.status && activeExtra.status[w.rumah];
+    return byRumah && byRumah[key] ? "lunas" : "belum";
+  }
   function renderMatrix() {
     const yr = Number(document.getElementById("matrixYearSel").value) || selectedCekYear;
     const isAdm = !!currentUser;
@@ -3724,12 +3757,18 @@ function addMatrixIuranType() {
 
     const typeInfo = document.getElementById("matrixTypeInfo");
     if (typeInfo) {
-      if (activeExtra) {
-        const nomTxt = activeExtra.nominal > 0
-          ? ` • Nominal: Rp ${Number(activeExtra.nominal).toLocaleString("id-ID")}/bulan`
-          : "";
-        typeInfo.textContent = `Menampilkan matriks: ${activeExtra.nama}${nomTxt}`;
-        typeInfo.style.display = "block";
+if (activeExtra) {
+        if (activeExtra.isDynamic) {
+          const bucket = ensureDynPosBucket(activeExtra.posKey);
+          if (!bucket.bulanan[w.rumah] || typeof bucket.bulanan[w.rumah] !== "object") bucket.bulanan[w.rumah] = {};
+          if (!bucket.bulanan[w.rumah][key]) newlyPaid++;
+          bucket.bulanan[w.rumah][key] = true;
+        } else {
+          if (!activeExtra.status || typeof activeExtra.status !== "object") activeExtra.status = {};
+          if (!activeExtra.status[w.rumah] || typeof activeExtra.status[w.rumah] !== "object") activeExtra.status[w.rumah] = {};
+          if (!activeExtra.status[w.rumah][key]) newlyPaid++;
+          activeExtra.status[w.rumah][key] = true;
+        }
       } else {
         typeInfo.style.display = "none";
       }
