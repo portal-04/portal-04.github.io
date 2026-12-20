@@ -1403,11 +1403,7 @@
           <h2>Transparansi 5 Pos Kas RT</h2>
 			<p class="sub">Pemisahan dana rutin &amp; dana duka</p>
         </div>
-<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
-      <button class="btn-sm" onclick="openMutasiModal('all')">Lihat Mutasi</button>
-      <button class="btn-sm" style="background:#059669;color:#fff;border:none;" onclick="exportLaporanBulananPDF()">📄 PDF Bulanan</button>
-      <button class="btn-sm" style="background:#25D366;color:#fff;border:none;" onclick="salinRekapWA()">📲 Salin WA</button>
-    </div>
+<button class="btn-sm" onclick="openMutasiModal('all')">Lihat Mutasi</button>
       </div>
 
       <div class="kas-grid" id="viewKasGrid"></div>
@@ -1607,29 +1603,15 @@
   <div class="modal-box">
     <div class="row-between" style="margin-bottom:8px;">
       <h3 id="mutasiTitle">Riwayat Mutasi Kas RT</h3>
-      <div style="display:flex;gap:6px;">
-        <button class="btn-sm admin-only-inline" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;" onclick="exportMutasiCSV(currentMutasiFilter)">⬇️ CSV</button>
-        <button class="btn-sm" onclick="closeModal('modalMutasi')">✕</button>
-      </div>
+      <button class="btn-sm" onclick="closeModal('modalMutasi')">✕</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+      <button type="button" class="btn-sm" style="background:#059669;color:#fff;border:none;" onclick="exportLaporanBulananPDF()">📄 PDF Bulanan</button>
+      <button type="button" class="btn-sm" style="background:#25D366;color:#fff;border:none;" onclick="salinRekapWA()">📲 Salin WA</button>
     </div>
     <div id="mutasiFilterChips" class="chips" style="margin-top:0;margin-bottom:10px;"></div>
     <div id="mutasiSummary" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:11px;margin-bottom:10px;"></div>
     <div id="mutasiList" style="display:flex;flex-direction:column;gap:8px;"></div>
-  </div>
-</div>
-
-<!-- MODAL ATURAN PEMAKAMAN -->
-<div id="modalAturan" class="modal-bg" onclick="if(event.target===this) closeModal('modalAturan')">
-  <div class="modal-box">
-    <div class="row-between" style="margin-bottom:10px;">
-      <h3>Aturan Dana Pemakaman RT</h3>
-      <button class="btn-sm" onclick="closeModal('modalAturan')">✕</button>
-    </div>
-    <ul style="font-size:12px;padding-left:18px;display:flex;flex-direction:column;gap:8px;">
-      <li><strong>Nominal Pokok:</strong> Rp 2.000.000 per Kartu Keluarga (KK), dapat dicicil hingga lunas.</li>
-      <li><strong>Multi-KK:</strong> Jika 1 rumah dihuni lebih dari 1 KK, masing-masing KK dicatat terpisah.</li>
-      <li><strong>Hak Santunan:</strong> Warga yang masih berstatus <em>Mencicil</em> tetap mendapat fasilitas &amp; santunan penuh; sisa cicilan diatur sesuai musyawarah.</li>
-    </ul>
   </div>
 </div>
 
