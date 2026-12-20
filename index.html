@@ -7341,7 +7341,7 @@ function renderPublicDynIuran() {
           Array.from(kasGrid.children).forEach(card => {
             delete card.dataset.rt04HiddenByDyn;
             const title = normTxt(getCardTitle(card));
-            if (title && dynTitles.has(title)) {
+            if (title && dynTitles.has(title) && !title.includes("operasional")) {
               card.style.display = "none";
               card.dataset.rt04HiddenByDyn = "1";
             } else {
@@ -7532,7 +7532,8 @@ function renderPublicDynIuran() {
             Array.from(kasGrid.children).forEach(card => {
               const titleNorm = normTxt(getCardLabel(card));
               const cardKey = (card.dataset && (card.dataset.posKey || card.dataset.key || card.dataset.pos)) || "";
-              const isDyn = (cardKey && keys.has(String(cardKey))) || (titleNorm && names.has(titleNorm));
+              const isOperasional = titleNorm && titleNorm.includes("operasional");
+			  const isDyn = !isOperasional && ((cardKey && keys.has(String(cardKey))) || (titleNorm && names.has(titleNorm)));
 
               if (isDyn) {
                 card.dataset.rt04DynHidden = "1";
