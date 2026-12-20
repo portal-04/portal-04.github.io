@@ -3558,14 +3558,37 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
     saveStorage();
     toast(`${rumah} ditandai Lunas ${BULAN_SHORT[selectedCekMonth]} ${selectedCekYear}!`);
   }
+function catatMutasiDariMatriks(posKey, nominal, ket) {
+    if (!nominal || nominal <= 0) return;
+    if (!appData.kas[posKey]) return;
+    if (!Array.isArray(appData.mutasi)) appData.mutasi = [];
 
- function toggleMatrixCell(rumah, year, monthIdx) {
+    const today = (typeof todayStamp === "function")
+      ? todayStamp()
+      : new Date().toISOString().slice(0, 10);
+    const posLabel = (typeof POS_LABELS !== "undefined" && POS_LABELS[posKey])
+      ? POS_LABELS[posKey]
+      : (appData.kas[posKey].nama || posKey);
+
+    appData.kas[posKey].saldo = (Number(appData.kas[posKey].saldo) || 0) + Number(nominal);
+    appData.mutasi.unshift({
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      tgl: today,
+      pos: posLabel,
+      posKey: posKey,
+      jenis: "Masuk",
+      nominal: Number(nominal),
+      ket: ket
+    });
+  }
+ function toggleMatrixCell(rumah, year, monthIdx) {function toggleMatrixCell(rumah, year, monthIdx) {
     if (!currentUser) return;
     const w = appData.warga.find(x => x.rumah === rumah);
     if (!w || w.kategori !== "reguler") return;
     const key = ymKey(year, monthIdx);
     const activeExtra = getActiveMatrixExtra();
 
+    // 1. Iuran Rutin Utama (Kebersihan & Keamanan)
     if (!activeExtra) {
       if (!w.bulanan) w.bulanan = {};
       const nextVal = !w.bulanan[key];
@@ -3573,11 +3596,21 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
       if (year === selectedCekYear && monthIdx === selectedCekMonth) {
         w.rutin = nextVal ? "Lunas" : "Belum";
       }
+
+      if (nextVal) {
+        const nom = (appData.kas.rutin && Number(appData.kas.rutin.target)) || Number(w.nominal) || 0;
+        if (nom > 0 && confirm(`${rumah} lunas iuran rutin ${BULAN_SHORT[monthIdx]} ${year}.\nSekalian catat pemasukan Rp ${nom.toLocaleString("id-ID")} ke Mutasi Kas?`)) {
+          catatMutasiDariMatriks("rutin", nom, `Iuran rutin ${rumah} (${BULAN_SHORT[monthIdx]} ${year})`);
+        }
+      }
+
       saveStorage();
+      renderMatrix();
       toast(`${rumah} • ${BULAN_SHORT[monthIdx]} ${year} → ${nextVal ? "Lunas ✓" : "Belum ✗"}`);
       return;
     }
 
+    // 2. Iuran Tambahan Dinamis (Dana Kematian, Gotong Royong, dll.)
     if (activeExtra.isDynamic) {
       const bucket = ensureDynPosBucket(activeExtra.posKey);
       if (!bucket.bulanan[w.rumah] || typeof bucket.bulanan[w.rumah] !== "object") {
@@ -3585,18 +3618,22 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
       }
       const nextVal = !bucket.bulanan[w.rumah][key];
       bucket.bulanan[w.rumah][key] = nextVal;
+
+      if (nextVal && activeExtra.nominal > 0) {
+        if (confirm(`${rumah} lunas ${activeExtra.nama} (${BULAN_SHORT[monthIdx]} ${year}).\nSekalian catat pemasukan Rp ${Number(activeExtra.nominal).toLocaleString("id-ID")} ke Mutasi Kas?`)) {
+          catatMutasiDariMatriks(activeExtra.posKey, activeExtra.nominal, `${activeExtra.nama} ${rumah} (${BULAN_SHORT[monthIdx]} ${year})`);
+        }
+      }
+
       saveStorage();
       renderMatrix();
       toast(`${rumah} • ${activeExtra.nama} • ${BULAN_SHORT[monthIdx]} ${year} → ${nextVal ? "Lunas ✓" : "Belum ✗"}`);
       return;
     }
 
-    if (!activeExtra.status || typeof activeExtra.status !== "object") {
-      activeExtra.status = {};
-    }
-    if (!activeExtra.status[rumah] || typeof activeExtra.status[rumah] !== "object") {
-      activeExtra.status[rumah] = {};
-    }
+    // 3. Iuran Rutin Manual (dari tombol + Jenis Iuran Rutin)
+    if (!activeExtra.status || typeof activeExtra.status !== "object") activeExtra.status = {};
+    if (!activeExtra.status[rumah] || typeof activeExtra.status[rumah] !== "object") activeExtra.status[rumah] = {};
     const nextVal = !activeExtra.status[rumah][key];
     activeExtra.status[rumah][key] = nextVal;
     saveStorage();
