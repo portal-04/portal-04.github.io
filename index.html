@@ -7262,30 +7262,51 @@ function renderPublicDynIuran() {
     }
   };
 
+  function mergeCloudData(dasar, baru) {
+    const hasil = Object.assign({}, dasar);
+    if (!baru || typeof baru !== 'object') return hasil;
+
+    Object.keys(baru).forEach((k) => {
+      const valBaru = baru[k];
+      const valDasar = dasar ? dasar[k] : undefined;
+
+      if (Array.isArray(valBaru)) {
+        hasil[k] = (valBaru.length === 0 && Array.isArray(valDasar) && valDasar.length > 0)
+          ? valDasar
+          : valBaru;
+      } else if (valBaru && typeof valBaru === 'object') {
+        hasil[k] = (valDasar && typeof valDasar === 'object' && !Array.isArray(valDasar))
+          ? mergeCloudData(valDasar, valBaru)
+          : valBaru;
+      } else if (valBaru !== undefined && valBaru !== null) {
+        if ((k === 'bansosProg' || k === 'bansosJadwal') && valBaru === '' && valDasar) {
+          hasil[k] = valDasar;
+        } else {
+          hasil[k] = valBaru;
+        }
+      } else if (valDasar === undefined) {
+        hasil[k] = valBaru;
+      }
+    });
+
+    return hasil;
+  }
+
+  function applyCloudData(incoming, showToast) {
+    if (!incoming || typeof incoming !== 'object' || typeof appData === 'undefined') return;
+    appData = mergeCloudData(appData, incoming);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof updateDashboard === 'function') updateDashboard();
+    if (showToast && typeof toast === 'function') toast('🔄 Data tersinkron dari cloud!');
+  }
+
   window.addEventListener('DOMContentLoaded', async () => {
     if (!sbClient) return;
-    
+
     const cloudData = await syncLoadAppData();
     if (cloudData && typeof appData !== 'undefined') {
-      // Always preserve warga array from local if cloud doesn't have it or is empty
-      if (!cloudData.warga || !Array.isArray(cloudData.warga) || cloudData.warga.length === 0) {
-        cloudData.warga = appData.warga;
-      }
-      // Also preserve demografi
-      if (!cloudData.demografi) {
-        cloudData.demografi = appData.demografi;
-      }
-      // Also preserve bansos program
-      if (!cloudData.bansosProg && appData.bansosProg) {
-        cloudData.bansosProg = appData.bansosProg;
-      }
-      if (!cloudData.bansosJadwal && appData.bansosJadwal) {
-        cloudData.bansosJadwal = appData.bansosJadwal;
-      }
-      appData = cloudData;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e){}
-      if (typeof renderAll === 'function') renderAll();
-      if (typeof updateDashboard === 'function') updateDashboard();
+      applyCloudData(cloudData, false);
     } else if (typeof appData !== 'undefined' && appData) {
       await syncSaveAppData(appData);
     }
@@ -7294,27 +7315,7 @@ function renderPublicDynIuran() {
       .channel('public:portal_data')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_data' }, payload => {
         if (payload.new && payload.new.data) {
-          let incoming = payload.new.data;
-          // Always preserve warga array from local if cloud payload doesn't have it or is empty
-          if (!incoming.warga || !Array.isArray(incoming.warga) || incoming.warga.length === 0) {
-            incoming.warga = appData.warga;
-          }
-          // Also preserve demografi
-          if (!incoming.demografi) {
-            incoming.demografi = appData.demografi;
-          }
-          // Also preserve bansos program
-          if (!incoming.bansosProg && appData.bansosProg) {
-            incoming.bansosProg = appData.bansosProg;
-          }
-          if (!incoming.bansosJadwal && appData.bansosJadwal) {
-            incoming.bansosJadwal = appData.bansosJadwal;
-          }
-          appData = incoming;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e){}
-          if (typeof renderAll === 'function') renderAll();
-          if (typeof updateDashboard === 'function') updateDashboard();
-          if (typeof toast === 'function') toast('🔄 Data tersinkron dari cloud!');
+          applyCloudData(payload.new.data, true);
         }
       })
       .subscribe();
