@@ -7685,6 +7685,23 @@ function renderPublicDynIuran() {
   try {
     if (window.supabase) {
       sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      // Cek otomatis apakah sesi pengurus masih aktif saat halaman di-refresh
+      sbClient.auth.getSession().then(({ data: { session } }) => {
+        if (session && session.user) {
+          currentUser = {
+            username: session.user.email,
+            nama: session.user.email.split("@")[0],
+            role: "admin"
+          };
+          saveSession(currentUser);
+          syncAdminState();
+        } else {
+          currentUser = null;
+          clearSession();
+          syncAdminState();
+        }
+      });
     }
   } catch(e) { console.error('Supabase init error:', e); }
 
