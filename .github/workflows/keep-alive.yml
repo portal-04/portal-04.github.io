@@ -1,0 +1,14 @@
+name: Keep Supabase Alive
+on:
+  schedule:
+    - cron: '0 0 */3 * *' # Jalan otomatis setiap 3 hari
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        run: |
+          curl -i -s "https://afhamcoslggmvmxzoebi.supabase.co/rest/v1/" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmaGFtY29zbGdnbXZteHpvZWJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODU1NDQsImV4cCI6MjExMzI2MTU0NH0.73zbRNgGEQiA1arvJHm1gUzP4XQBNLLujQHhC3sA2Ec" \
+            -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmaGFtY29zbGdnbXZteHpvZWJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODU1NDQsImV4cCI6MjExMzI2MTU0NH0.73zbRNgGEQiA1arvJHm1gUzP4XQBNLLujQHhC3sA2Ec"
