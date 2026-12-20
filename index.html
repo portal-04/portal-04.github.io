@@ -1403,7 +1403,11 @@
           <h2>Transparansi 5 Pos Kas RT</h2>
 			<p class="sub">Pemisahan dana rutin &amp; dana duka</p>
         </div>
-        <button class="btn-sm" onclick="openMutasiModal('all')">Lihat Mutasi</button>
+<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+      <button class="btn-sm" onclick="openMutasiModal('all')">Lihat Mutasi</button>
+      <button class="btn-sm" style="background:#059669;color:#fff;border:none;" onclick="exportLaporanBulananPDF()">📄 PDF Bulanan</button>
+      <button class="btn-sm" style="background:#25D366;color:#fff;border:none;" onclick="salinRekapWA()">📲 Salin WA</button>
+    </div>
       </div>
 
       <div class="kas-grid" id="viewKasGrid"></div>
@@ -3725,7 +3729,164 @@ if (nextVal) {
     renderMatrix();
     toast(`${w.rumah} lunas ${BULAN_SHORT[startM - 1]}–${BULAN_SHORT[endM - 1]} ${yr} (${newlyPaid} bulan baru)`);
   }
-  
+  // ===== EXPORT LAPORAN BULANAN (PDF) & STRUK TEKS WA =====
+  function exportLaporanBulananPDF() {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      alert("Library PDF belum siap. Pastikan terhubung ke internet lalu muat ulang halaman.");
+      return;
+    }
+
+    const yr = (typeof selectedCekYear !== "undefined" && selectedCekYear) ? selectedCekYear : new Date().getFullYear();
+    const mo = (typeof selectedCekMonth !== "undefined" && selectedCekMonth !== null) ? selectedCekMonth : new Date().getMonth();
+    const ymPrefix = `${yr}-${String(mo + 1).padStart(2, "0")}`;
+    const namaBulan = `${BULAN_NAMES[mo]} ${yr}`;
+    const namaRT = (appData.identitas && appData.identitas.namaRT) ? appData.identitas.namaRT : "RT 04 / RW 04";
+    const alamatRT = (appData.identitas && appData.identitas.alamat) ? appData.identitas.alamat : "Link. Cikerut, Kel. Karang Asem, Kec. Cibeber";
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+    // Kop Laporan
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text(`LAPORAN KAS & IURAN ${namaRT}`, 14, 16);
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.text(`${alamatRT}`, 14, 22);
+    doc.text(`Periode: ${namaBulan}   •   Dicetak: ${new Date().toLocaleDateString("id-ID")}`, 14, 27);
+    doc.setDrawColor(16, 185, 129);
+    doc.setLineWidth(0.7);
+    doc.line(14, 30, 196, 30);
+
+    // Filter mutasi bulan ini
+    const mutasiBulan = (appData.mutasi || []).filter(m => String(m.tgl || "").startsWith(ymPrefix));
+    let totalMasukAll = 0;
+    let totalKeluarAll = 0;
+
+    const ringkasanRows = Object.keys(appData.kas || {}).map(key => {
+      const p = appData.kas[key];
+      const mPos = mutasiBulan.filter(m => (typeof inferPosKey === "function" ? inferPosKey(m) : m.posKey) === key);
+      const masuk = mPos.filter(m => String(m.jenis).toLowerCase() === "masuk").reduce((a, b) => a + (Number(b.nominal) || 0), 0);
+      const keluar = mPos.filter(m => String(m.jenis).toLowerCase() === "keluar").reduce((a, b) => a + (Number(b.nominal) || 0), 0);
+      totalMasukAll += masuk;
+      totalKeluarAll += keluar;
+      const labelPos = (typeof POS_LABELS !== "undefined" && POS_LABELS[key]) ? POS_LABELS[key] : (p.nama || key);
+      return [labelPos, rp(masuk), rp(keluar), rp(Number(p.saldo) || 0)];
+    });
+
+    ringkasanRows.push(["TOTAL BULAN INI", rp(totalMasukAll), rp(totalKeluarAll), "-"]);
+
+    let y = 37;
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text("1. Ringkasan Saldo & Arus Kas per Pos", 14, y);
+    y += 3;
+
+    doc.autoTable({
+      startY: y,
+      head: [["Pos Kas", "Masuk (Bln Ini)", "Keluar (Bln Ini)", "Saldo Akhir"]],
+      body: ringkasanRows,
+      theme: "grid",
+      headStyles: { fillColor: [6, 95, 70], textColor: 255, fontSize: 9 },
+      styles: { fontSize: 9, cellPadding: 2.5 },
+      columnStyles: { 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right", fontStyle: "bold" } }
+    });
+
+    y = doc.lastAutoTable.finalY + 9;
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text(`2. Rincian Mutasi Transaksi (${namaBulan})`, 14, y);
+    y += 3;
+
+    const mutasiRows = mutasiBulan.length
+      ? mutasiBulan.map(m => {
+          const pk = (typeof inferPosKey === "function" ? inferPosKey(m) : m.posKey);
+          const posLbl = (typeof POS_LABELS !== "undefined" && POS_LABELS[pk]) ? POS_LABELS[pk] : (m.pos || pk);
+          return [m.tgl, posLbl, m.jenis, rp(m.nominal), m.ket || "-"];
+        })
+      : [["-", "-", "-", "-", `Belum ada transaksi tercatat di ${namaBulan}`]];
+
+    doc.autoTable({
+      startY: y,
+      head: [["Tanggal", "Pos", "Jenis", "Nominal", "Keterangan"]],
+      body: mutasiRows,
+      theme: "striped",
+      headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 8.5 },
+      styles: { fontSize: 8, cellPadding: 2 },
+      columnStyles: { 3: { halign: "right" } }
+    });
+
+    // Daftar Tunggakan Bulan Ini
+    const unpaid = (appData.warga || []).filter(w => getMonthStatus(w, yr, mo) === "belum");
+    y = doc.lastAutoTable.finalY + 9;
+    if (y > 260) {
+      doc.addPage();
+      y = 18;
+    }
+
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text(`3. Daftar Rumah Belum Lunas Iuran Rutin (${unpaid.length} Rumah)`, 14, y);
+    y += 3;
+
+    const unpaidRows = unpaid.length
+      ? unpaid.map((w, i) => [i + 1, `Blok ${w.rumah}`, w.inisial || "-", "Belum Lunas"])
+      : [["-", "Semua rumah reguler sudah lunas bulan ini!", "-", "Lunas"]];
+
+    doc.autoTable({
+      startY: y,
+      head: [["No", "Rumah", "Nama / Inisial", "Status"]],
+      body: unpaidRows,
+      theme: "grid",
+      headStyles: { fillColor: [185, 28, 28], textColor: 255, fontSize: 8.5 },
+      styles: { fontSize: 8.5, cellPadding: 2 }
+    });
+
+    doc.save(`Laporan-Kas-${namaRT.replace(/[^a-zA-Z0-9]/g, "")}-${ymPrefix}.pdf`);
+    if (typeof toast === "function") toast(`PDF Laporan ${namaBulan} berhasil diunduh!`);
+  }
+
+  function salinRekapWA() {
+    const yr = (typeof selectedCekYear !== "undefined" && selectedCekYear) ? selectedCekYear : new Date().getFullYear();
+    const mo = (typeof selectedCekMonth !== "undefined" && selectedCekMonth !== null) ? selectedCekMonth : new Date().getMonth();
+    const ymPrefix = `${yr}-${String(mo + 1).padStart(2, "0")}`;
+    const namaBulan = `${BULAN_NAMES[mo]} ${yr}`;
+    const namaRT = (appData.identitas && appData.identitas.namaRT) ? appData.identitas.namaRT : "RT 04 / RW 04";
+
+    const mutasiBulan = (appData.mutasi || []).filter(m => String(m.tgl || "").startsWith(ymPrefix));
+    const masuk = mutasiBulan.filter(m => String(m.jenis).toLowerCase() === "masuk").reduce((a, b) => a + (Number(b.nominal) || 0), 0);
+    const keluar = mutasiBulan.filter(m => String(m.jenis).toLowerCase() === "keluar").reduce((a, b) => a + (Number(b.nominal) || 0), 0);
+    const unpaid = (appData.warga || []).filter(w => getMonthStatus(w, yr, mo) === "belum");
+
+    const barisSaldo = Object.keys(appData.kas || {}).map(k => {
+      const lbl = (typeof POS_LABELS !== "undefined" && POS_LABELS[k]) ? POS_LABELS[k] : (appData.kas[k].nama || k);
+      return `• ${lbl}: ${rp(Number(appData.kas[k].saldo) || 0)}`;
+    }).join("\n");
+
+    const teks =
+`*LAPORAN KAS ${namaRT}*
+Periode: *${namaBulan}*
+
+*Arus Kas Bulan Ini:*
+• Total Masuk: ${rp(masuk)}
+• Total Keluar: ${rp(keluar)}
+
+*Saldo Akhir per Pos:*
+${barisSaldo}
+
+*Status Iuran Rutin:*
+• Belum Lunas: ${unpaid.length} rumah${unpaid.length > 0 ? ` (${unpaid.map(w => w.rumah).join(", ")})` : ""}
+
+Cek rincian lengkap di portal warga:
+https://${window.location.host}`;
+
+    navigator.clipboard.writeText(teks).then(() => {
+      if (typeof toast === "function") toast("Rekap teks WA disalin! Tinggal paste di grup.");
+      else alert("Rekap teks WA berhasil disalin!");
+    }).catch(() => {
+      prompt("Salin teks rekap di bawah ini:", teks);
+    });
+  }
   function renderUnpaidList() {
     const box = document.getElementById("unpaidListBox");
     const unpaid = appData.warga.filter(w => getMonthStatus(w, selectedCekYear, selectedCekMonth) === "belum");
